@@ -5,7 +5,7 @@ import AiReceptionist from "../pages/ai-receptionist/page";
 import GarageManagement from "../pages/garage-management/page";
 import Workshop from "../pages/workshop/page";
 import PartsStock from "../pages/parts-stock/page";
-import CustomerPortal from "../pages/customer-portal/page";
+import CustomerPortalMarketing from "../pages/customer-portal/page";
 import Payments from "../pages/payments/page";
 import Pricing from "../pages/pricing/page";
 import Demo from "../pages/demo/page";
@@ -18,6 +18,16 @@ import Terms from "../pages/terms/page";
 import Cookies from "../pages/cookies/page";
 import Support from "../pages/support/page";
 import About from "../pages/about/page";
+
+import ProtectedRoute from "./ProtectedRoute";
+import DashboardLayout from "../layouts/DashboardLayout";
+import DashboardOverview from "../pages/dashboard/page";
+import CustomersPage from "../pages/dashboard/customers/page";
+import VehiclesPage from "../pages/dashboard/vehicles/page";
+import JobsPage from "../pages/dashboard/jobs/page";
+import StaffPage from "../pages/dashboard/staff/page";
+import SettingsPage from "../pages/dashboard/settings/page";
+import CustomerPortal from "../pages/portal/page";
 
 const routes: RouteObject[] = [
   {
@@ -46,7 +56,7 @@ const routes: RouteObject[] = [
   },
   {
     path: "/customer-portal",
-    element: <CustomerPortal />,
+    element: <CustomerPortalMarketing />,
   },
   {
     path: "/payments",
@@ -91,6 +101,74 @@ const routes: RouteObject[] = [
   {
     path: "/support",
     element: <Support />,
+  },
+  {
+    path: "/dashboard",
+    element: (
+      <ProtectedRoute allowedRoles={["owner", "manager", "staff"]} redirectTo="/login">
+        <DashboardLayout>
+          <DashboardOverview />
+        </DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/dashboard/customers",
+    element: (
+      <ProtectedRoute allowedRoles={["owner", "manager", "staff"]} redirectTo="/login">
+        <DashboardLayout>
+          <CustomersPage />
+        </DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/dashboard/vehicles",
+    element: (
+      <ProtectedRoute allowedRoles={["owner", "manager", "staff"]} redirectTo="/login">
+        <DashboardLayout>
+          <VehiclesPage />
+        </DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/dashboard/jobs",
+    element: (
+      <ProtectedRoute allowedRoles={["owner", "manager", "staff"]} redirectTo="/login">
+        <DashboardLayout>
+          <JobsPage />
+        </DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/dashboard/staff",
+    element: (
+      <ProtectedRoute allowedRoles={["owner", "manager"]} redirectTo="/login">
+        <DashboardLayout>
+          <StaffPage />
+        </DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/dashboard/settings",
+    element: (
+      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+        <DashboardLayout>
+          <SettingsPage />
+        </DashboardLayout>
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/portal",
+    element: (
+      <ProtectedRoute allowedRoles={["customer"]} redirectTo="/customer-login">
+        <CustomerPortal />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "*",
