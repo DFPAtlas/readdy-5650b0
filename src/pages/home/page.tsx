@@ -25,9 +25,9 @@ export default function Home() {
         eyebrow="Garage management made simpler"
         heading="The AI operating system for independent garages."
         description="Answer calls, manage bookings, organise workshop jobs, order parts, update customers and take payments — from one straightforward platform."
-        primaryCta={{ label: 'Start Free Trial', href: '/signup' }}
+        primaryCta={{ label: 'Apply for Founding Access', href: '/signup' }}
         secondaryCta={{ label: 'Book a Demo', href: '/demo' }}
-        trustNote="No complicated setup. Built for small garage teams."
+        trustNote="60-day free pilot. No card required. Built for small garage teams."
         previewContent={<DashboardPreview />}
       />
 

@@ -1,11 +1,26 @@
-import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import PageLayout from '@/components/feature/PageLayout';
+import FoundingAnnouncement from './components/FoundingAnnouncement';
+import PricingHero from './components/PricingHero';
+import PricingCards from './components/PricingCards';
+import AIReceptionistAddon from './components/AIReceptionistAddon';
+import OptionalAddons from './components/OptionalAddons';
+import PlanComparison from './components/PlanComparison';
+import FoundingProgramme from './components/FoundingProgramme';
+import PricingFAQ from './components/PricingFAQ';
+import PricingFinalCTA from './components/PricingFinalCTA';
 
 export default function Pricing() {
   return (
-    <PlaceholderPage
-      title="Pricing"
-      description="Simple, transparent pricing for garages of all sizes. Choose the plan that fits your workshop. All plans include a free 14-day trial — no credit card required. Upgrade, downgrade, or cancel anytime."
-      icon="ri-price-tag-3-line"
-    />
+    <PageLayout>
+      <FoundingAnnouncement />
+      <PricingHero />
+      <PricingCards />
+      <AIReceptionistAddon />
+      <OptionalAddons />
+      <PlanComparison />
+      <FoundingProgramme />
+      <PricingFAQ />
+      <PricingFinalCTA />
+    </PageLayout>
   );
 }

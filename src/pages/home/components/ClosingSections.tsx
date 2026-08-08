@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Button from '@/components/base/Button';
 import StatusBadge from '@/components/feature/StatusBadge';
 import { PricingCard } from '@/components/feature/Card';
+import { HOMEPAGE_PLANS } from '@/data/pricing';
 
 const tabs = [
   { id: 'dashboard', label: 'Dashboard', icon: 'ri-dashboard-line' },
@@ -269,35 +270,6 @@ export function TestimonialPlaceholderSection() {
 }
 
 export function PricingPreviewSection() {
-  const plans = [
-    {
-      name: 'Starter',
-      price: '£49',
-      period: '/month',
-      description: 'For very small garages and mobile mechanics.',
-      features: ['Up to 2 staff accounts', 'Basic workshop board', 'Customer records', 'Digital job cards', 'Email support'],
-      highlighted: false,
-    },
-    {
-      name: 'Garage Pro',
-      price: '£99',
-      period: '/month',
-      description: 'For growing independent garages.',
-      features: ['Up to 8 staff accounts', 'Full workshop board', 'AI receptionist', 'Parts and stock', 'Stripe payments', 'Customer portal', 'Priority UK support'],
-      highlighted: true,
-    },
-    {
-      name: 'Garage Network',
-      price: '£179',
-      period: '/month',
-      description: 'For garages with more than one location.',
-      features: ['Unlimited staff accounts', 'Multiple locations', 'Everything in Garage Pro', 'Centralised reporting', 'Dedicated account manager'],
-      highlighted: false,
-      ctaLabel: 'Book a Demo',
-      ctaHref: '/demo',
-    },
-  ];
-
   return (
     <section className="py-16 md:py-20 lg:py-24">
       <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8">
@@ -306,28 +278,55 @@ export function PricingPreviewSection() {
             Simple pricing for independent garages
           </h2>
           <p className="mt-3 text-base text-foreground-600">
-            Start with a free trial. Choose the plan that fits your garage size.
+            Choose the plan that fits your workshop. Founding garages get 60 days free, then Workshop for £69/month for the first 12 months.
           </p>
+          <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-700 bg-accent-50 px-3 py-1.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent-500" aria-hidden="true"></span>
+            Limited to 20 founding garages
+          </div>
         </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-4xl mx-auto">
-          {plans.map((plan) => (
-            <PricingCard
-              key={plan.name}
-              name={plan.name}
-              price={plan.price}
-              period={plan.period}
-              description={plan.description}
-              features={plan.features}
-              ctaLabel={plan.ctaLabel || 'Start Free Trial'}
-              ctaHref={plan.ctaHref}
-              highlighted={plan.highlighted}
-            />
+          {HOMEPAGE_PLANS.map((plan) => (
+            <div key={plan.name} className="relative">
+              {plan.badge && (
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center px-3 py-1 text-[11px] font-bold rounded-full bg-primary-500 text-background-50 whitespace-nowrap z-10">
+                  {plan.badge}
+                </span>
+              )}
+              <PricingCard
+                name={plan.name}
+                price={plan.price}
+                period={plan.period}
+                description=""
+                features={plan.features}
+                ctaLabel={plan.name === 'Pro' ? 'Join Founding Programme' : 'Join Founding Programme'}
+                ctaHref="/founding-application"
+                highlighted={plan.highlighted}
+              />
+            </div>
           ))}
         </div>
-        <div className="text-center mt-8">
-          <Link to="/pricing">
-            <Button variant="outline">Compare Plans</Button>
+
+        <div className="text-center mt-6">
+          <p className="text-sm text-foreground-600 mb-3">
+            Need multiple locations? GarageFlow Network starts from £199/month.
+          </p>
+          <Link to="/pricing" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors">
+            Compare all plans and add-ons
+            <i className="ri-arrow-right-line text-base"></i>
           </Link>
+        </div>
+
+        <div className="mt-6 text-center">
+          <div className="inline-block bg-accent-50 border border-accent-200 rounded-lg px-5 py-3">
+            <p className="text-sm text-accent-800 font-medium">
+              Founding garages: 60 days free, then Workshop for £69/month for the first 12 paid months.
+            </p>
+            <p className="text-xs text-accent-600 mt-1">
+              Limited to 20 accepted garages. No card required to apply.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -374,7 +373,7 @@ export function HomeFAQSection() {
     },
     {
       q: 'Is there a free trial?',
-      a: 'Yes. We offer a free trial so you can set up your garage, add your team and try the platform properly before committing. No credit card is required to start the trial.',
+      a: 'The Founding Garage Programme includes a 60-day free pilot for accepted garages. No payment card is required to apply, and accepted founding garages can continue on the Workshop plan for £69/month for the first 12 paid months.',
     },
   ];
 
@@ -420,9 +419,9 @@ export function FinalCTASection() {
           Bring calls, bookings, jobs, customers, parts, staff and payments together in one straightforward platform.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Link to="/signup">
+          <Link to="/founding-application">
             <Button variant="secondary" size="lg">
-              Start Free Trial
+              Apply for Founding Access
             </Button>
           </Link>
           <Link
@@ -433,7 +432,7 @@ export function FinalCTASection() {
           </Link>
         </div>
         <p className="mt-5 text-sm text-primary-200">
-          Early access for independent UK garages.
+          No card required to apply. UK independent garages only during the founding programme.
         </p>
       </div>
     </section>

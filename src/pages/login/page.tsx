@@ -72,7 +72,7 @@ export default function Login() {
           <p className="mt-6 text-sm text-foreground-500 text-center">
             Don&apos;t have an account?{' '}
             <Link to="/signup" className="text-primary-600 font-medium hover:text-primary-700">
-              Start a free trial
+              Join the Founding Programme
             </Link>
           </p>
           <p className="mt-2 text-sm text-foreground-500 text-center">

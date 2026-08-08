@@ -138,9 +138,9 @@ export function FinalCTA() {
           <Link to="/demo">
             <Button variant="primary" size="lg">Book a Demo</Button>
           </Link>
-          <Link to="/signup">
+          <Link to="/founding-application">
             <Button variant="outline" size="lg" className="border-background-400 text-background-200 hover:bg-background-800 hover:text-background-50">
-              Start Free Trial
+              Join Founding Programme
             </Button>
           </Link>
         </div>

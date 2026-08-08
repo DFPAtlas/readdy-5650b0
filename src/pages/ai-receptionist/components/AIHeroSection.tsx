@@ -37,9 +37,9 @@ export default function AIHeroSection() {
                     Book a Demo
                   </Button>
                 </Link>
-                <Link to="/signup">
+                <Link to="/founding-application">
                   <Button variant="outline" size="lg">
-                    Start Free Trial
+                    Join Founding Programme
                   </Button>
                 </Link>
               </div>

@@ -11,12 +11,31 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
+  { to: '/network', label: 'Network', icon: 'ri-building-2-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard', label: 'Overview', icon: 'ri-dashboard-line', roles: ['owner', 'manager', 'staff'] },
-  { to: '/dashboard/jobs', label: 'Workshop', icon: 'ri-calendar-2-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/workshop', label: 'Workshop', icon: 'ri-tools-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/jobs', label: 'Jobs', icon: 'ri-file-list-3-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/quotes', label: 'Quotes', icon: 'ri-file-text-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/parts', label: 'Parts & Stock', icon: 'ri-shopping-cart-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/vehicles', label: 'Vehicles', icon: 'ri-car-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/customers', label: 'Customers', icon: 'ri-team-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/team', label: 'Team', icon: 'ri-group-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/inspections/templates', label: 'Inspections', icon: 'ri-clipboard-line', roles: ['owner', 'manager'] },
+  { to: '/dashboard/safety', label: 'Safety', icon: 'ri-shield-check-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/invoices', label: 'Invoices', icon: 'ri-bill-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/payments', label: 'Payments', icon: 'ri-bank-card-line', roles: ['owner', 'manager'] },
+  { to: '/dashboard/reminders', label: 'Reminders', icon: 'ri-notification-3-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/communications', label: 'Communications', icon: 'ri-message-2-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/receptionist', label: 'Receptionist', icon: 'ri-robot-2-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/fleets', label: 'Fleets', icon: 'ri-building-4-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/profitability', label: 'Profitability', icon: 'ri-line-chart-line', roles: ['owner', 'manager'] },
+  { to: '/dashboard/reports', label: 'Reports', icon: 'ri-file-chart-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/staff', label: 'Staff', icon: 'ri-user-settings-line', roles: ['owner', 'manager'] },
+  { to: '/dashboard/settings/billing', label: 'Billing', icon: 'ri-bank-card-2-line', roles: ['owner'] },
+  { to: '/dashboard/settings/integrations', label: 'Integrations', icon: 'ri-plug-line', roles: ['owner', 'manager', 'accountant'] },
   { to: '/dashboard/settings', label: 'Settings', icon: 'ri-settings-3-line', roles: ['owner'] },
+  { to: '/admin/operations', label: 'Operations', icon: 'ri-server-line', roles: ['owner'] },
+  { to: '/admin/release', label: 'Release Readiness', icon: 'ri-rocket-2-line', roles: ['owner'] },
 ];
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -41,9 +60,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           GarageFlow
         </Link>
       </div>
-      <nav className="flex-1 px-3 py-4 space-y-1" aria-label="Dashboard navigation">
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Dashboard navigation">
         {visibleItems.map((item) => {
-          const active = location.pathname === item.to;
+          const active = location.pathname === item.to || (item.to !== '/dashboard' && location.pathname.startsWith(item.to));
           return (
             <Link
               key={item.to}

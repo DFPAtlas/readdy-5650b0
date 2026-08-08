@@ -38,11 +38,11 @@ export default function Signup() {
           <nav className="flex items-center gap-2 text-sm text-foreground-500 mb-8" aria-label="Breadcrumb">
             <Link to="/" className="hover:text-foreground-700 transition-colors">Home</Link>
             <span aria-hidden="true">/</span>
-            <span className="text-foreground-800">Start Your Free Trial</span>
+            <span className="text-foreground-800">Join the Founding Programme</span>
           </nav>
 
           <h1 className="text-3xl font-bold text-foreground-950 font-heading tracking-tight">
-            Start your free trial
+            Join the Founding Programme
           </h1>
           <p className="mt-3 text-base text-foreground-600 leading-relaxed">
             Set up your garage in a couple of minutes. No credit card, no commitment.
