@@ -48,9 +48,9 @@ export default function OperationsProvidersPage() {
       </div>
 
       {disabledCount > 0 && (
-        <div className="mb-6 p-4 rounded-lg border-2 border-orange-200 bg-orange-50">
-          <p className="text-sm font-semibold text-orange-800 flex items-center gap-2"><i className="ri-error-warning-line"></i> {disabledCount} provider{disabledCount !== 1 ? 's' : ''} disabled</p>
-          <p className="text-xs text-orange-700 mt-1">Disabled providers may affect garage operations. Review and re-enable when safe.</p>
+        <div className="mb-6 p-4 rounded-lg border-2 border-secondary-200 bg-secondary-50">
+          <p className="text-sm font-semibold text-secondary-800 flex items-center gap-2"><i className="ri-error-warning-line"></i> {disabledCount} provider{disabledCount !== 1 ? 's' : ''} disabled</p>
+          <p className="text-xs text-secondary-700 mt-1">Disabled providers may affect garage operations. Review and re-enable when safe.</p>
         </div>
       )}
 
@@ -78,7 +78,7 @@ export default function OperationsProvidersPage() {
               <button
                 onClick={handleToggle}
                 disabled={togglingId === confirmAction.id || (!confirmAction.enable && !reason.trim())}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${confirmAction.enable ? 'bg-green-600 text-white hover:bg-green-700' : 'bg-red-600 text-white hover:bg-red-700'}`}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${confirmAction.enable ? 'bg-primary-600 text-background-50 hover:bg-primary-700' : 'bg-accent-600 text-background-50 hover:bg-accent-700'}`}
               >
                 {togglingId === confirmAction.id ? 'Processing...' : confirmAction.enable ? 'Enable' : 'Disable'}
               </button>
@@ -100,11 +100,11 @@ export default function OperationsProvidersPage() {
           </tr></thead>
           <tbody className="divide-y divide-background-200">
             {switches.map(ks => (
-              <tr key={ks.id} className={`hover:bg-background-50 ${!ks.enabled ? 'bg-red-50/20' : ''}`}>
+              <tr key={ks.id} className={`hover:bg-background-50 ${!ks.enabled ? 'bg-accent-50/20' : ''}`}>
                 <td className="px-4 py-3 text-sm font-medium text-foreground-900">{ks.displayName}</td>
                 <td className="px-4 py-3 text-sm text-foreground-600 capitalize">{ks.providerKey}</td>
                 <td className="px-4 py-3">
-                  <span className={`px-2 py-0.5 text-xs rounded-full ${ks.enabled ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                  <span className={`px-2 py-0.5 text-xs rounded-full ${ks.enabled ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>
                     {ks.enabled ? 'Enabled' : 'Disabled'}
                   </span>
                 </td>
@@ -114,7 +114,7 @@ export default function OperationsProvidersPage() {
                 <td className="px-4 py-3 text-right">
                   <button
                     onClick={() => setConfirmAction({ id: ks.id, enable: !ks.enabled })}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${ks.enabled ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100'}`}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${ks.enabled ? 'bg-accent-50 text-accent-600 hover:bg-accent-100' : 'bg-primary-50 text-primary-600 hover:bg-primary-100'}`}
                   >
                     {ks.enabled ? 'Disable' : 'Enable'}
                   </button>
@@ -125,7 +125,7 @@ export default function OperationsProvidersPage() {
         </table>
       </div>
 
-      <div className="mt-4 p-3 rounded-md bg-red-50 border border-red-200 text-xs text-red-700">
+      <div className="mt-4 p-3 rounded-md bg-accent-50 border border-accent-200 text-xs text-accent-700">
         <strong>Security:</strong> Do not provide switches that disable authentication, tenant isolation, audit logging, or essential security controls.
       </div>
     </div>

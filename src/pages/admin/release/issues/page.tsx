@@ -44,7 +44,7 @@ export default function IssuesPage() {
 
       <div className="grid grid-cols-4 gap-3 mb-4">
         {(['critical', 'high', 'medium', 'low'] as const).map(sev => (
-          <div key={sev} className={`rounded-lg border p-3 text-center ${sev === 'critical' ? 'border-red-200 bg-red-50' : sev === 'high' ? 'border-orange-200 bg-orange-50' : sev === 'medium' ? 'border-amber-200 bg-amber-50' : 'border-background-200 bg-background-50'}`}>
+          <div key={sev} className={`rounded-lg border p-3 text-center ${sev === 'critical' ? 'border-accent-200 bg-accent-50' : sev === 'high' ? 'border-secondary-200 bg-secondary-50' : sev === 'medium' ? 'border-secondary-100 bg-secondary-50' : 'border-background-200 bg-background-50'}`}>
             <p className="text-xs text-foreground-500">{ISSUE_SEVERITY_LABELS[sev]}</p>
             <p className="text-lg font-bold text-foreground-950">{issues.filter(i => i.severity === sev && !['closed', 'resolved'].includes(i.status)).length}</p>
             <p className="text-xs text-foreground-400">open</p>

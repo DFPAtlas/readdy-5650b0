@@ -2,7 +2,7 @@
 
 export type FleetAccountStatus = 'prospect' | 'active' | 'on_hold' | 'suspended' | 'closed';
 
-export type FleetContactType = 'owner' | 'manager' | 'accountant' | 'fleet_coordinator' | 'workshop_contact' | 'driver' | 'other';
+export type FleetContactType = 'owner' | 'manager' | 'accountant' | 'fleet_coordinator' | 'workshop_contact' | 'driver' | 'other' | 'booking_contact' | 'estimate_authoriser' | 'accounts_payable' | 'fleet_manager';
 
 export type FleetDriverStatus = 'active' | 'inactive' | 'suspended';
 
@@ -31,7 +31,7 @@ export const FLEET_ACCOUNT_STATUS_LABELS: Record<FleetAccountStatus, string> = {
 };
 
 export const FLEET_CONTACT_TYPE_LABELS: Record<FleetContactType, string> = {
-  owner: 'Owner', manager: 'Manager', accountant: 'Accountant', fleet_coordinator: 'Fleet Coordinator', workshop_contact: 'Workshop Contact', driver: 'Driver', other: 'Other',
+  owner: 'Owner', manager: 'Manager', accountant: 'Accountant', fleet_coordinator: 'Fleet Coordinator', workshop_contact: 'Workshop Contact', driver: 'Driver', other: 'Other', booking_contact: 'Booking Contact', estimate_authoriser: 'Estimate Authoriser', accounts_payable: 'Accounts Payable', fleet_manager: 'Fleet Manager',
 };
 
 export const FLEET_DRIVER_STATUS_LABELS: Record<FleetDriverStatus, string> = {
@@ -71,27 +71,27 @@ export const FLEET_PORTAL_ROLE_LABELS: Record<FleetPortalRole, string> = {
 };
 
 export const FLEET_STATUS_COLORS: Record<string, string> = {
-  prospect: 'bg-amber-100 text-amber-800',
-  active: 'bg-green-100 text-green-800',
-  on_hold: 'bg-orange-100 text-orange-800',
-  suspended: 'bg-red-100 text-red-800',
+  prospect: 'bg-secondary-100 text-secondary-800',
+  active: 'bg-primary-100 text-primary-800',
+  on_hold: 'bg-secondary-200 text-secondary-900',
+  suspended: 'bg-accent-100 text-accent-800',
   closed: 'bg-background-200 text-foreground-600',
 };
 
 export const FLEET_DEFECT_SEVERITY_COLORS: Record<FleetDefectSeverity, string> = {
   low: 'bg-background-100 text-foreground-600',
-  medium: 'bg-amber-100 text-amber-800',
-  high: 'bg-orange-100 text-orange-800',
-  safety_critical: 'bg-red-100 text-red-800',
+  medium: 'bg-secondary-100 text-secondary-800',
+  high: 'bg-secondary-200 text-secondary-900',
+  safety_critical: 'bg-accent-100 text-accent-800',
 };
 
 export const FLEET_AUTH_STATUS_COLORS: Record<FleetAuthRequestStatus, string> = {
   draft: 'bg-background-100 text-foreground-600',
-  awaiting_approval: 'bg-amber-100 text-amber-800',
-  viewed: 'bg-blue-100 text-blue-800',
-  approved: 'bg-green-100 text-green-800',
-  partially_approved: 'bg-teal-100 text-teal-800',
-  rejected: 'bg-red-100 text-red-800',
+  awaiting_approval: 'bg-secondary-100 text-secondary-800',
+  viewed: 'bg-primary-50 text-primary-700',
+  approved: 'bg-primary-100 text-primary-800',
+  partially_approved: 'bg-primary-100 text-primary-800',
+  rejected: 'bg-accent-100 text-accent-800',
   expired: 'bg-background-200 text-foreground-600',
   withdrawn: 'bg-background-200 text-foreground-600',
   superseded: 'bg-background-200 text-foreground-600',
@@ -117,6 +117,10 @@ export interface FleetAccount {
   authorisationRequired: boolean;
   authorisationThresholdMinor: number;
   creditWarningLimitMinor: number;
+  creditLimitMinor?: number;
+  defaultCostCentreId?: string | null;
+  xeroContactId?: string | null;
+  primaryContactId?: string | null;
   labourDiscountBasisPoints: number;
   partsDiscountBasisPoints: number;
   preferredGarageId?: string | null;
@@ -181,6 +185,7 @@ export interface FleetVehicle {
   vehicleId: string;
   fleetNumber?: string | null;
   costCentre?: string | null;
+  costCentreId?: string | null;
   department?: string | null;
   assignedDriverId?: string | null;
   homeLocation?: string | null;
@@ -416,6 +421,112 @@ export interface FleetBookingRequest {
   updatedAt: string;
   // Joined
   registration?: string;
+}
+
+export type FleetCostCentreStatus = 'active' | 'inactive';
+export type FleetAuthorisationRuleScope = 'all' | 'cost_centre' | 'vehicle';
+export type FleetPurchaseOrderStatus = 'open' | 'used' | 'cancelled' | 'expired';
+export type FleetPurchaseOrderSource = 'booking' | 'estimate' | 'job' | 'invoice';
+
+export const FLEET_COST_CENTRE_STATUS_LABELS: Record<FleetCostCentreStatus, string> = { active: 'Active', inactive: 'Inactive' };
+export const FLEET_AUTH_RULE_SCOPE_LABELS: Record<FleetAuthorisationRuleScope, string> = { all: 'All vehicles', cost_centre: 'Cost centre', vehicle: 'Specific vehicle' };
+export const FLEET_PO_STATUS_LABELS: Record<FleetPurchaseOrderStatus, string> = { open: 'Open', used: 'Used', cancelled: 'Cancelled', expired: 'Expired' };
+export const FLEET_PO_SOURCE_LABELS: Record<FleetPurchaseOrderSource, string> = { booking: 'Booking', estimate: 'Estimate', job: 'Job', invoice: 'Invoice' };
+
+export const FLEET_PO_STATUS_COLORS: Record<FleetPurchaseOrderStatus, string> = {
+  open: 'bg-primary-100 text-primary-800', used: 'bg-background-100 text-foreground-600', cancelled: 'bg-accent-100 text-accent-800', expired: 'bg-secondary-100 text-secondary-800',
+};
+
+export interface FleetCostCentre {
+  id: string;
+  garageId: string;
+  fleetAccountId: string;
+  name: string;
+  code?: string | null;
+  description?: string | null;
+  isDefault: boolean;
+  status: FleetCostCentreStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FleetAuthorisationRule {
+  id: string;
+  garageId: string;
+  fleetAccountId: string;
+  name: string;
+  description?: string | null;
+  approverContactId?: string | null;
+  approvalLimitMinor: number;
+  requiresPo: boolean;
+  requiresApprovalAboveMinor: number;
+  vehicleScope: FleetAuthorisationRuleScope;
+  costCentreId?: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  approverName?: string | null;
+}
+
+export interface FleetPurchaseOrder {
+  id: string;
+  garageId: string;
+  fleetAccountId: string;
+  poNumber: string;
+  description?: string | null;
+  amountMinor: number;
+  sourceType: FleetPurchaseOrderSource;
+  sourceId?: string | null;
+  status: FleetPurchaseOrderStatus;
+  issuedDate?: string | null;
+  expiryDate?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FleetAgeingBands {
+  current: number;
+  days30: number;
+  days60: number;
+  days90: number;
+  days90plus: number;
+}
+
+export interface FleetCreditSummary {
+  account: FleetAccount;
+  outstandingBalance: number;
+  overdueBalance: number;
+  invoicedMinor: number;
+  paidMinor: number;
+  oldestOverdueDate: string | null;
+  creditLimitMinor: number;
+  availableCreditMinor: number | null;
+}
+
+export interface FleetRevenueByVehicle {
+  vehicleId: string;
+  fleetNumber: string | null;
+  costCentreId: string | null;
+  invoicedMinor: number;
+  paidMinor: number;
+  count: number;
+}
+
+export interface FleetCostCentreSpend {
+  costCentreId: string;
+  invoicedMinor: number;
+  vehicleCount: number;
+}
+
+export interface FleetReportData {
+  account: FleetAccount;
+  outstandingMinor: number;
+  overdueMinor: number;
+  ageing: FleetAgeingBands;
+  revenueByVehicle: FleetRevenueByVehicle[];
+  costCentreSpend: FleetCostCentreSpend[];
+  awaitingApprovalCount: number;
+  missingPoInvoices: { invoiceId: string; balanceDueMinor: number; dueDate: string | null; jobId: string | null }[];
 }
 
 export function formatFleetMinorCurrency(minorUnits: number): string {

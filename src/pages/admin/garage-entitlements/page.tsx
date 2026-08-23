@@ -83,7 +83,7 @@ export default function AdminGarageEntitlements() {
                     <td className="px-5 py-3 font-mono text-xs text-foreground-600">{ent.garageId.substring(0, 8)}...</td>
                     <td className="px-5 py-3 text-foreground-900 font-medium">{ent.featureKey}</td>
                     <td className="px-5 py-3">
-                      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${ent.status === 'active' ? 'bg-green-50 text-green-700' : ent.status === 'trial' ? 'bg-accent-50 text-accent-700' : 'bg-red-50 text-red-700'}`}>
+                      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${ent.status === 'active' ? 'bg-primary-50 text-primary-700' : ent.status === 'trial' ? 'bg-accent-50 text-accent-700' : 'bg-accent-50 text-accent-700'}`}>
                         {ent.status}
                       </span>
                     </td>
@@ -92,9 +92,9 @@ export default function AdminGarageEntitlements() {
                     <td className="px-5 py-3 text-foreground-600 whitespace-nowrap">{new Date(ent.createdAt).toLocaleDateString('en-GB')}</td>
                     <td className="px-5 py-3 text-right">
                       <div className="flex items-center justify-end gap-1">
-                        {ent.status !== 'active' && <button onClick={() => updateEntitlementStatus(ent.id, 'active')} className="px-2 py-1 text-xs font-medium rounded bg-green-50 text-green-700 hover:bg-green-100 whitespace-nowrap">Activate</button>}
-                        {ent.status !== 'suspended' && <button onClick={() => updateEntitlementStatus(ent.id, 'suspended')} className="px-2 py-1 text-xs font-medium rounded bg-amber-50 text-amber-700 hover:bg-amber-100 whitespace-nowrap">Suspend</button>}
-                        {ent.status !== 'revoked' && <button onClick={() => updateEntitlementStatus(ent.id, 'revoked')} className="px-2 py-1 text-xs font-medium rounded bg-red-50 text-red-700 hover:bg-red-100 whitespace-nowrap">Revoke</button>}
+                        {ent.status !== 'active' && <button onClick={() => updateEntitlementStatus(ent.id, 'active')} className="px-2 py-1 text-xs font-medium rounded bg-primary-50 text-primary-700 hover:bg-primary-100 whitespace-nowrap">Activate</button>}
+                        {ent.status !== 'suspended' && <button onClick={() => updateEntitlementStatus(ent.id, 'suspended')} className="px-2 py-1 text-xs font-medium rounded bg-secondary-50 text-secondary-700 hover:bg-secondary-100 whitespace-nowrap">Suspend</button>}
+                        {ent.status !== 'revoked' && <button onClick={() => updateEntitlementStatus(ent.id, 'revoked')} className="px-2 py-1 text-xs font-medium rounded bg-accent-50 text-accent-700 hover:bg-accent-100 whitespace-nowrap">Revoke</button>}
                       </div>
                     </td>
                   </tr>

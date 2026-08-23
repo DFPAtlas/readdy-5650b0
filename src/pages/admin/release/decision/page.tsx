@@ -70,8 +70,8 @@ export default function DecisionPage() {
   if (noBackup) noGoReasons.push('No verified backup evidence');
   if (noRestore) noGoReasons.push('Restore drill not completed');
 
-  const scoreColor = data.readinessScore >= 80 ? 'text-green-600' : data.readinessScore >= 50 ? 'text-amber-600' : 'text-red-600';
-  const scoreBg = data.readinessScore >= 80 ? 'bg-green-50 border-green-200' : data.readinessScore >= 50 ? 'bg-amber-50 border-amber-200' : 'bg-red-50 border-red-200';
+  const scoreColor = data.readinessScore >= 80 ? 'text-primary-600' : data.readinessScore >= 50 ? 'text-secondary-600' : 'text-accent-600';
+  const scoreBg = data.readinessScore >= 80 ? 'bg-primary-50 border-primary-200' : data.readinessScore >= 50 ? 'bg-secondary-50 border-secondary-200' : 'bg-accent-50 border-accent-200';
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -108,7 +108,7 @@ export default function DecisionPage() {
           </div>
           <div>
             <p className="text-sm font-medium text-foreground-700">Open Issues</p>
-            <p className={`text-2xl font-bold mt-1 ${hasCriticalIssues ? 'text-red-700' : 'text-foreground-950'}`}>{data.openIssuesBySeverity.critical + data.openIssuesBySeverity.high}</p>
+            <p className={`text-2xl font-bold mt-1 ${hasCriticalIssues ? 'text-accent-700' : 'text-foreground-950'}`}>{data.openIssuesBySeverity.critical + data.openIssuesBySeverity.high}</p>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
@@ -121,10 +121,10 @@ export default function DecisionPage() {
 
       {/* NO-GO Warnings */}
       {!isImmutable && noGoReasons.length > 0 && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 mb-6">
-          <p className="text-sm font-semibold text-red-800">NO-GO Indicators Present</p>
+        <div className="rounded-lg border border-accent-200 bg-accent-50 p-4 mb-6">
+          <p className="text-sm font-semibold text-accent-800">NO-GO Indicators Present</p>
           <ul className="mt-2 space-y-1">
-            {noGoReasons.map((r, i) => <li key={i} className="text-sm text-red-700 flex items-center gap-1"><i className="ri-close-circle-line text-red-500"></i> {r}</li>)}
+            {noGoReasons.map((r, i) => <li key={i} className="text-sm text-accent-700 flex items-center gap-1"><i className="ri-close-circle-line text-accent-500"></i> {r}</li>)}
           </ul>
         </div>
       )}
@@ -139,12 +139,12 @@ export default function DecisionPage() {
               <label className="block text-sm font-medium text-foreground-700 mb-1">Decision</label>
               <div className="flex gap-2">
                 {(['GO', 'CONDITIONAL_GO', 'NO_GO'] as const).map(d => (
-                  <button key={d} onClick={() => { setSelectedDecision(d); setShowConfirm(true); }} disabled={d === 'GO' && noGoReasons.length > 0} className={`px-4 py-2 text-sm rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap ${d === 'GO' ? 'bg-green-100 text-green-800 hover:bg-green-200' : d === 'CONDITIONAL_GO' ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-red-100 text-red-800 hover:bg-red-200'} ${d === 'GO' && noGoReasons.length > 0 ? 'opacity-40 cursor-not-allowed' : ''}`}>
+                  <button key={d} onClick={() => { setSelectedDecision(d); setShowConfirm(true); }} disabled={d === 'GO' && noGoReasons.length > 0} className={`px-4 py-2 text-sm rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap ${d === 'GO' ? 'bg-primary-100 text-primary-800 hover:bg-primary-200' : d === 'CONDITIONAL_GO' ? 'bg-secondary-100 text-secondary-800 hover:bg-secondary-200' : 'bg-accent-100 text-accent-800 hover:bg-accent-200'} ${d === 'GO' && noGoReasons.length > 0 ? 'opacity-40 cursor-not-allowed' : ''}`}>
                     {DECISION_LABELS[d]}
                   </button>
                 ))}
               </div>
-              {noGoReasons.length > 0 && <p className="text-xs text-red-600 mt-1">GO requires all blocking issues and gates resolved first.</p>}
+              {noGoReasons.length > 0 && <p className="text-xs text-accent-600 mt-1">GO requires all blocking issues and gates resolved first.</p>}
             </div>
           </div>
         </div>
@@ -194,7 +194,7 @@ export default function DecisionPage() {
         </div>
       )}
 
-      {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
+      {error && <p className="text-sm text-accent-600 mt-3">{error}</p>}
     </div>
   );
 }

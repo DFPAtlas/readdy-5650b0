@@ -23,9 +23,9 @@ export default function TestRunsPage() {
   if (loading) return <PageLoading />;
 
   function statusColor(s: string) {
-    if (s === 'completed') return 'bg-green-100 text-green-800';
+    if (s === 'completed') return 'bg-primary-100 text-primary-800';
     if (s === 'in_progress') return 'bg-accent-100 text-accent-800';
-    if (s === 'cancelled') return 'bg-red-100 text-red-800';
+    if (s === 'cancelled') return 'bg-accent-100 text-accent-800';
     return 'bg-background-200 text-foreground-600';
   }
 
@@ -63,9 +63,9 @@ export default function TestRunsPage() {
                 </div>
               </div>
               <div className="flex gap-3 mt-3 text-xs">
-                <span className="text-green-700">{run.passedCount ?? 0} passed</span>
-                <span className="text-red-700">{run.failedCount ?? 0} failed</span>
-                <span className="text-orange-700">{run.blockedCount ?? 0} blocked</span>
+                <span className="text-primary-700">{run.passedCount ?? 0} passed</span>
+                <span className="text-accent-700">{run.failedCount ?? 0} failed</span>
+                <span className="text-secondary-700">{run.blockedCount ?? 0} blocked</span>
                 {run.startedAt && <span className="text-foreground-500 ml-auto">{new Date(run.startedAt).toLocaleDateString('en-GB')}</span>}
               </div>
             </Link>

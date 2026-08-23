@@ -1,4 +1,4 @@
-import { useState, useCallback, FormEvent } from 'react';
+import { useState, useCallback, FormEvent, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageLayout from '@/components/feature/PageLayout';
 import Button from '@/components/base/Button';
@@ -8,7 +8,11 @@ import Step3CurrentWorkflow from './components/Step3CurrentWorkflow';
 import Step4GarageFlowNeeds from './components/Step4GarageFlowNeeds';
 import Step5ReviewSubmit from './components/Step5ReviewSubmit';
 
-const SUPABASE_FUNCTION_URL = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/submit-founding-application';
+const SUPABASE_FUNCTION_URL = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/submit-public-enquiry';
+
+function generateIdempotencyKey(): string {
+  return `${Date.now()}-${crypto.randomUUID()}`;
+}
 
 export interface Step1Data {
   garage_trading_name: string;
@@ -217,6 +221,10 @@ export default function FoundingApplication() {
   });
   const [marketingConsent, setMarketingConsent] = useState(false);
 
+  // Idempotency key generated once on mount
+  const idempotencyKey = useMemo(() => generateIdempotencyKey(), []);
+  const formLoadedAt = useMemo(() => Date.now(), []);
+
   const goToStep = useCallback((step: number) => {
     setErrors({});
     setSubmitError(null);
@@ -287,6 +295,13 @@ export default function FoundingApplication() {
 
     try {
       const payload = {
+        enquiry_type: 'founding_application',
+        idempotency_key: idempotencyKey,
+        form_loaded_at: formLoadedAt,
+        source: window.location.pathname,
+        privacy_version: '1.0',
+        consent_privacy: confirmations.privacy_policy,
+        consent_marketing: marketingConsent,
         ...step1,
         business_email: step1.business_email.trim().toLowerCase(),
         garage_trading_name: step1.garage_trading_name.trim(),
@@ -305,14 +320,15 @@ export default function FoundingApplication() {
         workflow_what_works: step3.workflow_what_works.trim(),
         ...step4,
         pilot_success_definition: step4.pilot_success_definition.trim(),
-        confirmations,
-        marketing_consent: marketingConsent,
         website_alt: '',
       };
 
       const res = await fetch(SUPABASE_FUNCTION_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Idempotency-Key': idempotencyKey,
+        },
         body: JSON.stringify(payload),
       });
 
@@ -324,16 +340,16 @@ export default function FoundingApplication() {
 
       navigate('/founding-application/success', {
         state: {
-          referenceNumber: result.referenceNumber,
+          referenceNumber: result.reference,
           submittedAt: result.submittedAt,
         },
       });
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setSubmitError(err instanceof Error ? err.message : 'We could not submit your application just now. Your information has not been confirmed as received. Please try again.');
     } finally {
       setSubmitting(false);
     }
-  }, [step1, step2, step3, step4, confirmations, marketingConsent, navigate]);
+  }, [step1, step2, step3, step4, confirmations, marketingConsent, navigate, idempotencyKey, formLoadedAt]);
 
   const progressPercent = Math.round((currentStep / TOTAL_STEPS) * 100);
 

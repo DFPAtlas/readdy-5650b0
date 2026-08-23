@@ -48,13 +48,13 @@ export default function OperationsRunbooksPage() {
                   className="w-full flex items-center justify-between p-4 text-left hover:bg-background-50 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <span className={`px-2 py-0.5 text-xs rounded-full ${rb.severity === 'sev1_critical' ? 'bg-red-100 text-red-700' : rb.severity === 'sev2_high' ? 'bg-orange-100 text-orange-700' : 'bg-amber-100 text-amber-700'}`}>
+                    <span className={`px-2 py-0.5 text-xs rounded-full ${rb.severity === 'sev1_critical' ? 'bg-accent-100 text-accent-700' : rb.severity === 'sev2_high' ? 'bg-secondary-200 text-secondary-800' : 'bg-secondary-100 text-secondary-700'}`}>
                       {INCIDENT_SEVERITY_LABELS[rb.severity].split(' — ')[0]}
                     </span>
                     <span className="text-sm font-medium text-foreground-900">{rb.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={`px-2 py-0.5 text-xs rounded-full ${rb.status === 'active' ? 'bg-green-100 text-green-700' : rb.status === 'draft' ? 'bg-background-100 text-foreground-600' : rb.status === 'review_due' ? 'bg-amber-100 text-amber-700' : 'bg-background-200 text-foreground-400'}`}>
+                    <span className={`px-2 py-0.5 text-xs rounded-full ${rb.status === 'active' ? 'bg-primary-100 text-primary-700' : rb.status === 'draft' ? 'bg-background-100 text-foreground-600' : rb.status === 'review_due' ? 'bg-secondary-100 text-secondary-700' : 'bg-background-200 text-foreground-400'}`}>
                       {RUNBOOK_STATUS_LABELS[rb.status]}
                     </span>
                     {rb.componentName && <span className="text-xs text-foreground-500">{rb.componentName}</span>}
@@ -75,11 +75,11 @@ export default function OperationsRunbooksPage() {
                           <div className="flex justify-between text-xs"><span className="text-foreground-500">Owner</span><span className="text-foreground-800">{rb.ownerName || 'Unassigned'}</span></div>
                           <div className="flex justify-between text-xs"><span className="text-foreground-500">Version</span><span className="text-foreground-800">v{rb.version}</span></div>
                           {rb.lastReviewedAt && <div className="flex justify-between text-xs"><span className="text-foreground-500">Last Reviewed</span><span className="text-foreground-800">{new Date(rb.lastReviewedAt).toLocaleDateString('en-GB')}</span></div>}
-                          {rb.nextReviewAt && <div className="flex justify-between text-xs"><span className="text-foreground-500">Next Review</span><span className={`${new Date(rb.nextReviewAt) < new Date() ? 'text-red-600 font-medium' : 'text-foreground-800'}`}>{new Date(rb.nextReviewAt).toLocaleDateString('en-GB')}</span></div>}
+                          {rb.nextReviewAt && <div className="flex justify-between text-xs"><span className="text-foreground-500">Next Review</span><span className={`${new Date(rb.nextReviewAt) < new Date() ? 'text-accent-600 font-medium' : 'text-foreground-800'}`}>{new Date(rb.nextReviewAt).toLocaleDateString('en-GB')}</span></div>}
                         </div>
                       </div>
                     </div>
-                    <div className="mt-4 p-3 rounded-md bg-red-50 border border-red-200 text-xs text-red-700">
+                    <div className="mt-4 p-3 rounded-md bg-accent-50 border border-accent-200 text-xs text-accent-700">
                       <strong>Security:</strong> Runbooks must never contain passwords, secret keys, tokens, or recovery codes.
                     </div>
                   </div>

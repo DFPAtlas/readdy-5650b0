@@ -1,6 +1,6 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { listStaff, inviteStaffMember } from '@/lib/dataClient';
+import { listStaff } from '@/lib/dataClient';
 import type { User } from '@/types';
 import Table from '@/components/feature/Table';
 import Modal from '@/components/feature/Modal';
@@ -9,6 +9,7 @@ import Select from '@/components/base/Select';
 import Button from '@/components/base/Button';
 import Alert from '@/components/feature/Alert';
 import { useToast } from '@/components/feature/Toast';
+import { supabase } from '@/lib/supabase';
 
 export default function StaffPage() {
   const { user } = useAuth();
@@ -38,7 +39,9 @@ export default function StaffPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await inviteStaffMember({ garageId: user.garageId, name, email, role });
+      await supabase.functions.invoke('invite-garage-member', {
+        body: { garageId: user.garageId, name, email, role },
+      });
       setName('');
       setEmail('');
       setRole('staff');

@@ -164,9 +164,6 @@ export default function BookingDetail() {
                     {t === 'no_show' ? 'Mark No Show' : `Mark ${BOOKING_STATUS_LABELS[t]}`}
                   </Button>;
                 })}
-                <Link to={`/dashboard/workshop/bookings/${booking.id}/edit`}>
-                  <Button variant="secondary" size="sm" leadingIcon="ri-edit-line">Edit</Button>
-                </Link>
               </div>
             </section>
           )}

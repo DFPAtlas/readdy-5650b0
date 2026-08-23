@@ -41,7 +41,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           >
             {label}
             {required && (
-              <span className="text-red-500" aria-hidden="true">*</span>
+              <span className="text-accent-500" aria-hidden="true">*</span>
             )}
             {required && <span className="sr-only">(required)</span>}
           </label>
@@ -64,7 +64,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             }
             className={`w-full bg-background-50 border rounded-md text-sm text-foreground-900 placeholder:text-foreground-400 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 ${
               error
-                ? 'border-red-400 focus:ring-red-300 focus:border-red-500'
+                ? 'border-accent-400 focus:ring-accent-300 focus:border-accent-500'
                 : 'border-background-300 focus:ring-primary-300 focus:border-primary-400'
             } ${
               disabled ? 'opacity-50 cursor-not-allowed bg-background-100' : ''
@@ -88,7 +88,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           </p>
         )}
         {error && (
-          <p id={`${inputId}-error`} className="text-xs text-red-600 flex items-center gap-1" role="alert">
+          <p id={`${inputId}-error`} className="text-xs text-accent-600 flex items-center gap-1" role="alert">
             <i className="ri-error-warning-line text-sm" aria-hidden="true"></i>
             {error}
           </p>

@@ -52,9 +52,9 @@ export default function SecurityPage() {
       </div>
 
       <div className="grid grid-cols-4 gap-3 mb-6">
-        <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-center"><p className="text-xs text-foreground-500">Passed</p><p className="text-xl font-bold text-green-700">{passedCount}</p></div>
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center"><p className="text-xs text-foreground-500">Failed</p><p className="text-xl font-bold text-red-700">{failedCount}</p></div>
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-center"><p className="text-xs text-foreground-500">In Progress</p><p className="text-xl font-bold text-amber-700">{inProgressCount}</p></div>
+        <div className="rounded-lg border border-primary-200 bg-primary-50 p-4 text-center"><p className="text-xs text-foreground-500">Passed</p><p className="text-xl font-bold text-primary-700">{passedCount}</p></div>
+        <div className="rounded-lg border border-accent-200 bg-accent-50 p-4 text-center"><p className="text-xs text-foreground-500">Failed</p><p className="text-xl font-bold text-accent-700">{failedCount}</p></div>
+        <div className="rounded-lg border border-secondary-200 bg-secondary-50 p-4 text-center"><p className="text-xs text-foreground-500">In Progress</p><p className="text-xl font-bold text-secondary-700">{inProgressCount}</p></div>
         <div className="rounded-lg border border-background-200 bg-background-50 p-4 text-center"><p className="text-xs text-foreground-500">Not Started</p><p className="text-xl font-bold text-foreground-600">{checks.filter(c => c.status === 'not_started').length}</p></div>
       </div>
 
@@ -70,7 +70,7 @@ export default function SecurityPage() {
               <div key={check.id}>
                 <button onClick={() => setExpandedId(expandedId === check.id ? null : check.id)} className="w-full text-left flex items-center justify-between p-3 rounded-md hover:bg-background-100 transition-colors cursor-pointer border border-background-200 bg-background-50">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${check.status === 'passed' ? 'bg-green-500' : check.status === 'failed' ? 'bg-red-500' : check.status === 'in_progress' ? 'bg-amber-500' : 'bg-foreground-300'}`}></span>
+                    <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${check.status === 'passed' ? 'bg-primary-500' : check.status === 'failed' ? 'bg-accent-500' : check.status === 'in_progress' ? 'bg-secondary-400' : 'bg-foreground-300'}`}></span>
                     <span className="text-sm text-foreground-800 truncate">{check.title}</span>
                   </div>
                   <span className={`px-1.5 py-0.5 text-xs rounded-full flex-shrink-0 ${GATE_STATUS_COLORS[check.status as keyof typeof GATE_STATUS_COLORS]}`}>{GATE_STATUS_LABELS[check.status as keyof typeof GATE_STATUS_LABELS]}</span>

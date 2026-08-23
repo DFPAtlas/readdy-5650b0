@@ -177,7 +177,7 @@ export function ManagerControlSection() {
             <div className="space-y-2">
               {alerts.map((alert, i) => (
                 <div key={i} className="flex items-start gap-2.5 p-2.5 rounded-md border border-background-100 hover:border-background-200 transition-colors">
-                  <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${alert.urgent ? 'bg-red-500' : 'bg-secondary-400'}`} />
+                  <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${alert.urgent ? 'bg-accent-500' : 'bg-secondary-400'}`} />
                   <span className="text-sm text-foreground-700">{alert.text}</span>
                 </div>
               ))}

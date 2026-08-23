@@ -54,21 +54,21 @@ export default function OperationsBackupsPage() {
 
       {/* Critical warnings */}
       {!lastDbBackup && (
-        <div className="mb-6 p-4 rounded-lg border-2 border-red-200 bg-red-50">
-          <p className="text-sm font-semibold text-red-800 flex items-center gap-2"><i className="ri-error-warning-line"></i> No verified database backup exists</p>
-          <p className="text-xs text-red-700 mt-1">A database backup must be recorded and verified immediately.</p>
+        <div className="mb-6 p-4 rounded-lg border-2 border-accent-200 bg-accent-50">
+          <p className="text-sm font-semibold text-accent-800 flex items-center gap-2"><i className="ri-error-warning-line"></i> No verified database backup exists</p>
+          <p className="text-xs text-accent-700 mt-1">A database backup must be recorded and verified immediately.</p>
         </div>
       )}
       {lastDbBackup && !lastStorageBackup && (
-        <div className="mb-6 p-4 rounded-lg border-2 border-amber-200 bg-amber-50">
-          <p className="text-sm font-semibold text-amber-800 flex items-center gap-2"><i className="ri-error-warning-line"></i> Database backup exists but no Storage backup</p>
-          <p className="text-xs text-amber-700 mt-1">A Supabase database backup does not include Storage files. A separate Storage protection must be verified.</p>
+        <div className="mb-6 p-4 rounded-lg border-2 border-secondary-200 bg-secondary-50">
+          <p className="text-sm font-semibold text-secondary-800 flex items-center gap-2"><i className="ri-error-warning-line"></i> Database backup exists but no Storage backup</p>
+          <p className="text-xs text-secondary-700 mt-1">A Supabase database backup does not include Storage files. A separate Storage protection must be verified.</p>
         </div>
       )}
       {!lastDrill && (
-        <div className="mb-6 p-4 rounded-lg border-2 border-amber-200 bg-amber-50">
-          <p className="text-sm font-semibold text-amber-800 flex items-center gap-2"><i className="ri-error-warning-line"></i> No recent restore drill</p>
-          <p className="text-xs text-amber-700 mt-1">Restore drills must be conducted regularly to verify backup integrity. Schedule the next drill.</p>
+        <div className="mb-6 p-4 rounded-lg border-2 border-secondary-200 bg-secondary-50">
+          <p className="text-sm font-semibold text-secondary-800 flex items-center gap-2"><i className="ri-error-warning-line"></i> No recent restore drill</p>
+          <p className="text-xs text-secondary-700 mt-1">Restore drills must be conducted regularly to verify backup integrity. Schedule the next drill.</p>
         </div>
       )}
 
@@ -80,7 +80,7 @@ export default function OperationsBackupsPage() {
           <h3 className="text-sm font-medium text-foreground-700 mb-3">Last Restore Drill</h3>
           {lastDrill ? (
             <div>
-              <p className="text-lg font-bold text-green-700">Completed</p>
+              <p className="text-lg font-bold text-primary-700">Completed</p>
               <p className="text-xs text-foreground-500 mt-1">{lastDrill.drillReference} — {new Date(lastDrill.completedAt!).toLocaleDateString('en-GB')}</p>
               <p className="text-xs text-foreground-500 mt-0.5">{lastDrill.recoveryTimeMinutes} min recovery</p>
             </div>
@@ -109,12 +109,12 @@ export default function OperationsBackupsPage() {
               <tr key={b.id} className="hover:bg-background-50">
                 <td className="px-4 py-3 text-sm text-foreground-800 whitespace-nowrap">{new Date(b.completedAt || b.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
                 <td className="px-4 py-3 text-sm text-foreground-600">{b.backupType}</td>
-                <td className="px-4 py-3"><span className={`px-2 py-0.5 text-xs rounded-full ${b.status === 'successful' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{BACKUP_STATUS_LABELS[b.status]}</span></td>
+                <td className="px-4 py-3"><span className={`px-2 py-0.5 text-xs rounded-full ${b.status === 'successful' ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>{BACKUP_STATUS_LABELS[b.status]}</span></td>
                 <td className="px-4 py-3 text-sm text-foreground-600">{b.evidenceSource || (b.status === 'successful' ? 'Not verified' : '—')}</td>
-                <td className="px-4 py-3 text-sm text-foreground-600 whitespace-nowrap">{b.lastVerifiedAt ? new Date(b.lastVerifiedAt).toLocaleDateString('en-GB') : <span className="text-red-600">Not verified</span>}</td>
+                <td className="px-4 py-3 text-sm text-foreground-600 whitespace-nowrap">{b.lastVerifiedAt ? new Date(b.lastVerifiedAt).toLocaleDateString('en-GB') : <span className="text-accent-600">Not verified</span>}</td>
                 <td className="px-4 py-3 text-right">
                   {b.status === 'successful' && !b.lastVerifiedAt && (
-                    <button onClick={() => handleVerify(b.id)} disabled={verifyingId === b.id} className="text-xs px-2 py-1 rounded bg-green-50 text-green-700 hover:bg-green-100 disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer">
+                    <button onClick={() => handleVerify(b.id)} disabled={verifyingId === b.id} className="text-xs px-2 py-1 rounded bg-primary-50 text-primary-700 hover:bg-primary-100 disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer">
                       {verifyingId === b.id ? '...' : 'Verify'}
                     </button>
                   )}
@@ -129,7 +129,7 @@ export default function OperationsBackupsPage() {
       <div className="rounded-lg border border-background-200 bg-background-50 overflow-hidden mb-6">
         <div className="px-5 py-4 border-b border-background-200 flex items-center justify-between">
           <h2 className="font-semibold text-foreground-950">Storage Backups</h2>
-          <span className="text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded">Separate from database backups</span>
+          <span className="text-xs text-secondary-700 bg-secondary-50 px-2 py-1 rounded">Separate from database backups</span>
         </div>
         {storageBackups.length === 0 ? (
           <div className="p-8 text-center"><p className="text-sm text-foreground-500">No storage backups recorded.</p></div>
@@ -142,9 +142,9 @@ export default function OperationsBackupsPage() {
               {storageBackups.map(b => (
                 <tr key={b.id} className="hover:bg-background-50">
                   <td className="px-4 py-3 text-sm text-foreground-800">{new Date(b.completedAt || b.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-                  <td className="px-4 py-3"><span className={`px-2 py-0.5 text-xs rounded-full ${b.status === 'successful' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{BACKUP_STATUS_LABELS[b.status]}</span></td>
+                  <td className="px-4 py-3"><span className={`px-2 py-0.5 text-xs rounded-full ${b.status === 'successful' ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>{BACKUP_STATUS_LABELS[b.status]}</span></td>
                   <td className="px-4 py-3 text-sm text-foreground-600">{b.evidenceSource || '—'}</td>
-                  <td className="px-4 py-3 text-sm text-foreground-600">{b.lastVerifiedAt ? new Date(b.lastVerifiedAt).toLocaleDateString('en-GB') : <span className="text-red-600">Not verified</span>}</td>
+                  <td className="px-4 py-3 text-sm text-foreground-600">{b.lastVerifiedAt ? new Date(b.lastVerifiedAt).toLocaleDateString('en-GB') : <span className="text-accent-600">Not verified</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -166,10 +166,10 @@ export default function OperationsBackupsPage() {
               {drills.map(d => (
                 <tr key={d.id} className="hover:bg-background-50">
                   <td className="px-4 py-3 text-sm font-medium text-foreground-800">{d.drillReference}</td>
-                  <td className="px-4 py-3"><span className={`px-2 py-0.5 text-xs rounded-full ${d.status === 'completed' ? 'bg-green-100 text-green-700' : d.status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{RESTORE_DRILL_STATUS_LABELS[d.status]}</span></td>
+                  <td className="px-4 py-3"><span className={`px-2 py-0.5 text-xs rounded-full ${d.status === 'completed' ? 'bg-primary-100 text-primary-700' : d.status === 'failed' ? 'bg-accent-100 text-accent-700' : 'bg-secondary-100 text-secondary-700'}`}>{RESTORE_DRILL_STATUS_LABELS[d.status]}</span></td>
                   <td className="px-4 py-3 text-sm text-foreground-600">{d.completedAt ? new Date(d.completedAt).toLocaleDateString('en-GB') : '—'}</td>
-                  <td className="px-4 py-3 text-sm"><span className={d.databaseResult === 'pass' ? 'text-green-700' : 'text-red-700'}>{d.databaseResult || '—'}</span></td>
-                  <td className="px-4 py-3 text-sm"><span className={d.storageResult === 'pass' ? 'text-green-700' : 'text-red-700'}>{d.storageResult || '—'}</span></td>
+                  <td className="px-4 py-3 text-sm"><span className={d.databaseResult === 'pass' ? 'text-primary-700' : 'text-accent-700'}>{d.databaseResult || '—'}</span></td>
+                  <td className="px-4 py-3 text-sm"><span className={d.storageResult === 'pass' ? 'text-primary-700' : 'text-accent-700'}>{d.storageResult || '—'}</span></td>
                   <td className="px-4 py-3 text-sm text-foreground-600">{d.recoveryTimeMinutes ? `${d.recoveryTimeMinutes} min` : '—'}</td>
                   <td className="px-4 py-3 text-sm text-foreground-600 max-w-[200px] truncate">{d.issuesFound || 'None'}</td>
                 </tr>
@@ -188,13 +188,13 @@ function SummaryCard({ label, status, date, scope, isStorage }: { label: string;
       <h3 className="text-sm font-medium text-foreground-700 mb-3">{label}</h3>
       {status ? (
         <div>
-          <p className={`text-lg font-bold ${status === 'successful' ? 'text-green-700' : 'text-red-700'}`}>{BACKUP_STATUS_LABELS[status as keyof typeof BACKUP_STATUS_LABELS]}</p>
+          <p className={`text-lg font-bold ${status === 'successful' ? 'text-primary-700' : 'text-accent-700'}`}>{BACKUP_STATUS_LABELS[status as keyof typeof BACKUP_STATUS_LABELS]}</p>
           {date && <p className="text-xs text-foreground-500 mt-1">{new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>}
           {scope && <p className="text-xs text-foreground-500 mt-0.5">{BACKUP_SCOPE_LABELS[scope as keyof typeof BACKUP_SCOPE_LABELS]}</p>}
-          {isStorage && <p className="text-xs text-amber-700 mt-2">Separate from database backup</p>}
+          {isStorage && <p className="text-xs text-secondary-700 mt-2">Separate from database backup</p>}
         </div>
       ) : (
-        <p className="text-lg font-bold text-red-700">No backup</p>
+        <p className="text-lg font-bold text-accent-700">No backup</p>
       )}
     </div>
   );

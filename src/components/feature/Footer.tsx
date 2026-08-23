@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useConsent } from '@/hooks/useConsent';
 
 interface FooterLink {
   label: string;
@@ -20,15 +21,17 @@ const footerSections: FooterSection[] = [
       { label: 'Parts & Stock', href: '/parts-stock' },
       { label: 'Payments', href: '/payments' },
       { label: 'Customer Portal', href: '/customer-portal' },
+      { label: 'Integrations', href: '/integrations' },
     ],
   },
   {
     title: 'Company',
     links: [
       { label: 'About', href: '/about' },
-      { label: 'Contact', href: '/support' },
       { label: 'Book a Demo', href: '/demo' },
       { label: 'Support', href: '/support' },
+      { label: 'Security', href: '/security' },
+      { label: 'Founding Programme', href: '/founding-application' },
     ],
   },
   {
@@ -37,7 +40,6 @@ const footerSections: FooterSection[] = [
       { label: 'Privacy', href: '/privacy' },
       { label: 'Terms', href: '/terms' },
       { label: 'Cookies', href: '/cookies' },
-      { label: 'Data Processing', href: '/privacy' },
     ],
   },
   {
@@ -50,14 +52,9 @@ const footerSections: FooterSection[] = [
   },
 ];
 
-const socialLinks = [
-  { icon: 'ri-facebook-fill', label: 'Facebook', href: '#' },
-  { icon: 'ri-twitter-x-line', label: 'X (Twitter)', href: '#' },
-  { icon: 'ri-linkedin-fill', label: 'LinkedIn', href: '#' },
-  { icon: 'ri-instagram-line', label: 'Instagram', href: '#' },
-];
-
 export default function Footer() {
+  const { openPreferences } = useConsent();
+
   return (
     <footer className="bg-background-100 border-t border-background-200">
       <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8 py-12 md:py-16">
@@ -75,20 +72,6 @@ export default function Footer() {
               The AI operating system for independent garages. Workshop bookings, digital job
               cards, customer records, and more — all in one practical platform.
             </p>
-            <div className="flex items-center gap-2">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="w-9 h-9 flex items-center justify-center rounded-md text-foreground-500 hover:text-foreground-800 hover:bg-background-200 transition-colors"
-                  aria-label={social.label}
-                >
-                  <i className={`${social.icon} text-base`}></i>
-                </a>
-              ))}
-            </div>
           </div>
 
           {footerSections.map((section) => (
@@ -117,13 +100,19 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} GarageFlow. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <a
-              href="#"
+            <button
+              type="button"
+              onClick={openPreferences}
+              className="text-sm text-foreground-500 hover:text-foreground-700 transition-colors cursor-pointer"
+            >
+              Cookie Settings
+            </button>
+            <Link
+              to="/status"
               className="text-sm text-foreground-500 hover:text-foreground-700 transition-colors"
-              rel="nofollow"
             >
               Status
-            </a>
+            </Link>
             <Link
               to="/privacy"
               className="text-sm text-foreground-500 hover:text-foreground-700 transition-colors"

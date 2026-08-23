@@ -483,7 +483,7 @@ export default function BookingCalendar({
   if (error) {
     return (
       <div style={containerStyle} className="w-full max-w-lg mx-auto bg-background-50 border border-background-200 rounded-lg p-6 text-center">
-        <p className="text-sm text-red-600 mb-3">{error}</p>
+        <p className="text-sm text-accent-600 mb-3">{error}</p>
         <button
           type="button"
           onClick={fetchSlots}
@@ -568,9 +568,9 @@ export default function BookingCalendar({
 
       {/* success banner */}
       {submitSuccess && (
-        <div className="mb-4 p-3 bg-accent-50 border border-accent-200 rounded-md flex items-center gap-2">
-          <i className="ri-check-line text-accent-600 text-base" aria-hidden="true"></i>
-          <span className="text-sm text-accent-800">{texts.successMessage}</span>
+        <div className="mb-4 p-3 bg-primary-50 border border-primary-200 rounded-md flex items-center gap-2">
+          <i className="ri-check-line text-primary-600 text-base" aria-hidden="true"></i>
+          <span className="text-sm text-primary-800">{texts.successMessage}</span>
         </div>
       )}
 
@@ -716,7 +716,7 @@ export default function BookingCalendar({
                   className="text-sm font-medium text-foreground-800 flex items-center gap-1"
                 >
                   {texts.customerName}
-                  <span className="text-red-500" aria-hidden="true">*</span>
+                  <span className="text-accent-500" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="bc-customer-name"
@@ -729,13 +729,13 @@ export default function BookingCalendar({
                   required
                   className={`w-full mt-1.5 bg-background-50 border rounded-md text-sm text-foreground-900 px-3 py-2.5 placeholder:text-foreground-400 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 ${
                     nameError
-                      ? 'border-red-400 focus:ring-red-300 focus:border-red-500'
+                      ? 'border-accent-400 focus:ring-accent-300 focus:border-accent-500'
                       : 'border-background-300 focus:ring-primary-300 focus:border-primary-400'
                   }`}
                   placeholder="John Smith"
                 />
                 {nameError && (
-                  <p className="text-xs text-red-600 mt-1 flex items-center gap-1" role="alert">
+                  <p className="text-xs text-accent-600 mt-1 flex items-center gap-1" role="alert">
                     <i className="ri-error-warning-line text-sm" aria-hidden="true"></i>
                     {nameError}
                   </p>
@@ -748,7 +748,7 @@ export default function BookingCalendar({
                   className="text-sm font-medium text-foreground-800 flex items-center gap-1"
                 >
                   {texts.customerPhone}
-                  <span className="text-red-500" aria-hidden="true">*</span>
+                  <span className="text-accent-500" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="bc-customer-phone"
@@ -761,13 +761,13 @@ export default function BookingCalendar({
                   required
                   className={`w-full mt-1.5 bg-background-50 border rounded-md text-sm text-foreground-900 px-3 py-2.5 placeholder:text-foreground-400 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 ${
                     phoneError
-                      ? 'border-red-400 focus:ring-red-300 focus:border-red-500'
+                      ? 'border-accent-400 focus:ring-accent-300 focus:border-accent-500'
                       : 'border-background-300 focus:ring-primary-300 focus:border-primary-400'
                   }`}
                   placeholder="07123 456789"
                 />
                 {phoneError && (
-                  <p className="text-xs text-red-600 mt-1 flex items-center gap-1" role="alert">
+                  <p className="text-xs text-accent-600 mt-1 flex items-center gap-1" role="alert">
                     <i className="ri-error-warning-line text-sm" aria-hidden="true"></i>
                     {phoneError}
                   </p>
@@ -793,9 +793,9 @@ export default function BookingCalendar({
             </div>
 
             {submitError && (
-              <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md flex items-center gap-2">
-                <i className="ri-error-warning-line text-red-500 text-base" aria-hidden="true"></i>
-                <span className="text-sm text-red-700">{submitError}</span>
+              <div className="mt-4 p-3 bg-accent-50 border border-accent-200 rounded-md flex items-center gap-2">
+                <i className="ri-error-warning-line text-accent-500 text-base" aria-hidden="true"></i>
+                <span className="text-sm text-accent-700">{submitError}</span>
               </div>
             )}
 

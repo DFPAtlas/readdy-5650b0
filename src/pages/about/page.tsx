@@ -1,11 +1,32 @@
-import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import PageLayout from '@/components/feature/PageLayout';
+import AboutHero from '@/pages/about/components/AboutHero';
+import {
+  WhyGarageFlowSection,
+  BuiltForGaragesSection,
+  OperatingFlowSection,
+  ProductPrinciplesSection,
+} from '@/pages/about/components/AboutSectionsA';
+import {
+  FoundingProgrammeSection,
+  OutcomesSection,
+  ResponsibleDevelopmentSection,
+} from '@/pages/about/components/AboutSectionsB';
+import ProductAreasSection from '@/pages/about/components/AboutSectionsC';
+import AboutClosing from '@/pages/about/components/AboutClosing';
 
 export default function About() {
   return (
-    <PlaceholderPage
-      title="About GarageFlow"
-      description="GarageFlow was built to give independent garages the tools they need to run their business more efficiently. We believe great software should be practical, affordable, and easy to use — no matter the size of your workshop."
-      icon="ri-building-line"
-    />
+    <PageLayout>
+      <AboutHero />
+      <WhyGarageFlowSection />
+      <BuiltForGaragesSection />
+      <OperatingFlowSection />
+      <ProductPrinciplesSection />
+      <FoundingProgrammeSection />
+      <OutcomesSection />
+      <ResponsibleDevelopmentSection />
+      <ProductAreasSection />
+      <AboutClosing />
+    </PageLayout>
   );
 }

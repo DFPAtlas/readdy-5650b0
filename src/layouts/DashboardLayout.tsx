@@ -1,6 +1,8 @@
 import { ReactNode, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import FeedbackWidget from '@/components/feature/FeedbackWidget';
+import BranchSwitcher from '@/components/feature/BranchSwitcher';
 import type { Role } from '@/types';
 
 interface NavItem {
@@ -13,8 +15,11 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/network', label: 'Network', icon: 'ri-building-2-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard', label: 'Overview', icon: 'ri-dashboard-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/analytics', label: 'Analytics', icon: 'ri-bar-chart-2-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/assistant', label: 'AI Assistant', icon: 'ri-robot-2-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/workshop', label: 'Workshop', icon: 'ri-tools-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/jobs', label: 'Jobs', icon: 'ri-file-list-3-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/tech', label: 'Technician', icon: 'ri-tools-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/quotes', label: 'Quotes', icon: 'ri-file-text-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/parts', label: 'Parts & Stock', icon: 'ri-shopping-cart-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/vehicles', label: 'Vehicles', icon: 'ri-car-line', roles: ['owner', 'manager', 'staff'] },
@@ -30,12 +35,17 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard/fleets', label: 'Fleets', icon: 'ri-building-4-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/profitability', label: 'Profitability', icon: 'ri-line-chart-line', roles: ['owner', 'manager'] },
   { to: '/dashboard/reports', label: 'Reports', icon: 'ri-file-chart-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/help', label: 'Help', icon: 'ri-question-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/support', label: 'Support', icon: 'ri-lifebuoy-line', roles: ['owner', 'manager', 'staff'] },
+  { to: '/dashboard/feedback', label: 'Feedback', icon: 'ri-feedback-line', roles: ['owner', 'manager', 'staff'] },
   { to: '/dashboard/staff', label: 'Staff', icon: 'ri-user-settings-line', roles: ['owner', 'manager'] },
   { to: '/dashboard/settings/billing', label: 'Billing', icon: 'ri-bank-card-2-line', roles: ['owner'] },
   { to: '/dashboard/settings/integrations', label: 'Integrations', icon: 'ri-plug-line', roles: ['owner', 'manager', 'accountant'] },
   { to: '/dashboard/settings', label: 'Settings', icon: 'ri-settings-3-line', roles: ['owner'] },
   { to: '/admin/operations', label: 'Operations', icon: 'ri-server-line', roles: ['owner'] },
   { to: '/admin/release', label: 'Release Readiness', icon: 'ri-rocket-2-line', roles: ['owner'] },
+  { to: '/admin/support', label: 'Support Queue', icon: 'ri-headphone-line', roles: ['owner'] },
+  { to: '/admin/privacy', label: 'Privacy & Data', icon: 'ri-shield-user-line', roles: ['owner', 'manager'] },
 ];
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -112,11 +122,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex-1 md:ml-64 flex flex-col min-w-0">
-        <header className="h-16 flex items-center justify-between px-4 md:px-6 border-b border-background-200 md:hidden">
-          <span className="text-lg font-bold text-foreground-950 font-heading">GarageFlow</span>
+        <header className="h-16 flex items-center justify-between px-4 md:px-6 border-b border-background-200">
+          <div className="flex items-center gap-3">
+            <span className="text-lg font-bold text-foreground-950 font-heading md:hidden">GarageFlow</span>
+            <BranchSwitcher />
+          </div>
           <button
             onClick={() => setMobileNavOpen(true)}
-            className="w-9 h-9 flex items-center justify-center rounded-md hover:bg-background-100"
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-md hover:bg-background-100"
             aria-label="Open navigation"
           >
             <i className="ri-menu-line text-xl text-foreground-700" aria-hidden="true"></i>
@@ -124,6 +137,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">{children}</main>
       </div>
+      <FeedbackWidget />
     </div>
   );
 }

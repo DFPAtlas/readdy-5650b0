@@ -7,6 +7,7 @@ import type { FleetAccount, FleetDashboardData } from '@/types/fleet';
 import { FLEET_ACCOUNT_STATUS_LABELS, FLEET_STATUS_COLORS } from '@/types/fleet';
 import { formatFleetMinorCurrency } from '@/types/fleet';
 import { isSafetyCriticalDefect } from '@/mocks/fleetDefectData';
+import FleetWorkspacePanels from './components/FleetWorkspacePanels';
 
 export default function FleetDetailPage() {
   const { fleetId } = useParams<{ fleetId: string }>();
@@ -128,6 +129,7 @@ export default function FleetDetailPage() {
             <div className="space-y-2">
               <Link to={`/dashboard/fleets/${fleetId}/vehicles`} className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-foreground-700 hover:bg-background-100 transition-colors"><i className="ri-car-line mr-2" aria-hidden="true"></i>Manage Vehicles</Link>
               <Link to={`/dashboard/fleets/${fleetId}/drivers`} className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-foreground-700 hover:bg-background-100 transition-colors"><i className="ri-user-line mr-2" aria-hidden="true"></i>Manage Drivers</Link>
+              <Link to={`/dashboard/fleets/${fleetId}/contacts`} className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-foreground-700 hover:bg-background-100 transition-colors"><i className="ri-contacts-book-line mr-2" aria-hidden="true"></i>Contacts & Authorisers</Link>
               <Link to={`/dashboard/fleets/${fleetId}/authorisations`} className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-foreground-700 hover:bg-background-100 transition-colors"><i className="ri-file-text-line mr-2" aria-hidden="true"></i>Authorisations</Link>
               <Link to={`/dashboard/fleets/${fleetId}/invoices`} className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-foreground-700 hover:bg-background-100 transition-colors"><i className="ri-bill-line mr-2" aria-hidden="true"></i>Invoices</Link>
               <Link to={`/dashboard/fleets/${fleetId}/statements`} className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-foreground-700 hover:bg-background-100 transition-colors"><i className="ri-file-list-3-line mr-2" aria-hidden="true"></i>Statements</Link>
@@ -184,6 +186,9 @@ export default function FleetDetailPage() {
           </div>
         </div>
       </div>
+
+      <FleetWorkspacePanels fleetAccountId={fleetId!} accountStatus={account.status} />
+
     </div>
   );
 }

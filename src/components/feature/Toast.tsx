@@ -23,12 +23,12 @@ export function useToast() {
 
 const typeStyles: Record<ToastType, { bg: string; icon: string; iconColor: string }> = {
   success: {
-    bg: 'bg-accent-600',
+    bg: 'bg-primary-600',
     icon: 'ri-check-line',
     iconColor: 'text-background-50',
   },
   error: {
-    bg: 'bg-red-600',
+    bg: 'bg-accent-600',
     icon: 'ri-close-circle-line',
     iconColor: 'text-background-50',
   },

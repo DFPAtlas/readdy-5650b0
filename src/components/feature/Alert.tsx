@@ -19,10 +19,10 @@ const variantStyles: Record<AlertVariant, { bg: string; border: string; icon: st
     iconColor: 'text-primary-600',
   },
   success: {
-    bg: 'bg-accent-50/70',
-    border: 'border-accent-200',
+    bg: 'bg-primary-50/70',
+    border: 'border-primary-200',
     icon: 'ri-check-line',
-    iconColor: 'text-accent-600',
+    iconColor: 'text-primary-600',
   },
   warning: {
     bg: 'bg-secondary-50/70',
@@ -31,16 +31,16 @@ const variantStyles: Record<AlertVariant, { bg: string; border: string; icon: st
     iconColor: 'text-secondary-600',
   },
   error: {
-    bg: 'bg-red-50/70',
-    border: 'border-red-200',
+    bg: 'bg-accent-50/70',
+    border: 'border-accent-200',
     icon: 'ri-close-circle-line',
-    iconColor: 'text-red-600',
+    iconColor: 'text-accent-600',
   },
   urgent: {
-    bg: 'bg-red-50/80',
-    border: 'border-red-300',
+    bg: 'bg-accent-50/80',
+    border: 'border-accent-300',
     icon: 'ri-alert-fill',
-    iconColor: 'text-red-600',
+    iconColor: 'text-accent-600',
   },
 };
 

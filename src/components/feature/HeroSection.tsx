@@ -13,6 +13,7 @@ export function HeroSection({
   imageAlt,
   previewContent,
   variant = 'split',
+  imageOnly = false,
   className = '',
 }: {
   eyebrow?: string;
@@ -25,6 +26,7 @@ export function HeroSection({
   imageAlt?: string;
   previewContent?: ReactNode;
   variant?: 'split' | 'centered';
+  imageOnly?: boolean;
   className?: string;
 }) {
   if (variant === 'centered') {
@@ -74,45 +76,51 @@ export function HeroSection({
     <section className={`relative w-full overflow-hidden bg-background-50 ${className}`}>
       <div className="absolute inset-0 bg-gradient-to-br from-primary-50/30 via-background-50 to-accent-50/20" />
       <div className="relative mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8 py-16 md:py-24 lg:py-32">
-        <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
-          <div className="flex-1 max-w-xl lg:max-w-none">
-            {eyebrow && (
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary-600 bg-primary-50 px-3 py-1 rounded-full mb-5">
-                {eyebrow}
-              </span>
-            )}
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-foreground-950 font-heading tracking-tight leading-tight text-balance">
-              {heading}
-            </h1>
-            <p className="mt-5 text-base md:text-lg text-foreground-600 max-w-xl leading-relaxed">
-              {description}
-            </p>
-            <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-              <Link to={primaryCta.href}>
-                <Button variant="primary" size="lg">
-                  {primaryCta.label}
-                </Button>
-              </Link>
-              {secondaryCta && (
-                <Link to={secondaryCta.href}>
-                  <Button variant="outline" size="lg">
-                    {secondaryCta.label}
+        <div className={`flex flex-col items-center ${imageOnly ? '' : 'lg:flex-row'} gap-10 lg:gap-16`}>
+          {!imageOnly && (
+            <div className="flex-1 max-w-xl lg:max-w-none">
+              {eyebrow && (
+                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary-600 bg-primary-50 px-3 py-1 rounded-full mb-5">
+                  {eyebrow}
+                </span>
+              )}
+              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-foreground-950 font-heading tracking-tight leading-tight text-balance">
+                {heading}
+              </h1>
+              <p className="mt-5 text-base md:text-lg text-foreground-600 max-w-xl leading-relaxed">
+                {description}
+              </p>
+              <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <Link to={primaryCta.href}>
+                  <Button variant="primary" size="lg">
+                    {primaryCta.label}
                   </Button>
                 </Link>
+                {secondaryCta && (
+                  <Link to={secondaryCta.href}>
+                    <Button variant="outline" size="lg">
+                      {secondaryCta.label}
+                    </Button>
+                  </Link>
+                )}
+              </div>
+              {trustNote && (
+                <p className="mt-5 text-xs text-foreground-500">{trustNote}</p>
               )}
             </div>
-            {trustNote && (
-              <p className="mt-5 text-xs text-foreground-500">{trustNote}</p>
-            )}
-          </div>
-          <div className="flex-1 w-full">
+          )}
+          <div className={`${imageOnly ? 'w-full max-w-2xl mx-auto' : 'flex-1 w-full'}`}>
             {imageUrl && (
-              <img
-                src={imageUrl}
-                alt={imageAlt || 'Hero illustration'}
-                className="w-full rounded-xl object-cover shadow-sm"
-                loading="eager"
-              />
+              <div className="relative w-full aspect-[4/3] lg:aspect-[5/4] rounded-xl overflow-hidden">
+                <img
+                  src={imageUrl}
+                  alt={imageAlt || 'Hero illustration'}
+                  className="w-full h-full object-cover"
+                  loading="eager"
+                  width={1200}
+                  height={900}
+                />
+              </div>
             )}
             {previewContent && !imageUrl && previewContent}
           </div>

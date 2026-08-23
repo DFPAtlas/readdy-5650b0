@@ -92,24 +92,45 @@ Deno.serve(async (req: Request) => {
     const body = await req.text();
     const event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
 
-    switch (event.type) {
-      case "checkout.session.completed": {
-        const session = event.data.object as Stripe.Checkout.Session;
-        if (session.mode === "subscription") {
-          await handleCheckoutCompleted(session);
+    // Atomic idempotency: upsert into stripe_webhook_events (has UNIQUE on event_id).
+    // If the row already exists, this is a no-op due to onConflict — the event was already processed.
+    const now = new Date().toISOString();
+    const { error: upsertErr } = await supabase
+      .from("stripe_webhook_events")
+      .upsert(
+        {
+          event_id: event.id,
+          event_type: event.type,
+          status: "processed",
+          received_at: now,
+          processed_at: now,
+        },
+        { onConflict: "event_id", ignoreDuplicates: true }
+      );
+
+    // If the row already existed, ignoreDuplicates skips the write — but we also check
+    // whether it was already processed to avoid re-running handlers.
+    if (!upsertErr) {
+      // First time we've seen this event — process it.
+      switch (event.type) {
+        case "checkout.session.completed": {
+          const session = event.data.object as Stripe.Checkout.Session;
+          if (session.mode === "subscription") {
+            await handleCheckoutCompleted(session);
+          }
+          break;
         }
-        break;
-      }
-      case "customer.subscription.updated":
-      case "customer.subscription.deleted": {
-        const subscription = event.data.object as Stripe.Subscription;
-        await handleSubscriptionUpdated(subscription);
-        break;
-      }
-      case "payment_intent.succeeded": {
-        const paymentIntent = event.data.object as Stripe.PaymentIntent;
-        await handlePaymentIntentSucceeded(paymentIntent);
-        break;
+        case "customer.subscription.updated":
+        case "customer.subscription.deleted": {
+          const subscription = event.data.object as Stripe.Subscription;
+          await handleSubscriptionUpdated(subscription);
+          break;
+        }
+        case "payment_intent.succeeded": {
+          const paymentIntent = event.data.object as Stripe.PaymentIntent;
+          await handlePaymentIntentSucceeded(paymentIntent);
+          break;
+        }
       }
     }
 

@@ -66,7 +66,7 @@ export default function AdminNetworkDetailPage() {
           <h1 className="text-2xl font-bold text-foreground-950 font-heading">{organisation.name}</h1>
           {organisation.legalName && <p className="text-sm text-foreground-500">{organisation.legalName}</p>}
         </div>
-        <span className={`px-3 py-1 rounded-full text-sm font-medium ${organisation.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{organisation.status}</span>
+        <span className={`px-3 py-1 rounded-full text-sm font-medium ${organisation.status === 'active' ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>{organisation.status}</span>
       </div>
 
       {/* Locations */}
@@ -81,7 +81,7 @@ export default function AdminNetworkDetailPage() {
             <div className="flex items-center gap-3">
               <input value={attachGarageId} onChange={(e) => setAttachGarageId(e.target.value)} className="flex-1 px-3 py-2 border border-background-200 rounded-md text-sm" placeholder="Garage ID" />
               <input value={attachDisplayName} onChange={(e) => setAttachDisplayName(e.target.value)} className="flex-1 px-3 py-2 border border-background-200 rounded-md text-sm" placeholder="Display Name" />
-              <button onClick={handleAttach} className="px-4 py-2 bg-green-600 text-background-50 rounded-md text-sm font-medium hover:bg-green-700 whitespace-nowrap">Attach</button>
+              <button onClick={handleAttach} className="px-4 py-2 bg-primary-600 text-background-50 rounded-md text-sm font-medium hover:bg-primary-700 whitespace-nowrap">Attach</button>
               <button onClick={() => setShowAttach(false)} className="px-4 py-2 text-sm text-foreground-600 whitespace-nowrap">Cancel</button>
             </div>
           </div>
@@ -98,8 +98,8 @@ export default function AdminNetworkDetailPage() {
                   {loc.isHeadOffice && <span className="ml-2 px-2 py-0.5 bg-primary-100 text-primary-700 rounded text-xs">HQ</span>}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 rounded text-xs ${loc.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{loc.status}</span>
-                  <button onClick={() => handleDetach(loc.garageId)} className="text-xs text-red-600 hover:text-red-700 font-medium whitespace-nowrap">Detach</button>
+                  <span className={`px-2 py-0.5 rounded text-xs ${loc.status === 'active' ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>{loc.status}</span>
+                  <button onClick={() => handleDetach(loc.garageId)} className="text-xs text-accent-600 hover:text-accent-700 font-medium whitespace-nowrap">Detach</button>
                 </div>
               </div>
             ))}
@@ -120,7 +120,7 @@ export default function AdminNetworkDetailPage() {
                   <span className="text-sm font-medium text-foreground-800">{ORG_ROLE_LABELS[m.role] || m.role}</span>
                   <span className="ml-2 text-xs text-foreground-500">{m.authUserId}</span>
                 </div>
-                <span className={`px-2 py-0.5 rounded text-xs ${m.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{m.status}</span>
+                <span className={`px-2 py-0.5 rounded text-xs ${m.status === 'active' ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>{m.status}</span>
               </div>
             ))}
           </div>

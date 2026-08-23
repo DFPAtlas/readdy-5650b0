@@ -69,7 +69,7 @@ export default function Step3CurrentWorkflow({ data, onChange, errors }: Step3Cu
 
       <div>
         <p className="text-sm font-medium text-foreground-800 mb-3">
-          How do you currently run your garage? <span className="text-red-500" aria-hidden="true">*</span>
+          How do you currently run your garage? <span className="text-accent-500" aria-hidden="true">*</span>
           <span className="sr-only">(required)</span>
         </p>
         <p className="text-xs text-foreground-500 mb-3">Select all that apply</p>
@@ -84,7 +84,7 @@ export default function Step3CurrentWorkflow({ data, onChange, errors }: Step3Cu
           ))}
         </div>
         {errors.current_tools && (
-          <p className="text-xs text-red-600 flex items-center gap-1 mt-1.5" role="alert">
+          <p className="text-xs text-accent-600 flex items-center gap-1 mt-1.5" role="alert">
             <i className="ri-error-warning-line text-sm" aria-hidden="true"></i>
             {errors.current_tools}
           </p>

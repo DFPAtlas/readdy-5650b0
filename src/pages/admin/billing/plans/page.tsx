@@ -38,7 +38,7 @@ export default function AdminBillingPlans() {
         <p className="text-sm text-foreground-600 mt-1">Server-side plan configuration and Stripe Price ID mappings</p>
       </div>
 
-      {error && <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-4 p-4 bg-accent-50 border border-accent-200 rounded-lg text-sm text-accent-700">{error}</div>}
 
       <div className="space-y-4">
         {plans.map((plan) => (
@@ -48,7 +48,7 @@ export default function AdminBillingPlans() {
                 <h3 className="font-heading font-semibold text-foreground-900">{plan.name}</h3>
                 <p className="text-sm text-foreground-500">{plan.planKey} &middot; {plan.isContactSales ? 'Contact Sales' : 'Self-Service Checkout'}</p>
               </div>
-              <span className={`px-2 py-0.5 text-xs rounded-full ${plan.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-background-200 text-foreground-600'}`}>{plan.status}</span>
+              <span className={`px-2 py-0.5 text-xs rounded-full ${plan.status === 'active' ? 'bg-primary-100 text-primary-700' : 'bg-background-200 text-foreground-600'}`}>{plan.status}</span>
             </div>
             {plan.description && <p className="text-sm text-foreground-600 mb-3">{plan.description}</p>}
             {/* Prices */}
@@ -60,7 +60,7 @@ export default function AdminBillingPlans() {
                     <div key={price.id} className="flex items-center gap-2 text-sm">
                       <span className="text-foreground-600">{price.currency?.toUpperCase()} £{(price.unitAmountMinor / 100).toFixed(2)}/{price.interval}</span>
                       <code className="text-xs bg-background-100 px-1.5 py-0.5 rounded text-foreground-500">{price.stripePriceId}</code>
-                      <span className={`text-xs ${price.environment === 'live' ? 'text-red-600' : 'text-foreground-400'}`}>{price.environment}</span>
+                      <span className={`text-xs ${price.environment === 'live' ? 'text-accent-600' : 'text-foreground-400'}`}>{price.environment}</span>
                     </div>
                   ))}
                 </div>

@@ -85,7 +85,7 @@ export default function OperationsIncidentDetailPage() {
           {isActive && (
             <button
               onClick={() => document.getElementById('resolve-section')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-4 py-2 rounded-md bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition-colors whitespace-nowrap cursor-pointer"
+              className="px-4 py-2 rounded-md bg-primary-600 text-background-50 text-sm font-medium hover:bg-primary-700 transition-colors whitespace-nowrap cursor-pointer"
             >
               Resolve Incident
             </button>
@@ -216,8 +216,8 @@ export default function OperationsIncidentDetailPage() {
 
       {/* Resolution section */}
       {isActive && (
-        <div id="resolve-section" className="rounded-lg border-2 border-green-200 bg-green-50/50 p-6">
-          <h2 className="text-lg font-semibold text-green-800 mb-3">Resolve Incident</h2>
+        <div id="resolve-section" className="rounded-lg border-2 border-primary-200 bg-primary-50/50 p-6">
+          <h2 className="text-lg font-semibold text-primary-800 mb-3">Resolve Incident</h2>
           <p className="text-sm text-foreground-600 mb-4">Resolving a SEV1 or SEV2 incident requires a resolution summary and corrective actions.</p>
           <textarea
             value={resolutionSummary}
@@ -227,7 +227,7 @@ export default function OperationsIncidentDetailPage() {
             maxLength={2000}
             className="w-full rounded-md border border-background-200 bg-background-50 px-3 py-2 text-sm text-foreground-950 placeholder:text-foreground-400 focus:outline-none focus:border-green-300 resize-none"
           />
-          <button onClick={handleResolve} disabled={resolveLoading || !resolutionSummary.trim()} className="mt-3 px-4 py-2 rounded-md bg-green-600 text-white text-sm font-medium hover:bg-green-700 disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer">
+          <button onClick={handleResolve} disabled={resolveLoading || !resolutionSummary.trim()} className="mt-3 px-4 py-2 rounded-md bg-primary-600 text-background-50 text-sm font-medium hover:bg-primary-700 disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer">
             {resolveLoading ? 'Resolving...' : 'Resolve Incident'}
           </button>
         </div>

@@ -68,7 +68,7 @@ export default function TestCasesPage() {
       </div>
 
       {seedResult && (
-        <div className={`mb-4 p-3 rounded-md text-sm ${seedResult.startsWith('Error') ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-green-50 text-green-700 border border-green-200'}`}>
+        <div className={`mb-4 p-3 rounded-md text-sm ${seedResult.startsWith('Error') ? 'bg-accent-50 text-accent-700 border border-accent-200' : 'bg-primary-50 text-primary-700 border border-primary-200'}`}>
           {seedResult}
         </div>
       )}
@@ -93,7 +93,7 @@ export default function TestCasesPage() {
                     <span className="text-xs font-mono text-foreground-500">{tc.reference}</span>
                     <span className={`px-1.5 py-0.5 text-xs rounded-full ${TEST_CASE_PRIORITY_COLORS[tc.priority]}`}>{TEST_CASE_PRIORITY_LABELS[tc.priority]}</span>
                     <span className="px-1.5 py-0.5 text-xs rounded-full bg-accent-100 text-accent-800">{TEST_CASE_TYPE_LABELS[tc.testType]}</span>
-                    {tc.automated && <span className="px-1.5 py-0.5 text-xs rounded-full bg-green-100 text-green-800">Automated</span>}
+                    {tc.automated && <span className="px-1.5 py-0.5 text-xs rounded-full bg-primary-100 text-primary-800">Automated</span>}
                   </div>
                   <p className="text-sm font-medium text-foreground-900">{tc.title}</p>
                   <p className="text-xs text-foreground-500 mt-0.5">{tc.module}</p>

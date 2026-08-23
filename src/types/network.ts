@@ -38,12 +38,12 @@ export const TRANSFER_STATUS_LABELS: Record<TransferStatus, string> = {
 
 export const TRANSFER_STATUS_COLORS: Record<TransferStatus, string> = {
   draft: 'bg-background-200 text-foreground-600',
-  requested: 'bg-amber-100 text-amber-800',
-  approved: 'bg-green-100 text-green-800',
-  rejected: 'bg-red-100 text-red-800',
-  dispatched: 'bg-blue-100 text-blue-800',
-  partially_received: 'bg-orange-100 text-orange-800',
-  received: 'bg-green-200 text-green-900',
+  requested: 'bg-secondary-100 text-secondary-800',
+  approved: 'bg-primary-100 text-primary-800',
+  rejected: 'bg-accent-100 text-accent-800',
+  dispatched: 'bg-primary-50 text-primary-700',
+  partially_received: 'bg-secondary-200 text-secondary-900',
+  received: 'bg-primary-200 text-primary-900',
   cancelled: 'bg-background-200 text-foreground-600',
 };
 

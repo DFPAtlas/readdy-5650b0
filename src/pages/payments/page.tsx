@@ -1,11 +1,25 @@
-import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import PageLayout from '@/components/feature/PageLayout';
+import PaymentsHero from './components/PaymentsHero';
+import { QuoteApprovalSection, JobToInvoiceSection, SecurePaymentsSection } from './components/PaymentsSectionsA';
+import { DepositsAndBalancesSection, PaymentSetupSection } from './components/PaymentsSectionsB';
+import { ReconciliationSection, ReportingSection, ControlTraceabilitySection, RelatedFeaturesSection } from './components/PaymentsSectionsC';
+import { PaymentsFAQ, PaymentsFinalCTA } from './components/PaymentsClosing';
 
 export default function Payments() {
   return (
-    <PlaceholderPage
-      title="Payments"
-      description="Take card payments in the workshop or send payment links online. Generate quotes, convert them to invoices, track payments, and manage your accounts — all integrated with Stripe for secure, fast transactions. Simple enough for anyone to use."
-      icon="ri-bank-card-line"
-    />
+    <PageLayout>
+      <PaymentsHero />
+      <QuoteApprovalSection />
+      <JobToInvoiceSection />
+      <SecurePaymentsSection />
+      <DepositsAndBalancesSection />
+      <PaymentSetupSection />
+      <ReconciliationSection />
+      <ReportingSection />
+      <ControlTraceabilitySection />
+      <RelatedFeaturesSection />
+      <PaymentsFAQ />
+      <PaymentsFinalCTA />
+    </PageLayout>
   );
 }

@@ -144,7 +144,7 @@ export function SafetySection() {
               </h3>
               <div className="flex flex-wrap gap-2">
                 {safetyTriggers.map((trigger, i) => (
-                  <span key={i} className="inline-flex items-center gap-1 text-xs font-medium bg-red-50 text-red-700 border border-red-200 px-2.5 py-1.5 rounded-lg">
+                  <span key={i} className="inline-flex items-center gap-1 text-xs font-medium bg-accent-50 text-accent-700 border border-accent-200 px-2.5 py-1.5 rounded-lg">
                     <i className="ri-error-warning-line text-xs"></i>
                     {trigger}
                   </span>
@@ -166,15 +166,15 @@ export function SafetySection() {
           </div>
 
           <div className="flex-1 w-full max-w-lg">
-            <div className="bg-red-50 border border-red-200 rounded-xl p-5">
+            <div className="bg-accent-50 border border-accent-200 rounded-xl p-5">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-9 h-9 flex items-center justify-center rounded-lg bg-red-100">
-                  <i className="ri-alert-fill text-red-600 text-lg"></i>
+                <div className="w-9 h-9 flex items-center justify-center rounded-lg bg-accent-100">
+                  <i className="ri-alert-fill text-accent-600 text-lg"></i>
                 </div>
-                <h3 className="text-sm font-semibold text-red-800">Safety-first response example</h3>
+                <h3 className="text-sm font-semibold text-accent-800">Safety-first response example</h3>
               </div>
 
-              <div className="bg-background-50 rounded-lg p-3 border border-red-100">
+              <div className="bg-background-50 rounded-lg p-3 border border-accent-100">
                 <p className="text-xs font-medium text-foreground-400 uppercase tracking-wider mb-1">Approved response wording</p>
                 <p className="text-sm text-foreground-800 leading-relaxed">
                   &ldquo;Based on what you have described, the vehicle may not be safe to drive. Please stop in a safe place and contact recovery or the garage.&rdquo;
@@ -187,17 +187,17 @@ export function SafetySection() {
                   { label: 'Fuel smell in cabin', status: 'Advised to stop driving', icon: 'ri-alert-line' },
                   { label: 'Customer stranded on motorway', status: 'Recovery advised', icon: 'ri-roadster-line' },
                 ].map((item, i) => (
-                  <div key={i} className="flex items-center justify-between bg-background-50 rounded-lg px-3 py-2.5 border border-red-100">
+                  <div key={i} className="flex items-center justify-between bg-background-50 rounded-lg px-3 py-2.5 border border-accent-100">
                     <div className="flex items-center gap-2">
-                      <i className={`${item.icon} text-red-500 text-sm`}></i>
+                      <i className={`${item.icon} text-accent-500 text-sm`}></i>
                       <span className="text-sm font-medium text-foreground-800">{item.label}</span>
                     </div>
-                    <span className="text-xs font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded-full">{item.status}</span>
+                    <span className="text-xs font-medium text-accent-600 bg-accent-50 px-2 py-0.5 rounded-full">{item.status}</span>
                   </div>
                 ))}
               </div>
 
-              <p className="mt-4 text-xs text-red-700">
+              <p className="mt-4 text-xs text-accent-700">
                 Detailed roadside repair instructions are not provided by the AI. The assistant focuses on safe escalation and clear guidance.
               </p>
             </div>

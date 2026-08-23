@@ -10,7 +10,7 @@ import { PartsStockSection, CustomerPortalSection } from './components/PartsAndP
 import { PaymentsFinanceSection, KeyBenefitsSection } from './components/PaymentsAndBenefits';
 import {
   ProductPreviewSection,
-  TestimonialPlaceholderSection,
+  TrustAndValuesSection,
   PricingPreviewSection,
   HomeFAQSection,
   FinalCTASection,
@@ -22,13 +22,12 @@ export default function Home() {
       <AnnouncementBar />
 
       <HeroSection
-        eyebrow="Garage management made simpler"
+        imageOnly
         heading="The AI operating system for independent garages."
         description="Answer calls, manage bookings, organise workshop jobs, order parts, update customers and take payments — from one straightforward platform."
-        primaryCta={{ label: 'Apply for Founding Access', href: '/signup' }}
-        secondaryCta={{ label: 'Book a Demo', href: '/demo' }}
-        trustNote="60-day free pilot. No card required. Built for small garage teams."
-        previewContent={<DashboardPreview />}
+        primaryCta={{ label: 'Apply for Founding Access', href: '/founding-application' }}
+        imageUrl="https://storage.helloreaddy.io/project_files/d587cbb7-6e2b-4048-b8d8-ff55f2077597/3babf622-08fb-45e7-aa3b-2479696675dc_compressed_hero-image-for-GF.webp"
+        imageAlt="GarageFlow logo"
       />
 
       <TrustStrip />
@@ -43,7 +42,7 @@ export default function Home() {
       <PaymentsFinanceSection />
       <KeyBenefitsSection />
       <ProductPreviewSection />
-      <TestimonialPlaceholderSection />
+      <TrustAndValuesSection />
       <PricingPreviewSection />
       <HomeFAQSection />
       <FinalCTASection />

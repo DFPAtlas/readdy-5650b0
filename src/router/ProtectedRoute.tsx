@@ -11,13 +11,30 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ children, allowedRoles, redirectTo }: ProtectedRouteProps) {
-  const { user, loading } = useAuth();
+  const { session, gfUser, loading } = useAuth();
 
   if (loading) {
     return <PageLoading />;
   }
 
-  if (!user || !allowedRoles.includes(user.role)) {
+  // No Supabase session — not authenticated at all
+  if (!session) {
+    return <Navigate to={redirectTo} replace />;
+  }
+
+  // Authenticated but no garage profile — they may need onboarding
+  // Allow them through as long as they have a valid session;
+  // individual pages/edge functions enforce actual role permissions
+  if (!gfUser) {
+    // If the route is for customers and user has no profile, redirect to customer login
+    if (allowedRoles.includes('customer')) {
+      return <Navigate to="/customer-login" replace />;
+    }
+    // For staff/owner routes, still allow — onboarding may set up profile
+  }
+
+  // Check role — only block if we have a profile and role doesn't match
+  if (gfUser && !allowedRoles.includes(gfUser.role)) {
     return <Navigate to={redirectTo} replace />;
   }
 

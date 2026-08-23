@@ -36,9 +36,6 @@ export default function OperationsIncidentsPage() {
             <h1 className="text-2xl font-bold text-foreground-950 font-heading">Incident Management</h1>
             <p className="text-sm text-foreground-600 mt-1">Track, investigate and resolve platform incidents.</p>
           </div>
-          <Link to="/admin/operations/incidents/new" className="flex items-center gap-2 px-4 py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors whitespace-nowrap cursor-pointer">
-            <i className="ri-add-line"></i> New Incident
-          </Link>
         </div>
       </div>
 

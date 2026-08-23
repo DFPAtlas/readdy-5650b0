@@ -32,9 +32,9 @@ export default function IntegrationsPage() {
   const [checks] = useState<IntegrationCheck[]>(mockIntegrationChecks);
 
   function resultColor(r: string) {
-    if (r === 'passed') return 'bg-green-100 text-green-800';
-    if (r === 'partial') return 'bg-amber-100 text-amber-800';
-    if (r === 'failed') return 'bg-red-100 text-red-800';
+    if (r === 'passed') return 'bg-primary-100 text-primary-800';
+    if (r === 'partial') return 'bg-secondary-100 text-secondary-800';
+    if (r === 'failed') return 'bg-accent-100 text-accent-800';
     return 'bg-background-200 text-foreground-600';
   }
 
@@ -70,7 +70,7 @@ export default function IntegrationsPage() {
                 </td>
                 <td className="px-4 py-3 text-xs text-foreground-600">{check.provider}</td>
                 <td className="px-4 py-3 text-center">
-                  <span className={`px-1.5 py-0.5 text-xs rounded-full ${check.configured ? 'bg-green-100 text-green-800' : 'bg-background-200 text-foreground-600'}`}>
+                  <span className={`px-1.5 py-0.5 text-xs rounded-full ${check.configured ? 'bg-primary-100 text-primary-800' : 'bg-background-200 text-foreground-600'}`}>
                     {check.configured ? check.environment : 'Not configured'}
                   </span>
                 </td>
@@ -80,7 +80,7 @@ export default function IntegrationsPage() {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-center">
-                  {check.blocking ? <span className="text-xs text-red-700 font-medium">Blocking</span> : <span className="text-xs text-foreground-400">—</span>}
+                  {check.blocking ? <span className="text-xs text-accent-700 font-medium">Blocking</span> : <span className="text-xs text-foreground-400">—</span>}
                 </td>
                 <td className="px-4 py-3 text-xs text-foreground-500">{check.owner}</td>
               </tr>

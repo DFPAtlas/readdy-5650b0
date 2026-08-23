@@ -3,18 +3,29 @@ import { COMPARISON_ROWS } from '@/data/pricing';
 
 const COLUMNS = [
   { key: 'starter', label: 'Starter' },
-  { key: 'workshop', label: 'Workshop' },
+  { key: 'workshop', label: 'Workshop', highlight: true },
   { key: 'pro', label: 'Pro' },
   { key: 'network', label: 'Network' },
 ] as const;
 
-const CHECK = <i className="ri-check-line text-accent-500 text-base" aria-label="Included"></i>;
-const DASH = <span className="text-foreground-300" aria-label="Not included">—</span>;
+const CHECK = (
+  <div className="w-6 h-6 flex items-center justify-center rounded-full bg-accent-50 flex-shrink-0">
+    <i
+      className="ri-check-line text-accent-500 text-sm"
+      aria-label="Included"
+    ></i>
+  </div>
+);
+const DASH = (
+  <span className="text-foreground-300 font-medium" aria-label="Not included">
+    —
+  </span>
+);
 
 function renderValue(value: string) {
   if (value === 'Yes') return CHECK;
   if (value === '—') return DASH;
-  return <span className="text-sm text-foreground-700">{value}</span>;
+  return <span className="text-sm text-foreground-700 font-medium">{value}</span>;
 }
 
 export default function PlanComparison() {
@@ -24,9 +35,16 @@ export default function PlanComparison() {
     <section className="py-14 md:py-20 lg:py-24">
       <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12 md:mb-16">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground-950 font-heading tracking-tight">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-secondary-700 bg-secondary-50 px-3 py-1 rounded-full mb-5">
+            Full feature comparison
+          </span>
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-foreground-950 font-heading tracking-tight">
             Compare GarageFlow plans
           </h2>
+          <p className="mt-3 text-base text-foreground-600">
+            See exactly what each plan includes so you can choose with
+            confidence.
+          </p>
         </div>
 
         {/* Mobile: plan selector + grouped lists */}
@@ -36,7 +54,9 @@ export default function PlanComparison() {
               <button
                 key={col.key}
                 type="button"
-                onClick={() => setActivePlan(activePlan === col.key ? null : col.key)}
+                onClick={() =>
+                  setActivePlan(activePlan === col.key ? null : col.key)
+                }
                 className={`px-4 py-2 text-sm font-semibold rounded-full border transition-colors whitespace-nowrap ${
                   activePlan === col.key
                     ? 'bg-primary-500 text-background-50 border-primary-500'
@@ -55,12 +75,19 @@ export default function PlanComparison() {
                   <h3 className="text-sm font-bold text-foreground-900 uppercase tracking-wider mb-3 px-1">
                     {group.category}
                   </h3>
-                  <div className="bg-background-50 border border-background-200 rounded-lg divide-y divide-background-200">
+                  <div className="bg-background-50 border border-background-200 rounded-xl divide-y divide-background-200 overflow-hidden">
                     {group.rows.map((row) => (
-                      <div key={row.label} className="flex items-center justify-between px-4 py-3">
-                        <span className="text-sm text-foreground-700">{row.label}</span>
-                        <span className="text-sm font-medium">
-                          {renderValue(row[activePlan as keyof typeof row] as string)}
+                      <div
+                        key={row.label}
+                        className="flex items-center justify-between px-4 py-3.5"
+                      >
+                        <span className="text-sm text-foreground-700 pr-4">
+                          {row.label}
+                        </span>
+                        <span className="text-sm font-medium flex-shrink-0">
+                          {renderValue(
+                            row[activePlan as keyof typeof row] as string
+                          )}
                         </span>
                       </div>
                     ))}
@@ -77,21 +104,39 @@ export default function PlanComparison() {
 
         {/* Desktop: full comparison table */}
         <div className="hidden lg:block max-w-5xl mx-auto">
-          <div className="overflow-hidden bg-background-50 border border-background-200 rounded-lg">
+          <div className="overflow-hidden bg-background-50 border border-background-200 rounded-xl">
             {/* Table header */}
             <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] bg-background-100 border-b border-background-200">
-              <div className="px-5 py-3"></div>
+              <div className="px-6 py-4"></div>
               {COLUMNS.map((col) => (
-                <div key={col.key} className="px-4 py-3 text-center">
-                  <span className="text-sm font-bold text-foreground-900">{col.label}</span>
+                <div
+                  key={col.key}
+                  className={`px-4 py-4 text-center ${
+                    col.highlight ? 'bg-primary-50/50' : ''
+                  }`}
+                >
+                  <span
+                    className={`text-sm font-bold ${
+                      col.highlight
+                        ? 'text-primary-700'
+                        : 'text-foreground-900'
+                    }`}
+                  >
+                    {col.label}
+                  </span>
+                  {col.highlight && (
+                    <span className="block text-[10px] font-semibold text-primary-600 uppercase tracking-wider mt-0.5">
+                      Most Popular
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
 
-            {COMPARISON_ROWS.map((group, gi) => (
+            {COMPARISON_ROWS.map((group) => (
               <div key={group.category}>
-                <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] bg-background-100/50 border-b border-background-200">
-                  <div className="px-5 py-2.5">
+                <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] bg-background-100/60 border-b border-background-200">
+                  <div className="px-6 py-3">
                     <span className="text-xs font-bold text-foreground-800 uppercase tracking-wider">
                       {group.category}
                     </span>
@@ -105,11 +150,18 @@ export default function PlanComparison() {
                       ri % 2 === 0 ? 'bg-background-50' : 'bg-background-100/30'
                     }`}
                   >
-                    <div className="px-5 py-3 flex items-center">
-                      <span className="text-sm text-foreground-700">{row.label}</span>
+                    <div className="px-6 py-3.5 flex items-center">
+                      <span className="text-sm text-foreground-700">
+                        {row.label}
+                      </span>
                     </div>
                     {COLUMNS.map((col) => (
-                      <div key={col.key} className="px-4 py-3 flex items-center justify-center">
+                      <div
+                        key={col.key}
+                        className={`px-4 py-3.5 flex items-center justify-center ${
+                          col.highlight ? 'bg-primary-50/20' : ''
+                        }`}
+                      >
                         {renderValue(row[col.key])}
                       </div>
                     ))}

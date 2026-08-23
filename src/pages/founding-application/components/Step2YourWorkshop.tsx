@@ -148,7 +148,7 @@ export default function Step2YourWorkshop({ data, onChange, errors }: Step2YourW
 
       <div>
         <p className="text-sm font-medium text-foreground-800 mb-3">
-          Main services offered <span className="text-red-500" aria-hidden="true">*</span>
+          Main services offered <span className="text-accent-500" aria-hidden="true">*</span>
           <span className="sr-only">(required)</span>
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -162,7 +162,7 @@ export default function Step2YourWorkshop({ data, onChange, errors }: Step2YourW
           ))}
         </div>
         {errors.services_offered && (
-          <p className="text-xs text-red-600 flex items-center gap-1 mt-1.5" role="alert">
+          <p className="text-xs text-accent-600 flex items-center gap-1 mt-1.5" role="alert">
             <i className="ri-error-warning-line text-sm" aria-hidden="true"></i>
             {errors.services_offered}
           </p>

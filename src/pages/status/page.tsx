@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { PageLoading } from '@/components/feature/LoadingState';
-import ErrorState from '@/components/feature/ErrorState';
 import { getPublicStatus } from '@/lib/dataClient';
-import { mockPublicStatus } from '@/mocks/operationsData';
 import type { PublicStatusData } from '@/types/operations';
 import {
   SERVICE_STATUS_LABELS, SERVICE_STATUS_DOT_COLORS,
@@ -18,19 +16,71 @@ export default function PublicStatusPage() {
   useEffect(() => { loadStatus(); }, []);
 
   async function loadStatus() {
-    try { setLoading(true); setError(null); const result = await getPublicStatus(); setData(result); }
-    catch (e: any) { setData(mockPublicStatus); }
-    finally { setLoading(false); }
+    try {
+      setLoading(true);
+      setError(null);
+      const result = await getPublicStatus();
+      setData(result);
+    } catch {
+      setError('Live service status is temporarily unavailable.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   if (loading) return <PageLoading />;
 
-  const d = data || mockPublicStatus;
-  const overallDot = d.overallStatus === 'operational' ? 'bg-green-500' : d.overallStatus === 'degraded' ? 'bg-amber-500' : d.overallStatus === 'partial_outage' ? 'bg-orange-500' : 'bg-red-500';
+  // API failed — show honest unavailable state, not mock data
+  if (error || !data) {
+    return (
+      <div className="min-h-screen bg-background-50">
+        <header className="border-b border-background-200 bg-background-50">
+          <div className="max-w-4xl mx-auto px-4 md:px-6 py-6">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="text-lg font-bold text-foreground-950 font-heading">GarageFlow</span>
+              <span className="px-2 py-0.5 text-xs rounded-full bg-background-200 text-foreground-600">Status</span>
+            </div>
+          </div>
+        </header>
+
+        <main id="main-content" className="max-w-4xl mx-auto px-4 md:px-6 py-12">
+          <div className="text-center py-16">
+            <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-full bg-secondary-100 text-secondary-600 mb-6">
+              <i className="ri-signal-wifi-error-line text-2xl" aria-hidden="true"></i>
+            </div>
+            <h2 className="text-xl font-semibold text-foreground-950 font-heading">
+              Live service status is temporarily unavailable
+            </h2>
+            <p className="mt-2 text-sm text-foreground-600 max-w-md mx-auto">
+              We could not retrieve the current service status. This may be due to a temporary issue with our monitoring system.
+            </p>
+            <button
+              type="button"
+              onClick={loadStatus}
+              className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-foreground-700 border border-background-300 hover:bg-background-100 rounded-lg transition-colors"
+            >
+              <i className="ri-refresh-line text-base"></i>
+              Try again
+            </button>
+            <p className="mt-8 text-xs text-foreground-400">
+              If this issue persists, please{' '}
+              <Link to="/support" className="text-primary-600 hover:text-primary-700 underline">contact support</Link>.
+            </p>
+          </div>
+        </main>
+
+        <footer className="text-center py-8 border-t border-background-200">
+          <Link to="/" className="text-xs text-foreground-500 hover:text-foreground-700 inline-block">Return to GarageFlow</Link>
+        </footer>
+      </div>
+    );
+  }
+
+  const d = data;
+  const overallDot = d.overallStatus === 'operational' ? 'bg-primary-500' : d.overallStatus === 'degraded' ? 'bg-secondary-400' : d.overallStatus === 'partial_outage' ? 'bg-secondary-500' : 'bg-accent-500';
 
   return (
     <div className="min-h-screen bg-background-50">
-      {/* Header */}
       <header className="border-b border-background-200 bg-background-50">
         <div className="max-w-4xl mx-auto px-4 md:px-6 py-6">
           <div className="flex items-center gap-3 mb-2">
@@ -47,14 +97,13 @@ export default function PublicStatusPage() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 md:px-6 py-8">
-        {/* Active Incidents */}
+      <main id="main-content" className="max-w-4xl mx-auto px-4 md:px-6 py-8">
         {d.activeIncidents.length > 0 && (
           <section className="mb-8">
             <h2 className="text-lg font-semibold text-foreground-950 mb-4">Active Incidents</h2>
             <div className="space-y-4">
               {d.activeIncidents.map((inc, i) => (
-                <div key={i} className={`rounded-lg border-2 p-5 ${inc.severity === 'sev1_critical' ? 'border-red-300 bg-red-50/50' : inc.severity === 'sev2_high' ? 'border-orange-300 bg-orange-50/50' : 'border-amber-200 bg-amber-50/30'}`}>
+                <div key={i} className={`rounded-lg border-2 p-5 ${inc.severity === 'sev1_critical' ? 'border-accent-300 bg-accent-50/50' : inc.severity === 'sev2_high' ? 'border-secondary-300 bg-secondary-50/50' : 'border-secondary-200 bg-secondary-50/30'}`}>
                   <div className="flex items-start gap-3 justify-between">
                     <div>
                       <p className="font-semibold text-foreground-950">{inc.title}</p>
@@ -62,7 +111,7 @@ export default function PublicStatusPage() {
                         {INCIDENT_STATUS_LABELS[inc.status]} — Started {new Date(inc.startedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
-                    <span className={`flex-shrink-0 px-2 py-0.5 text-xs rounded-full font-medium ${inc.severity === 'sev1_critical' ? 'bg-red-100 text-red-700' : inc.severity === 'sev2_high' ? 'bg-orange-100 text-orange-700' : 'bg-amber-100 text-amber-700'}`}>
+                    <span className={`flex-shrink-0 px-2 py-0.5 text-xs rounded-full font-medium ${inc.severity === 'sev1_critical' ? 'bg-accent-100 text-accent-700' : inc.severity === 'sev2_high' ? 'bg-secondary-200 text-secondary-800' : 'bg-secondary-100 text-secondary-700'}`}>
                       {INCIDENT_SEVERITY_LABELS[inc.severity]}
                     </span>
                   </div>
@@ -83,7 +132,6 @@ export default function PublicStatusPage() {
           </section>
         )}
 
-        {/* Components */}
         <section className="mb-8">
           <h2 className="text-lg font-semibold text-foreground-950 mb-4">Service Components</h2>
           <div className="rounded-lg border border-background-200 bg-background-50 overflow-hidden">
@@ -101,7 +149,6 @@ export default function PublicStatusPage() {
           </div>
         </section>
 
-        {/* Scheduled Maintenance */}
         {d.scheduledMaintenance.length > 0 && (
           <section className="mb-8">
             <h2 className="text-lg font-semibold text-foreground-950 mb-4">Scheduled Maintenance</h2>
@@ -119,7 +166,6 @@ export default function PublicStatusPage() {
           </section>
         )}
 
-        {/* Footer */}
         <footer className="text-center py-8 border-t border-background-200 mt-8">
           <p className="text-xs text-foreground-400">GarageFlow status page — showing public information only.</p>
           <Link to="/" className="text-xs text-foreground-500 hover:text-foreground-700 mt-1 inline-block">Return to GarageFlow</Link>

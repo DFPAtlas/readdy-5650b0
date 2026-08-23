@@ -34,19 +34,19 @@ export const SERVICE_STATUS_LABELS: Record<ServiceComponentStatus, string> = {
 };
 
 export const SERVICE_STATUS_COLORS: Record<ServiceComponentStatus, string> = {
-  operational: 'bg-green-100 text-green-800',
-  degraded: 'bg-amber-100 text-amber-800',
-  partial_outage: 'bg-orange-100 text-orange-800',
-  major_outage: 'bg-red-100 text-red-800',
+  operational: 'bg-primary-100 text-primary-800',
+  degraded: 'bg-secondary-100 text-secondary-800',
+  partial_outage: 'bg-secondary-200 text-secondary-900',
+  major_outage: 'bg-accent-100 text-accent-800',
   maintenance: 'bg-accent-100 text-accent-800',
   unknown: 'bg-background-200 text-foreground-600',
 };
 
 export const SERVICE_STATUS_DOT_COLORS: Record<ServiceComponentStatus, string> = {
-  operational: 'bg-green-500',
-  degraded: 'bg-amber-500',
-  partial_outage: 'bg-orange-500',
-  major_outage: 'bg-red-500',
+  operational: 'bg-primary-500',
+  degraded: 'bg-secondary-400',
+  partial_outage: 'bg-secondary-500',
+  major_outage: 'bg-accent-500',
   maintenance: 'bg-accent-500',
   unknown: 'bg-foreground-300',
 };
@@ -59,9 +59,9 @@ export const INCIDENT_SEVERITY_LABELS: Record<IncidentSeverity, string> = {
 };
 
 export const INCIDENT_SEVERITY_COLORS: Record<IncidentSeverity, string> = {
-  sev1_critical: 'bg-red-100 text-red-800 border-red-300',
-  sev2_high: 'bg-orange-100 text-orange-800 border-orange-300',
-  sev3_medium: 'bg-amber-100 text-amber-800 border-amber-300',
+  sev1_critical: 'bg-accent-100 text-accent-800 border-accent-300',
+  sev2_high: 'bg-secondary-200 text-secondary-900 border-secondary-400',
+  sev3_medium: 'bg-secondary-100 text-secondary-800 border-secondary-200',
   sev4_low: 'bg-accent-100 text-accent-800 border-accent-300',
 };
 
@@ -74,10 +74,10 @@ export const INCIDENT_STATUS_LABELS: Record<IncidentStatus, string> = {
 };
 
 export const INCIDENT_STATUS_COLORS: Record<IncidentStatus, string> = {
-  investigating: 'bg-red-100 text-red-800',
-  identified: 'bg-orange-100 text-orange-800',
-  monitoring: 'bg-amber-100 text-amber-800',
-  resolved: 'bg-green-100 text-green-800',
+  investigating: 'bg-accent-100 text-accent-800',
+  identified: 'bg-secondary-200 text-secondary-900',
+  monitoring: 'bg-secondary-100 text-secondary-800',
+  resolved: 'bg-primary-100 text-primary-800',
   post_incident_review: 'bg-accent-100 text-accent-800',
 };
 
@@ -139,12 +139,12 @@ export const JOB_MONITOR_STATUS_LABELS: Record<JobMonitorStatus, string> = {
 export const JOB_MONITOR_STATUS_COLORS: Record<JobMonitorStatus, string> = {
   queued: 'bg-background-200 text-foreground-700',
   running: 'bg-accent-100 text-accent-800',
-  retrying: 'bg-amber-100 text-amber-800',
-  failed: 'bg-red-100 text-red-800',
-  exhausted: 'bg-red-100 text-red-800',
-  dead_letter: 'bg-orange-100 text-orange-800',
-  stale: 'bg-amber-100 text-amber-800',
-  completed: 'bg-green-100 text-green-800',
+  retrying: 'bg-secondary-100 text-secondary-800',
+  failed: 'bg-accent-100 text-accent-800',
+  exhausted: 'bg-accent-100 text-accent-800',
+  dead_letter: 'bg-secondary-200 text-secondary-900',
+  stale: 'bg-secondary-100 text-secondary-800',
+  completed: 'bg-primary-100 text-primary-800',
 };
 
 // ---- Interfaces ----
@@ -448,3 +448,82 @@ export const DEFAULT_RUNBOOK_TITLES: Array<{
   { title: 'Data Integrity Incident', componentKey: null, severity: 'sev1_critical' },
   { title: 'Restore Coordination', componentKey: null, severity: 'sev1_critical' },
 ];
+
+// ---- Recovery Asset Types ----
+
+export type RecoveryAssetType = 'source_code' | 'database_schema' | 'database_data' | 'auth_data' | 'storage_objects' | 'storage_metadata' | 'database_migrations' | 'environment_config' | 'edge_functions' | 'email_templates' | 'payment_mapping' | 'dns_records' | 'deployment_config' | 'legal_documents' | 'monitoring_config' | 'incident_config';
+
+export type RecoveryAssetStatus = 'protected' | 'warning' | 'failed' | 'not_configured' | 'not_verified' | 'restore_overdue';
+
+export const RECOVERY_ASSET_TYPE_LABELS: Record<RecoveryAssetType, string> = {
+  source_code: 'Source Code',
+  database_schema: 'Database Schema',
+  database_data: 'Database Data',
+  auth_data: 'Authentication Data',
+  storage_objects: 'Storage Objects',
+  storage_metadata: 'Storage Metadata',
+  database_migrations: 'Database Migrations',
+  environment_config: 'Environment Configuration',
+  edge_functions: 'Edge/Backend Functions',
+  email_templates: 'Email Templates',
+  payment_mapping: 'Payment Product/Price Mapping',
+  dns_records: 'Domain & DNS Records',
+  deployment_config: 'Deployment Configuration',
+  legal_documents: 'Legal Documents',
+  monitoring_config: 'Monitoring & Incident Configuration',
+  incident_config: 'Incident Configuration',
+};
+
+export const RECOVERY_ASSET_STATUS_LABELS: Record<RecoveryAssetStatus, string> = {
+  protected: 'Protected',
+  warning: 'Warning',
+  failed: 'Failed',
+  not_configured: 'Not Configured',
+  not_verified: 'Not Verified',
+  restore_overdue: 'Restore Overdue',
+};
+
+export const RECOVERY_ASSET_STATUS_COLORS: Record<RecoveryAssetStatus, string> = {
+  protected: 'bg-primary-100 text-primary-700',
+  warning: 'bg-secondary-100 text-secondary-700',
+  failed: 'bg-accent-100 text-accent-700',
+  not_configured: 'bg-background-200 text-foreground-500',
+  not_verified: 'bg-secondary-200 text-secondary-800',
+  restore_overdue: 'bg-accent-100 text-accent-700',
+};
+
+export interface RecoveryAsset {
+  id: string;
+  assetName: string;
+  assetType: RecoveryAssetType;
+  productionLocation: string | null;
+  backupMethod: string | null;
+  backupLocation: string | null;
+  backupFrequency: string | null;
+  retention: string | null;
+  encryptionStatus: string | null;
+  lastSuccessfulBackup: string | null;
+  lastVerifiedRestore: string | null;
+  recoveryOwner: string | null;
+  rpoMinutes: number | null;
+  rtoMinutes: number | null;
+  currentStatus: RecoveryAssetStatus;
+  notes: string | null;
+  blockers: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecoveryDashboardData {
+  overallReadiness: RecoveryAssetStatus;
+  assets: RecoveryAsset[];
+  latestDbBackup: BackupRecord | null;
+  latestStorageBackup: BackupRecord | null;
+  latestRestoreDrill: RestoreDrill | null;
+  pitrEnabled: boolean | null;
+  latestRecoverablePoint: string | null;
+  assetsMissingOwner: number;
+  assetsOutsideRpo: number;
+  overdueRestoreTests: number;
+  openBlockers: number;
+}

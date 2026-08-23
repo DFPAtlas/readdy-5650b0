@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { listJobs, listVehicles, listCustomers } from '@/lib/dataClient';
 import { Skeleton } from '@/components/feature/LoadingState';
+import { supabase } from '@/lib/supabase';
+import { DEFAULT_CHECKLIST_ITEMS } from '@/types/onboarding';
 
 function StatCard({ icon, label, value }: { icon: string; label: string; value: number }) {
   return (
@@ -18,10 +20,93 @@ function StatCard({ icon, label, value }: { icon: string; label: string; value: 
   );
 }
 
+function OnboardingChecklist({ onDismiss }: { onDismiss: () => void }) {
+  const navigate = useNavigate();
+  const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
+  const [dismissed, setDismissed] = useState(false);
+
+  const toggleItem = (id: string) => {
+    setCheckedItems(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const completedCount = checkedItems.size;
+  const totalItems = DEFAULT_CHECKLIST_ITEMS.length;
+  const allDone = completedCount >= 4; // Allow dismiss after 4 essential items
+
+  if (dismissed) return null;
+
+  return (
+    <div className="mb-8 bg-accent-50 border border-accent-200 rounded-xl p-6">
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <h2 className="font-heading text-lg font-bold text-foreground-950 flex items-center gap-2">
+            <i className="ri-check-double-line text-emerald-600" /> Your workshop is ready
+          </h2>
+          <p className="text-sm text-foreground-600 mt-1">Here are some recommended next steps to get started:</p>
+        </div>
+        {allDone && (
+          <button
+            type="button"
+            onClick={() => { setDismissed(true); onDismiss(); }}
+            className="text-xs text-foreground-400 hover:text-foreground-600 cursor-pointer whitespace-nowrap"
+          >
+            <i className="ri-close-line" /> Dismiss
+          </button>
+        )}
+      </div>
+
+      {/* Progress bar */}
+      <div className="mb-4">
+        <div className="flex items-center justify-between text-xs text-foreground-500 mb-1.5">
+          <span>{completedCount} of {totalItems} completed</span>
+          <span>{Math.round((completedCount / totalItems) * 100)}%</span>
+        </div>
+        <div className="w-full h-2 bg-background-200 rounded-full overflow-hidden">
+          <div className="h-full bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${(completedCount / totalItems) * 100}%` }} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {DEFAULT_CHECKLIST_ITEMS.map(item => {
+          const checked = checkedItems.has(item.id);
+          return (
+            <div key={item.id} className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => toggleItem(item.id)}
+                className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors ${
+                  checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-background-300 hover:border-emerald-400'
+                }`}
+              >
+                {checked && <i className="ri-check-line text-xs" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(item.action)}
+                className={`text-sm text-left cursor-pointer transition-colors whitespace-nowrap ${
+                  checked ? 'text-foreground-400 line-through' : 'text-foreground-700 hover:text-accent-600'
+                }`}
+              >
+                {item.label}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardOverview() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [counts, setCounts] = useState<{ jobs: number; vehicles: number; customers: number } | null>(null);
+  const [showChecklist, setShowChecklist] = useState(false);
+  const [checklistDismissed, setChecklistDismissed] = useState(false);
 
   useEffect(() => {
     if (!user?.garageId) return;
@@ -34,12 +119,52 @@ export default function DashboardOverview() {
     });
   }, [user?.garageId]);
 
+  // Check if onboarding was just completed
+  useEffect(() => {
+    if (!user?.garageId) return;
+
+    const checkOnboarding = async () => {
+      try {
+        const token = (await supabase.auth.getSession()).data.session?.access_token;
+        if (!token) return;
+
+        const res = await fetch('https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/manage-onboarding', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ action: 'get_onboarding_state' }),
+        });
+
+        const json = await res.json();
+        if (json.code === 'OK' && json.data?.onboarding?.status === 'completed') {
+          // Check local storage — only show checklist once
+          const dismissed = localStorage.getItem(`gf_checklist_dismissed_${user.garageId}`);
+          if (!dismissed) {
+            setShowChecklist(true);
+          }
+        }
+      } catch { /* quiet */ }
+    };
+
+    checkOnboarding();
+  }, [user?.garageId]);
+
+  const handleChecklistDismiss = () => {
+    setShowChecklist(false);
+    setChecklistDismissed(true);
+    if (user?.garageId) {
+      localStorage.setItem(`gf_checklist_dismissed_${user.garageId}`, 'true');
+    }
+  };
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-foreground-950 font-heading">
         Welcome back{user ? `, ${user.name.split(' ')[0]}` : ''}
       </h1>
       <p className="mt-1 text-sm text-foreground-500">Here&apos;s what&apos;s happening at your garage today.</p>
+
+      {/* Onboarding Success Checklist */}
+      {showChecklist && <div className="mt-6"><OnboardingChecklist onDismiss={handleChecklistDismiss} /></div>}
 
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
         {counts ? (

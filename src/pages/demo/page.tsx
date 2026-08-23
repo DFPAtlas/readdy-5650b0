@@ -1,6 +1,13 @@
+import { useState, useMemo, useRef, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import PageLayout from '@/components/feature/PageLayout';
 import BookingCalendar from '@/components/feature/BookingCalendar';
+
+const SUPABASE_FUNCTION_URL = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/submit-public-enquiry';
+
+function generateIdempotencyKey(): string {
+  return `${Date.now()}-${crypto.randomUUID()}`;
+}
 
 const DEMO_INCLUDES = [
   {
@@ -33,6 +40,17 @@ const DEMO_INCLUDES = [
     title: 'Reporting and profitability',
     description: 'Review the financial dashboards, staff performance reports and workshop profitability tools.',
   },
+];
+
+const INTEREST_AREAS = [
+  'Workshop dashboard',
+  'AI receptionist',
+  'Technician tools',
+  'Payments & invoicing',
+  'Parts & stock',
+  'Reporting',
+  'Customer portal',
+  'Fleet management',
 ];
 
 const DEMO_STEPS = [
@@ -112,11 +130,11 @@ export default function Demo() {
 
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
               <a
-                href="#book-demo"
+                href="#demo-request-form"
                 className="inline-flex items-center px-6 py-3 text-sm font-semibold bg-primary-500 text-background-50 hover:bg-primary-600 rounded-lg transition-colors whitespace-nowrap"
               >
                 <i className="ri-calendar-event-line mr-2 text-base" aria-hidden="true"></i>
-                Book a Demo
+                Request a Demo
               </a>
               <Link
                 to="/founding-application"
@@ -170,6 +188,9 @@ export default function Demo() {
         </div>
       </section>
 
+      {/* Demo request form */}
+      <DemoRequestForm />
+
       {/* How it works */}
       <section className="py-14 md:py-20 bg-background-50">
         <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8">
@@ -203,15 +224,15 @@ export default function Demo() {
         </div>
       </section>
 
-      {/* Book demo calendar */}
-      <section id="book-demo" className="py-14 md:py-20 bg-accent-50">
+      {/* Book demo calendar — kept as scheduling option */}
+      <section id="book-demo-calendar" className="py-14 md:py-20 bg-accent-50">
         <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-10">
             <h2 className="text-2xl md:text-3xl font-bold text-foreground-950 font-heading tracking-tight">
-              Book your GarageFlow demo
+              Pick a time for your demo
             </h2>
             <p className="mt-3 text-base text-foreground-600">
-              Pick a date and time that works for your team. Tell us a bit about your garage and we will tailor the walkthrough to you.
+              Select a date and time that works for your team. Submitting your preferred time is a request — the GarageFlow team will confirm your booking.
             </p>
           </div>
 
@@ -239,9 +260,9 @@ export default function Demo() {
               customerPhone: 'Phone number',
               notes: 'Tell us about your garage (optional)',
               notesPlaceholder: 'e.g. number of bays, staff, services you offer, what you want to see in the demo…',
-              submit: 'Book Demo',
-              submitting: 'Booking…',
-              successMessage: 'Your demo has been booked! We will be in touch to confirm.',
+              submit: 'Request Demo',
+              submitting: 'Requesting…',
+              successMessage: 'Your demo request has been received. The GarageFlow team will contact you to confirm.',
               errorMessage: 'Could not load availability. Please try again.',
               validationNameRequired: 'Please enter your name.',
               validationPhoneRequired: 'Please enter your phone number.',
@@ -305,11 +326,11 @@ export default function Demo() {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
-              href="#book-demo"
+              href="#demo-request-form"
               className="inline-flex items-center px-6 py-3 text-sm font-semibold bg-background-50 text-primary-600 hover:bg-background-100 rounded-lg transition-colors whitespace-nowrap"
             >
               <i className="ri-calendar-event-line mr-2 text-base" aria-hidden="true"></i>
-              Book a Demo
+              Request a Demo
             </a>
             <Link
               to="/pricing"
@@ -321,5 +342,319 @@ export default function Demo() {
         </div>
       </section>
     </PageLayout>
+  );
+}
+
+function DemoRequestForm() {
+  const [formState, setFormState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [serverMessage, setServerMessage] = useState('');
+  const [serverReference, setServerReference] = useState('');
+  const [interestAreas, setInterestAreas] = useState<string[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
+
+  const idempotencyKey = useMemo(() => generateIdempotencyKey(), []);
+  const formLoadedAt = useMemo(() => Date.now(), []);
+
+  const toggleInterest = (area: string) => {
+    setInterestAreas((prev) =>
+      prev.includes(area) ? prev.filter((a) => a !== area) : [...prev, area]
+    );
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    const honeypot = (formData.get('website_alt') as string)?.trim() || '';
+    if (honeypot !== '') {
+      setFormState('success');
+      setServerMessage('Demo request received');
+      setServerReference('GF-DMO-00000000');
+      return;
+    }
+
+    const name = (formData.get('name') as string)?.trim();
+    const email = (formData.get('email') as string)?.trim();
+    const garageName = (formData.get('garage_name') as string)?.trim();
+    const phone = (formData.get('phone') as string)?.trim();
+    const notes = (formData.get('notes') as string)?.trim();
+    const consent = formData.get('consent');
+
+    const validationErrors: string[] = [];
+    if (!name || name.length < 2) validationErrors.push('Full name is required.');
+    if (name && name.length > 120) validationErrors.push('Name must be under 120 characters.');
+    if (!email) validationErrors.push('Work email is required.');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) validationErrors.push('Please enter a valid email address.');
+    if (!garageName) validationErrors.push('Garage or business name is required.');
+    if (garageName && garageName.length > 120) validationErrors.push('Garage name must be under 120 characters.');
+    if (interestAreas.length === 0) validationErrors.push('Please select at least one area of interest.');
+    if (!consent) validationErrors.push('You must agree to the privacy notice.');
+
+    if (validationErrors.length > 0) {
+      setServerMessage(validationErrors.join(' '));
+      setFormState('error');
+      setTimeout(() => errorSummaryRef.current?.focus(), 50);
+      return;
+    }
+
+    setFormState('submitting');
+
+    try {
+      const payload: Record<string, unknown> = {
+        enquiry_type: 'demo_request',
+        idempotency_key: idempotencyKey,
+        form_loaded_at: formLoadedAt,
+        source: window.location.pathname,
+        privacy_version: '1.0',
+        consent_privacy: true,
+        consent_marketing: false,
+        name,
+        email: email.toLowerCase(),
+        garage_name: garageName,
+        phone: phone || null,
+        notes: notes || null,
+        interest_areas: interestAreas,
+        website_alt: '',
+      };
+
+      const res = await fetch(SUPABASE_FUNCTION_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Idempotency-Key': idempotencyKey,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await res.json();
+
+      if (!res.ok || !result.success) {
+        setFormState('error');
+        setServerMessage(
+          result.error || "We could not submit your request just now. Your information has not been confirmed as received. Please try again."
+        );
+        return;
+      }
+
+      setFormState('success');
+      setServerReference(result.reference || '');
+      setServerMessage('Demo request received');
+      form.reset();
+      setInterestAreas([]);
+    } catch {
+      setFormState('error');
+      setServerMessage("We could not submit your request just now. Your information has not been confirmed as received. Please try again.");
+    }
+  };
+
+  return (
+    <section className="py-14 md:py-20 bg-background-100/70" id="demo-request-form">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground-950 font-heading tracking-tight">
+            Request a GarageFlow demo
+          </h2>
+          <p className="mt-3 text-base text-foreground-600 leading-relaxed">
+            Tell us about your garage and what you would like to see. The team will contact you to arrange the demonstration.
+          </p>
+        </div>
+
+        <div className="max-w-2xl mx-auto">
+          <form ref={formRef} onSubmit={handleSubmit} noValidate>
+            {formState === 'error' && (
+              <div
+                ref={errorSummaryRef}
+                tabIndex={-1}
+                className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3 focus:outline-none focus:ring-2 focus:ring-red-400"
+                role="alert"
+              >
+                <div className="w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <i className="ri-error-warning-fill text-red-500 text-base" aria-hidden="true"></i>
+                </div>
+                <p className="text-sm text-red-800 font-medium leading-relaxed">{serverMessage}</p>
+              </div>
+            )}
+
+            {formState === 'success' && (
+              <div className="mb-6 p-5 bg-accent-50 border border-accent-200 rounded-lg" role="status" aria-live="polite">
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <i className="ri-checkbox-circle-fill text-accent-600 text-lg" aria-hidden="true"></i>
+                  </div>
+                  <div>
+                    <p className="text-sm text-accent-800 font-semibold">Demo request received</p>
+                    <p className="text-xs text-accent-600 mt-1">
+                      We have received your request. The GarageFlow team will contact you using the details provided to arrange the demonstration.
+                    </p>
+                    {serverReference && (
+                      <p className="text-sm font-mono font-bold text-foreground-900 mt-2 bg-background-50 px-3 py-1.5 rounded border border-accent-200 inline-block">
+                        {serverReference}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-5">
+              <div>
+                <label htmlFor="demo-name" className="block text-sm font-medium text-foreground-800 mb-1.5">
+                  Full name <span className="text-red-500" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="demo-name"
+                  name="name"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  maxLength={120}
+                  disabled={formState === 'submitting'}
+                  className="w-full px-4 py-2.5 text-sm text-foreground-900 bg-background-50 border border-background-300 rounded-lg placeholder:text-foreground-400 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
+                  placeholder="John Smith"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="demo-email" className="block text-sm font-medium text-foreground-800 mb-1.5">
+                  Work email <span className="text-red-500" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="demo-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  maxLength={254}
+                  disabled={formState === 'submitting'}
+                  className="w-full px-4 py-2.5 text-sm text-foreground-900 bg-background-50 border border-background-300 rounded-lg placeholder:text-foreground-400 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
+                  placeholder="john@example.com"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="demo-garage-name" className="block text-sm font-medium text-foreground-800 mb-1.5">
+                  Garage or business name <span className="text-red-500" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="demo-garage-name"
+                  name="garage_name"
+                  type="text"
+                  required
+                  autoComplete="organization"
+                  maxLength={120}
+                  disabled={formState === 'submitting'}
+                  className="w-full px-4 py-2.5 text-sm text-foreground-900 bg-background-50 border border-background-300 rounded-lg placeholder:text-foreground-400 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
+                  placeholder="Smith &amp; Sons Auto Services"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="demo-phone" className="block text-sm font-medium text-foreground-800 mb-1.5">
+                  Phone number <span className="text-xs text-foreground-400">(optional)</span>
+                </label>
+                <input
+                  id="demo-phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  maxLength={30}
+                  disabled={formState === 'submitting'}
+                  className="w-full px-4 py-2.5 text-sm text-foreground-900 bg-background-50 border border-background-300 rounded-lg placeholder:text-foreground-400 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
+                  placeholder="01234 567890"
+                />
+              </div>
+
+              <div>
+                <fieldset>
+                  <legend className="block text-sm font-medium text-foreground-800 mb-2">
+                    Areas of interest <span className="text-red-500" aria-hidden="true">*</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {INTEREST_AREAS.map((area) => {
+                      const selected = interestAreas.includes(area);
+                      return (
+                        <button
+                          key={area}
+                          type="button"
+                          onClick={() => toggleInterest(area)}
+                          disabled={formState === 'submitting'}
+                          className={`inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer whitespace-nowrap ${
+                            selected
+                              ? 'bg-primary-50 border-primary-300 text-primary-700'
+                              : 'bg-background-50 border-background-200 text-foreground-600 hover:border-background-300'
+                          }`}
+                        >
+                          {area}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              </div>
+
+              <div>
+                <label htmlFor="demo-notes" className="block text-sm font-medium text-foreground-800 mb-1.5">
+                  Notes <span className="text-xs text-foreground-400">(optional)</span>
+                </label>
+                <textarea
+                  id="demo-notes"
+                  name="notes"
+                  rows={3}
+                  maxLength={2000}
+                  disabled={formState === 'submitting'}
+                  className="w-full px-4 py-2.5 text-sm text-foreground-900 bg-background-50 border border-background-300 rounded-lg placeholder:text-foreground-400 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 transition-shadow resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                  placeholder="Tell us about your workshop — number of bays, staff, services offered, and what you would most like to see in the demo."
+                />
+              </div>
+
+              <div className="flex items-start gap-3">
+                <input
+                  id="demo-consent"
+                  name="consent"
+                  type="checkbox"
+                  required
+                  disabled={formState === 'submitting'}
+                  className="mt-1 h-4 w-4 rounded border-background-300 text-primary-500 focus:ring-primary-400 cursor-pointer"
+                />
+                <label htmlFor="demo-consent" className="text-sm text-foreground-600 leading-relaxed">
+                  I have read the GarageFlow{' '}
+                  <Link to="/privacy" className="text-primary-500 underline hover:text-primary-600 transition-colors">
+                    Privacy Notice
+                  </Link>{' '}
+                  and understand how my information will be used to respond to this request.
+                </label>
+              </div>
+
+              <input
+                type="text"
+                name="website_alt"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                readOnly
+                className="honeypot-field"
+              />
+
+              <button
+                type="submit"
+                disabled={formState === 'submitting'}
+                className="w-full sm:w-auto px-8 py-3 text-sm font-semibold bg-primary-500 text-background-50 rounded-lg hover:bg-primary-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+              >
+                {formState === 'submitting' ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <i className="ri-loader-4-line animate-spin text-base" aria-hidden="true"></i>
+                    Submitting...
+                  </span>
+                ) : (
+                  'Send demo request'
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
   );
 }

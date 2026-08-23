@@ -70,8 +70,8 @@ export default function ReleaseDashboardPage() {
   if (!data) return <ErrorState message="Failed to load release dashboard" onRetry={loadData} />;
 
   const d = data;
-  const scoreColor = d.readinessScore >= 80 ? 'text-green-600' : d.readinessScore >= 50 ? 'text-amber-600' : 'text-red-600';
-  const scoreBg = d.readinessScore >= 80 ? 'bg-green-100' : d.readinessScore >= 50 ? 'bg-amber-100' : 'bg-red-100';
+  const scoreColor = d.readinessScore >= 80 ? 'text-primary-600' : d.readinessScore >= 50 ? 'text-secondary-600' : 'text-accent-600';
+  const scoreBg = d.readinessScore >= 80 ? 'bg-primary-100' : d.readinessScore >= 50 ? 'bg-secondary-100' : 'bg-accent-100';
   const decision = d.decision;
   const decisionLabel = decision ? DECISION_LABELS[decision.decision] : 'No decision yet';
   const decisionColor = decision ? DECISION_COLORS[decision.decision] : 'bg-background-200 text-foreground-600';
@@ -93,15 +93,15 @@ export default function ReleaseDashboardPage() {
       </div>
 
       {successMessage && (
-        <div className="mb-4 p-3 rounded-md text-sm bg-green-50 text-green-700 border border-green-200">
+        <div className="mb-4 p-3 rounded-md text-sm bg-primary-50 text-primary-700 border border-primary-200">
           {successMessage}
         </div>
       )}
 
       {!hasVersion && (
-        <div className="mb-6 p-6 rounded-lg border border-amber-200 bg-amber-50 text-center">
-          <p className="text-amber-800 font-medium">No release version configured yet</p>
-          <p className="text-sm text-amber-600 mt-1">Create a release version to begin UAT testing and launch readiness tracking.</p>
+        <div className="mb-6 p-6 rounded-lg border border-secondary-200 bg-secondary-50 text-center">
+          <p className="text-secondary-800 font-medium">No release version configured yet</p>
+          <p className="text-sm text-secondary-600 mt-1">Create a release version to begin UAT testing and launch readiness tracking.</p>
         </div>
       )}
 
@@ -132,9 +132,9 @@ export default function ReleaseDashboardPage() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <StatCard label="Total" value={d.testStats.total} color="text-foreground-950" bg="bg-background-50" />
-          <StatCard label="Passed" value={d.testStats.passed} color="text-green-700" bg="bg-green-50" />
-          <StatCard label="Failed" value={d.testStats.failed} color="text-red-700" bg="bg-red-50" />
-          <StatCard label="Blocked" value={d.testStats.blocked} color="text-orange-700" bg="bg-orange-50" />
+          <StatCard label="Passed" value={d.testStats.passed} color="text-primary-700" bg="bg-primary-50" />
+          <StatCard label="Failed" value={d.testStats.failed} color="text-accent-700" bg="bg-accent-50" />
+          <StatCard label="Blocked" value={d.testStats.blocked} color="text-secondary-700" bg="bg-secondary-50" />
           <StatCard label="Untested" value={d.testStats.untested} color="text-foreground-500" bg="bg-background-50" />
           <StatCard label="Completion" value={`${d.testStats.completionPercentage}%`} color="text-foreground-950" bg="bg-background-50" />
         </div>
@@ -147,9 +147,9 @@ export default function ReleaseDashboardPage() {
           <Link to="/admin/release/issues" className="text-xs text-foreground-500 hover:text-foreground-700 whitespace-nowrap">View all issues</Link>
         </div>
         <div className="grid grid-cols-4 gap-3">
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center"><p className="text-xs text-red-600">Critical</p><p className="text-2xl font-bold text-red-700">{d.openIssuesBySeverity.critical}</p></div>
-          <div className="rounded-lg border border-orange-200 bg-orange-50 p-4 text-center"><p className="text-xs text-orange-600">High</p><p className="text-2xl font-bold text-orange-700">{d.openIssuesBySeverity.high}</p></div>
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-center"><p className="text-xs text-amber-600">Medium</p><p className="text-2xl font-bold text-amber-700">{d.openIssuesBySeverity.medium}</p></div>
+          <div className="rounded-lg border border-accent-200 bg-accent-50 p-4 text-center"><p className="text-xs text-accent-600">Critical</p><p className="text-2xl font-bold text-accent-700">{d.openIssuesBySeverity.critical}</p></div>
+          <div className="rounded-lg border border-secondary-200 bg-secondary-50 p-4 text-center"><p className="text-xs text-secondary-600">High</p><p className="text-2xl font-bold text-secondary-700">{d.openIssuesBySeverity.high}</p></div>
+          <div className="rounded-lg border border-secondary-200 bg-secondary-50 p-4 text-center"><p className="text-xs text-secondary-600">Medium</p><p className="text-2xl font-bold text-secondary-700">{d.openIssuesBySeverity.medium}</p></div>
           <div className="rounded-lg border border-background-200 bg-background-50 p-4 text-center"><p className="text-xs text-foreground-500">Low</p><p className="text-2xl font-bold text-foreground-600">{d.openIssuesBySeverity.low}</p></div>
         </div>
       </div>
@@ -160,7 +160,7 @@ export default function ReleaseDashboardPage() {
           <h2 className="font-semibold text-foreground-950 mb-3">Blocking Gates ({d.blockingGates.length})</h2>
           <div className="space-y-2">
             {d.blockingGates.map(gate => (
-              <div key={gate.id} className="flex items-center justify-between p-3 rounded-md border border-red-200 bg-red-50">
+              <div key={gate.id} className="flex items-center justify-between p-3 rounded-md border border-accent-200 bg-accent-50">
                 <div>
                   <p className="text-sm font-medium text-foreground-900">{gate.title}</p>
                   <p className="text-xs text-foreground-500">{GATE_CATEGORY_LABELS[gate.category]}</p>
@@ -191,9 +191,9 @@ export default function ReleaseDashboardPage() {
                 <tr key={i} className="border-t border-background-200 hover:bg-background-100 transition-colors">
                   <td className="px-4 py-2.5 text-foreground-800">{m.module}</td>
                   <td className="text-center px-4 py-2.5 text-foreground-600">{m.total}</td>
-                  <td className="text-center px-4 py-2.5 text-green-700">{m.passed}</td>
-                  <td className="text-center px-4 py-2.5 text-red-700">{m.failed}</td>
-                  <td className="text-center px-4 py-2.5 text-orange-700">{m.blocked}</td>
+                  <td className="text-center px-4 py-2.5 text-primary-700">{m.passed}</td>
+                  <td className="text-center px-4 py-2.5 text-accent-700">{m.failed}</td>
+                  <td className="text-center px-4 py-2.5 text-secondary-700">{m.blocked}</td>
                 </tr>
               ))}
             </tbody>
@@ -207,22 +207,22 @@ export default function ReleaseDashboardPage() {
           <h3 className="text-sm font-medium text-foreground-700 mb-2">Backup Status</h3>
           {d.latestBackup ? (
             <div>
-              <p className={`text-sm font-semibold ${d.latestBackup.status === 'verified' ? 'text-green-700' : 'text-red-700'}`}>
+              <p className={`text-sm font-semibold ${d.latestBackup.status === 'verified' ? 'text-primary-700' : 'text-accent-700'}`}>
                 {d.latestBackup.status === 'verified' ? 'Backup verified' : 'Backup not verified'}
               </p>
               {d.latestBackup.verifiedAt && <p className="text-xs text-foreground-500 mt-1">Verified: {new Date(d.latestBackup.verifiedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>}
             </div>
-          ) : <p className="text-sm text-red-600 font-medium">No backup evidence</p>}
+          ) : <p className="text-sm text-accent-600 font-medium">No backup evidence</p>}
         </div>
         <div className="rounded-lg border border-background-200 bg-background-50 p-5">
           <h3 className="text-sm font-medium text-foreground-700 mb-2">Restore Drill</h3>
           {d.latestRestoreDrill ? (
             <div>
-              <p className={`text-sm font-semibold ${d.latestRestoreDrill.status === 'completed' ? 'text-green-700' : 'text-red-700'}`}>
+              <p className={`text-sm font-semibold ${d.latestRestoreDrill.status === 'completed' ? 'text-primary-700' : 'text-accent-700'}`}>
                 {d.latestRestoreDrill.status === 'completed' ? 'Restore drill completed' : 'Restore drill not completed'}
               </p>
             </div>
-          ) : <p className="text-sm text-red-600 font-medium">No restore drill recorded</p>}
+          ) : <p className="text-sm text-accent-600 font-medium">No restore drill recorded</p>}
         </div>
       </div>
 
@@ -237,6 +237,8 @@ export default function ReleaseDashboardPage() {
           <QuickLink to="/admin/release/integrations" icon="ri-plug-line" label="Integrations" />
           <QuickLink to="/admin/release/checklist" icon="ri-check-double-line" label="Checklist" />
           <QuickLink to="/admin/release/decision" icon="ri-scales-line" label="Decision" />
+          <QuickLink to="/admin/release/recovery" icon="ri-shield-flash-line" label="Recovery" />
+          <QuickLink to="/admin/release/launch" icon="ri-rocket-line" label="Launch" />
           <QuickLink to="/admin/operations" icon="ri-server-line" label="Operations" />
           <QuickLink to="/admin/operations/backups" icon="ri-database-2-line" label="Backups" />
           <QuickLink to="/status" icon="ri-global-line" label="Status Page" />
@@ -251,16 +253,16 @@ export default function ReleaseDashboardPage() {
             <p className="text-sm text-foreground-600 mb-4">A new release version will be created with 25 default launch gates automatically seeded.</p>
 
             {createError && (
-              <div className="mb-4 p-3 rounded-md text-sm bg-red-50 text-red-700 border border-red-200">{createError}</div>
+              <div className="mb-4 p-3 rounded-md text-sm bg-accent-50 text-accent-700 border border-accent-200">{createError}</div>
             )}
 
             <div className="space-y-3 mb-4">
               <div>
-                <label className="block text-xs font-medium text-foreground-600 mb-1">Version Name <span className="text-red-500">*</span></label>
+                <label className="block text-xs font-medium text-foreground-600 mb-1">Version Name <span className="text-accent-500">*</span></label>
                 <input value={versionName} onChange={e => setVersionName(e.target.value)} placeholder="e.g. v1.2.0 — Q4 Launch" className="w-full px-3 py-2 text-sm rounded-md border border-background-300 bg-background-50 text-foreground-800" maxLength={100} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-foreground-600 mb-1">Environment <span className="text-red-500">*</span></label>
+                <label className="block text-xs font-medium text-foreground-600 mb-1">Environment <span className="text-accent-500">*</span></label>
                 <select value={environment} onChange={e => setEnvironment(e.target.value)} className="w-full px-3 py-2 text-sm rounded-md border border-background-300 bg-background-50 text-foreground-700 cursor-pointer">
                   <option value="development">Development</option>
                   <option value="staging">Staging</option>

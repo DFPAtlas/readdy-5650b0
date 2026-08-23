@@ -1,11 +1,25 @@
-import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import PageLayout from '@/components/feature/PageLayout';
+import GarageManagementHero from './components/GarageManagementHero';
+import { ProblemsComparisonSection, ConnectedWorkflowSection } from './components/GarageManagementSectionsA';
+import { CustomerVehicleSection, WorkshopOfficeSection, ManagerControlSection } from './components/GarageManagementSectionsB';
+import { StaffAccessSection, ReportingSection, DataProtectionSection, RelatedFeaturesSection } from './components/GarageManagementSectionsC';
+import { GarageManagementFAQ, GarageManagementFinalCTA } from './components/GarageManagementClosing';
 
 export default function GarageManagement() {
   return (
-    <PlaceholderPage
-      title="Garage Management"
-      description="One central hub for running your garage. Manage your workshop diary, track jobs, store customer and vehicle records, handle quotes and invoices, and monitor workshop performance — all from a clean, easy-to-use dashboard designed for busy garage owners."
-      icon="ri-dashboard-line"
-    />
+    <PageLayout>
+      <GarageManagementHero />
+      <ProblemsComparisonSection />
+      <ConnectedWorkflowSection />
+      <CustomerVehicleSection />
+      <WorkshopOfficeSection />
+      <ManagerControlSection />
+      <StaffAccessSection />
+      <ReportingSection />
+      <DataProtectionSection />
+      <RelatedFeaturesSection />
+      <GarageManagementFAQ />
+      <GarageManagementFinalCTA />
+    </PageLayout>
   );
 }

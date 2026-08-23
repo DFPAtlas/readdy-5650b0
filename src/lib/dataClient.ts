@@ -6,11 +6,14 @@
 import { supabase } from '@/lib/supabase';
 import type { Garage, User, GarageMember, Vehicle, Customer, Job, WorkshopBooking, WorkshopBookingEvent, GarageClosure, BookingStatus, JobTask, JobLabourEntry, JobNote, JobAttachment, JobStatusEvent, InspectionTemplate, InspectionTemplateItem, JobInspection, JobInspectionResponse, JobFinding, Quote, QuoteLineItem, QuoteCustomerDecision, QuoteEvent, CustomerQuoteData, Part, StockBalance, StockMovement, StockLocation, Supplier, SupplierPart, JobPart, PurchaseOrder, PurchaseOrderLine, Invoice, InvoiceLineItem, Payment, PaymentAllocation, CreditNote, CreditNoteLineItem, InvoiceEvent, InvoiceSummary, GaragePaymentAccount, CustomerInvoiceData, CustomerPortalUser, CustomerPortalInvitation, PortalData, PortalInviteResult, ReminderRule, VehicleReminderCycle, ReminderRun, CommunicationTemplate, CommunicationQueue, CommunicationDelivery, CustomerCommunicationPreference, CommunicationSuppression, AIReceptionistSettings, GarageEntitlement, GaragePhoneNumber, CallSession, CallDetailData, ReceptionistEscalation, ReceptionistKnowledgeEntry, AIUsageLedgerEntry, ReceptionistDashboardData, SimulationResult } from '@/types';
 import type { NetworkDashboardData, NetworkDiaryData, NetworkReportsData, NetworkCustomerSearchResult, NetworkVehicleSearchResult, GarageOrganisation, OrganisationLocation, OrganisationMembership, OrganisationMemberLocation, LocationReferral, StockTransfer, OrganisationCustomerLink, OrganisationVehicleLink } from '@/types/network';
-import type { FleetAccount, FleetContact, FleetDriver, FleetVehicle, FleetServiceAgreement, FleetAuthorisationRequest, FleetDefectReport, FleetStatement, FleetStatementItem, FleetPortalInvitation, FleetPortalMembership, FleetDashboardData, FleetPortalDashboardData } from '@/types/fleet';
-import type { AccountingConnection, AccountingMapping, AccountingContactLink, AccountingRecordLink, AccountingSyncJob, AccountingSyncItem, SyncPreviewData, ProviderCardStatus, ReconciliationResult, ProviderAccount, ProviderTaxRate, ProviderContact, SyncCentreFilters } from '@/types/accounting';
+import type { FleetAccount, FleetContact, FleetDriver, FleetVehicle, FleetServiceAgreement, FleetAuthorisationRequest, FleetDefectReport, FleetStatement, FleetStatementItem, FleetPortalInvitation, FleetPortalMembership, FleetDashboardData, FleetPortalDashboardData, FleetCostCentre, FleetAuthorisationRule, FleetPurchaseOrder, FleetCreditSummary, FleetReportData } from '@/types/fleet';
+import type { AccountingConnection, AccountingMapping, AccountingContactLink, AccountingRecordLink, AccountingSyncJob, AccountingSyncItem, SyncPreviewData, ProviderCardStatus, ReconciliationResult, ProviderAccount, ProviderTaxRate, ProviderContact, SyncCentreFilters, ReconciliationIssue, ReconciliationSeverity, SyncAttempt, InitialSyncPreview, AccountingHealthData, AdminConnectionSummary } from '@/types/accounting';
 import type { RiskAssessment, RiskAssessmentHazard, COSHHSubstance, COSHHLocationAssignment, WorkshopEquipment, EquipmentInspection, EquipmentInspectionItem, DailyWorkshopCheck, DailyCheckItem, TrainingType, StaffTrainingRecord, EquipmentAuthorisation, SafetyIncident, SafetyIncidentPerson, SafetyIncidentEvent, SafetyIncidentEvidence, SafetyAction, SafetyDocument, EmergencyInfo, SafetyDashboardData, SafetyAuditEvent } from '@/types/safety';
-import type { OperationsDashboardData, PublicStatusData, ServiceComponent, ServiceHealthCheck, PlatformIncident, MaintenanceWindow, BackupRecord, RestoreDrill, OperationalRunbook, ProviderKillSwitch, BackgroundJob, IncidentUpdate } from '@/types/operations';
+import type { ApiKey, ApiKeyCreateResponse, WebhookEndpoint, WebhookEndpointCreateResponse, WebhookEvent, WebhookDelivery, IntegrationHealthData } from '@/types/integration';
+import type { AIProviderConfig, AIConversation, AIMessage, AIDraft, AIKnowledgeDocument, AIUsageRecord, AIUsageSummary, AILimits, AIAdminHealth } from '@/types/aiAssistant';
 import type { ReleaseVersion, UATTestCase, UATTestRun, UATTestResult, ReleaseIssue, ReleaseGate, ReleaseDecisionRecord, ReleaseDashboardData } from '@/types/release';
+import type { OperationsDashboardData, PublicStatusData, ServiceComponent, ServiceHealthCheck, PlatformIncident, MaintenanceWindow, BackupRecord, RestoreDrill, OperationalRunbook, ProviderKillSwitch, BackgroundJob, IncidentUpdate } from '@/types/operations';
+import type { TechWorkspaceData, TechJobWorkspace, TechInspectionDetail, TechTemplateData, CustomerInspectionReport, TechActivityType, InspectionCondition } from '@/types/techWorkspace';
 
 // ---- Helpers ----
 
@@ -124,163 +127,9 @@ function toCamelWorkshopBooking(row: Record<string, any>): WorkshopBooking {
 }
 
 // ---- Auth ----
-
-export async function signUpOwner(input: {
-  garageName: string;
-  name: string;
-  email: string;
-}): Promise<{ user: User; garage: Garage }> {
-  const emailLower = input.email.toLowerCase();
-
-  // Check if email already exists
-  const { data: existing } = await supabase
-    .from('users')
-    .select('id')
-    .ilike('email', emailLower)
-    .maybeSingle();
-
-  if (existing) {
-    throw new Error('An account with this email already exists.');
-  }
-
-  const garageId = uid();
-  const userId = uid();
-  const now = new Date().toISOString();
-
-  const garageRow = {
-    id: garageId,
-    name: input.garageName,
-    slug: input.garageName.toLowerCase().trim().replace(/\s+/g, '-'),
-    created_at: now,
-  };
-
-  const userRow = {
-    id: userId,
-    email: emailLower,
-    name: input.name,
-    role: 'owner',
-    garage_id: garageId,
-    created_at: now,
-  };
-
-  const { error: garageErr } = await supabase.from('garages').insert(garageRow);
-  if (garageErr) throw new Error('Failed to create garage: ' + garageErr.message);
-
-  const { error: userErr } = await supabase.from('users').insert(userRow);
-  if (userErr) {
-    // Rollback garage creation
-    await supabase.from('garages').delete().eq('id', garageId);
-    throw new Error('Failed to create user: ' + userErr.message);
-  }
-
-  return {
-    user: toCamelUser(userRow),
-    garage: toCamelGarage(garageRow),
-  };
-}
-
-export async function inviteStaffMember(input: {
-  garageId: string;
-  name: string;
-  email: string;
-  role: 'manager' | 'staff';
-}): Promise<User> {
-  const emailLower = input.email.toLowerCase();
-
-  const { data: existing } = await supabase
-    .from('users')
-    .select('id')
-    .ilike('email', emailLower)
-    .maybeSingle();
-
-  if (existing) {
-    throw new Error('An account with this email already exists.');
-  }
-
-  const userId = uid();
-  const memberId = uid();
-  const now = new Date().toISOString();
-
-  const userRow = {
-    id: userId,
-    email: emailLower,
-    name: input.name,
-    role: input.role,
-    garage_id: input.garageId,
-    created_at: now,
-  };
-
-  const memberRow = {
-    id: memberId,
-    garage_id: input.garageId,
-    user_id: userId,
-    role: input.role,
-    invited_at: now,
-    joined_at: now, // auto-joined — no real invite-email flow yet
-  };
-
-  const { error: userErr } = await supabase.from('users').insert(userRow);
-  if (userErr) throw new Error('Failed to create user: ' + userErr.message);
-
-  const { error: memberErr } = await supabase.from('garage_members').insert(memberRow);
-  if (memberErr) {
-    await supabase.from('users').delete().eq('id', userId);
-    throw new Error('Failed to create garage member: ' + memberErr.message);
-  }
-
-  return toCamelUser(userRow);
-}
-
-export async function signInStaffOrOwner(email: string): Promise<User> {
-  const emailLower = email.toLowerCase();
-
-  const { data, error } = await supabase
-    .from('users')
-    .select('*')
-    .ilike('email', emailLower)
-    .neq('role', 'customer')
-    .maybeSingle();
-
-  if (error) throw new Error('Database error: ' + error.message);
-  if (!data) throw new Error('No account found for that email.');
-
-  return toCamelUser(data);
-}
-
-export async function signInCustomer(email: string): Promise<User> {
-  const emailLower = email.toLowerCase();
-
-  const { data, error } = await supabase
-    .from('users')
-    .select('*')
-    .ilike('email', emailLower)
-    .eq('role', 'customer')
-    .maybeSingle();
-
-  if (error) throw new Error('Database error: ' + error.message);
-
-  if (data) {
-    return toCamelUser(data);
-  }
-
-  // Mock-only convenience: auto-create customer if not found
-  const userId = uid();
-  const now = new Date().toISOString();
-
-  const userRow = {
-    id: userId,
-    email: emailLower,
-    name: emailLower.split('@')[0],
-    role: 'customer',
-    garage_id: null,
-    created_at: now,
-  };
-
-  const { error: insertErr } = await supabase.from('users').insert(userRow);
-  if (insertErr) throw new Error('Failed to create customer: ' + insertErr.message);
-
-  return toCamelUser(userRow);
-}
+// Authentication is now handled by Supabase Auth via AuthContext.
+// The old email-only login, localStorage session, and direct-insert signup
+// have been removed. Use supabase.auth for all authentication operations.
 
 // ---- Garage-scoped reads ----
 
@@ -1462,6 +1311,38 @@ export async function getCommunicationPreferences(customerId: string, garageId: 
   return data || null;
 }
 
+export async function getPortalJobTimeline(garageId: string, jobId: string): Promise<any> {
+  return callEdgeFunction('manage-portal', { action: 'get_job_timeline', garageId, jobId });
+}
+
+export async function getPortalVehicleHistory(garageId: string, vehicleId: string): Promise<any> {
+  return callEdgeFunction('manage-portal', { action: 'get_vehicle_history', garageId, vehicleId });
+}
+
+export async function getPortalDocuments(garageId: string, customerId?: string, vehicleId?: string): Promise<any> {
+  return callEdgeFunction('manage-portal', { action: 'get_documents', garageId, customerId, vehicleId });
+}
+
+export async function getPortalMessages(garageId: string, customerId: string, jobId?: string): Promise<any> {
+  return callEdgeFunction('manage-portal', { action: 'get_messages', garageId, customerId, jobId });
+}
+
+export async function sendPortalMessage(input: { garageId: string; customerId: string; jobId?: string; vehicleId?: string; body: string; senderType: string }): Promise<any> {
+  return callEdgeFunction('manage-portal', { action: 'send_message', ...input });
+}
+
+export async function publishJobUpdate(input: { garageId: string; jobId: string; customerId: string; title: string; description?: string; priority?: string; expectedCompletionDate?: string }): Promise<any> {
+  return callEdgeFunction('manage-portal', { action: 'publish_job_update', ...input });
+}
+
+export async function getPortalProfile(garageId: string, customerId: string): Promise<any> {
+  return callEdgeFunction('manage-portal', { action: 'get_portal_profile', garageId, customerId });
+}
+
+export async function updatePortalProfile(garageId: string, customerId: string, input: { phone?: string; address?: string }): Promise<any> {
+  return callEdgeFunction('manage-portal', { action: 'update_portal_profile', garageId, customerId, ...input });
+}
+
 // ---- Reminder Operations ----
 
 export async function listReminderRules(garageId: string): Promise<ReminderRule[]> {
@@ -2591,4 +2472,550 @@ export async function getEvidenceDownloadUrl(fileId: string): Promise<{ url: str
 
 export async function deleteEvidenceFile(fileId: string): Promise<{ deleted: boolean }> {
   return callEdgeFunction('manage-releases', { action: 'delete_evidence', fileId });
+}
+
+// ---- Phase 7M: Reconciliation, Supplier Bill & Initial Sync ----
+
+export async function getReconciliationIssues(severity?: string, issueType?: string): Promise<ReconciliationIssue[]> {
+  return callEdgeFunction('manage-accounting', { action: 'get_reconciliation_issues', severity, issueType });
+}
+
+export async function createReconciliationIssue(input: Record<string, unknown>): Promise<ReconciliationIssue> {
+  return callEdgeFunction('manage-accounting', { action: 'create_reconciliation_issue', ...input });
+}
+
+export async function resolveReconciliationIssue(issueId: string, severity: ReconciliationSeverity, resolutionNotes?: string): Promise<ReconciliationIssue> {
+  return callEdgeFunction('manage-accounting', { action: 'resolve_reconciliation_issue', issueId, severity, resolutionNotes });
+}
+
+export async function getSyncAttempts(syncItemId?: string): Promise<SyncAttempt[]> {
+  return callEdgeFunction('manage-accounting', { action: 'get_sync_attempts', syncItemId });
+}
+
+export async function cancelAccountingSyncItems(params: { syncJobId?: string; ids?: string[] }): Promise<{ cancelled: boolean }> {
+  return callEdgeFunction('manage-accounting', { action: 'cancel_sync_items', ...params });
+}
+
+export async function requestSupplierBillSync(provider: string): Promise<{ jobId: string | null; totalRecords: number; message?: string }> {
+  return callEdgeFunction('manage-accounting', { action: 'request_supplier_bill_sync', provider });
+}
+
+export async function updateAccountingModel(provider: string, model: string): Promise<{ accountingModel: string }> {
+  return callEdgeFunction('manage-accounting', { action: 'update_accounting_model', provider, model });
+}
+
+export async function getInitialSyncPreview(provider: string, dateFrom?: string, cutOffDate?: string): Promise<InitialSyncPreview> {
+  return callEdgeFunction('manage-accounting', { action: 'get_initial_sync_preview', provider, dateFrom, cutOffDate });
+}
+
+export async function deleteAccountingMapping(mappingId: string): Promise<{ deleted: boolean }> {
+  return callEdgeFunction('manage-accounting', { action: 'delete_mapping', mappingId });
+}
+
+export async function updateAccountingContactLink(linkId: string, input: Record<string, unknown>): Promise<AccountingContactLink> {
+  return callEdgeFunction('manage-accounting', { action: 'update_contact_link', linkId, ...input });
+}
+
+export async function getAdminAccountingHealthFull(): Promise<AccountingHealthData> {
+  return callEdgeFunction('manage-accounting', { action: 'admin_get_health' });
+}
+
+export async function getAdminAccountingConnections(): Promise<AdminConnectionSummary[]> {
+  return callEdgeFunction('manage-accounting', { action: 'admin_get_all_connections' });
+}
+
+export async function adminPauseGarageSync(garageId: string, provider: string, reason?: string): Promise<{ paused: boolean }> {
+  return callEdgeFunction('manage-accounting', { action: 'admin_pause_garage_sync', garageId, provider, reason });
+}
+
+export async function adminResumeGarageSync(garageId: string, provider: string): Promise<{ resumed: boolean }> {
+  return callEdgeFunction('manage-accounting', { action: 'admin_resume_garage_sync', garageId, provider });
+}
+
+export async function refreshXeroToken(): Promise<{ refreshed: boolean }> {
+  return callEdgeFunction('accounting-xero-oauth', { action: 'refresh_token' });
+}
+
+// ---- Phase 7N: Analytics & KPIs ----
+
+export async function getOwnerDashboard(params: Record<string, unknown>): Promise<import('@/types/analytics').OwnerDashboardData> {
+  return callEdgeFunction('manage-analytics', { action: 'get_owner_dashboard', ...params });
+}
+
+export async function getWorkshopDashboard(params: Record<string, unknown>): Promise<import('@/types/analytics').WorkshopDashboardData> {
+  return callEdgeFunction('manage-analytics', { action: 'get_workshop_dashboard', ...params });
+}
+
+export async function getFinanceDashboard(params: Record<string, unknown>): Promise<import('@/types/analytics').FinanceDashboardData> {
+  return callEdgeFunction('manage-analytics', { action: 'get_finance_dashboard', ...params });
+}
+
+export async function getCustomerDashboard(params: Record<string, unknown>): Promise<import('@/types/analytics').CustomerDashboardData> {
+  return callEdgeFunction('manage-analytics', { action: 'get_customer_dashboard', ...params });
+}
+
+export async function getStockDashboard(params: Record<string, unknown>): Promise<import('@/types/analytics').StockDashboardData> {
+  return callEdgeFunction('manage-analytics', { action: 'get_stock_dashboard', ...params });
+}
+
+export async function getBranchComparison(params: Record<string, unknown>): Promise<import('@/types/analytics').BranchComparisonData> {
+  return callEdgeFunction('manage-analytics', { action: 'get_branch_comparison', ...params });
+}
+
+export async function getKpiDefinitions(): Promise<import('@/types/analytics').KpiDefinition[]> {
+  return callEdgeFunction('manage-analytics', { action: 'get_kpi_definitions' });
+}
+
+export async function listAnalyticsTargets(params?: Record<string, unknown>): Promise<import('@/types/analytics').AnalyticsTarget[]> {
+  return callEdgeFunction('manage-analytics', { action: 'list_targets', ...(params || {}) });
+}
+
+export async function createAnalyticsTarget(input: Record<string, unknown>): Promise<import('@/types/analytics').AnalyticsTarget> {
+  return callEdgeFunction('manage-analytics', { action: 'create_target', ...input });
+}
+
+export async function updateAnalyticsTarget(input: Record<string, unknown>): Promise<import('@/types/analytics').AnalyticsTarget> {
+  return callEdgeFunction('manage-analytics', { action: 'update_target', ...input });
+}
+
+export async function deleteAnalyticsTarget(targetId: string): Promise<void> {
+  return callEdgeFunction('manage-analytics', { action: 'delete_target', targetId });
+}
+
+export async function getTargetProgress(): Promise<import('@/types/analytics').TargetWithProgress[]> {
+  return callEdgeFunction('manage-analytics', { action: 'get_target_progress' });
+}
+
+export async function recalculateSummaries(params?: Record<string, unknown>): Promise<{ rowsInserted: number }> {
+  return callEdgeFunction('manage-analytics', { action: 'recalculate_summaries', ...(params || {}) });
+}
+
+export async function requestAnalyticsExport(params: Record<string, unknown>): Promise<{ exportJobId: string }> {
+  return callEdgeFunction('manage-analytics', { action: 'request_export', ...params });
+}
+
+// ---- Phase 7O: Integration, API Keys & Webhook Operations ----
+
+export async function listApiKeys(status?: string, branchId?: string): Promise<ApiKey[]> {
+  const data = await callEdgeFunction('manage-integrations', { action: 'list_api_keys', status, branch_id: branchId });
+  return (data?.keys || []) as ApiKey[];
+}
+
+export async function createApiKey(input: { name: string; scopes: string[]; expires_at?: string; branch_id?: string; rate_limit_rpm?: number }): Promise<ApiKeyCreateResponse> {
+  return callEdgeFunction('manage-integrations', { action: 'create_api_key', ...input });
+}
+
+export async function revokeApiKey(keyId: string): Promise<void> {
+  await callEdgeFunction('manage-integrations', { action: 'revoke_api_key', key_id: keyId });
+}
+
+export async function rotateApiKey(keyId: string): Promise<{ prefix: string; secret: string }> {
+  return callEdgeFunction('manage-integrations', { action: 'rotate_api_key', key_id: keyId });
+}
+
+export async function pauseApiKey(keyId: string): Promise<void> {
+  await callEdgeFunction('manage-integrations', { action: 'pause_api_key', key_id: keyId });
+}
+
+export async function resumeApiKey(keyId: string): Promise<{ ok: boolean; status: string }> {
+  return callEdgeFunction('manage-integrations', { action: 'resume_api_key', key_id: keyId });
+}
+
+export async function listWebhookEndpoints(status?: string): Promise<WebhookEndpoint[]> {
+  const data = await callEdgeFunction('manage-integrations', { action: 'list_webhook_endpoints', status });
+  return (data?.endpoints || []) as WebhookEndpoint[];
+}
+
+export async function createWebhookEndpoint(input: { url: string; description?: string; events: string[]; branch_id?: string }): Promise<WebhookEndpointCreateResponse> {
+  return callEdgeFunction('manage-integrations', { action: 'create_webhook_endpoint', ...input });
+}
+
+export async function updateWebhookEndpoint(input: { endpoint_id: string; description?: string; events?: string[]; status?: string }): Promise<void> {
+  await callEdgeFunction('manage-integrations', { action: 'update_webhook_endpoint', ...input });
+}
+
+export async function deleteWebhookEndpoint(endpointId: string): Promise<void> {
+  await callEdgeFunction('manage-integrations', { action: 'delete_webhook_endpoint', endpoint_id: endpointId });
+}
+
+export async function rotateWebhookSecret(endpointId: string): Promise<{ signing_secret: string }> {
+  return callEdgeFunction('manage-integrations', { action: 'rotate_webhook_secret', endpoint_id: endpointId });
+}
+
+export async function listWebhookEvents(status?: string, eventType?: string, limit?: number, offset?: number): Promise<{ events: WebhookEvent[]; count: number }> {
+  return callEdgeFunction('manage-integrations', { action: 'list_webhook_events', status, event_type: eventType, limit, offset });
+}
+
+export async function listWebhookDeliveries(eventId?: string, endpointId?: string, status?: string, limit?: number, offset?: number): Promise<{ deliveries: WebhookDelivery[]; count: number }> {
+  return callEdgeFunction('manage-integrations', { action: 'list_webhook_deliveries', event_id: eventId, endpoint_id: endpointId, status, limit, offset });
+}
+
+export async function retryWebhookDelivery(deliveryId: string): Promise<{ ok: boolean; http_status?: number }> {
+  return callEdgeFunction('manage-integrations', { action: 'retry_delivery', delivery_id: deliveryId });
+}
+
+export async function sendTestWebhook(endpointId: string): Promise<{ event_id: string; delivery_id: string }> {
+  return callEdgeFunction('manage-integrations', { action: 'send_test_event', endpoint_id: endpointId });
+}
+
+export async function getIntegrationHealth(admin?: boolean): Promise<IntegrationHealthData> {
+  return callEdgeFunction('manage-integrations', { action: 'get_integration_health', admin });
+}
+
+// Admin integration operations
+export async function adminListApiKeys(): Promise<ApiKey[]> {
+  const data = await callEdgeFunction('manage-integrations', { action: 'admin_list_api_keys' });
+  return (data?.keys || []) as ApiKey[];
+}
+
+export async function adminSuspendApiKey(keyId: string): Promise<void> {
+  await callEdgeFunction('manage-integrations', { action: 'admin_suspend_key', key_id: keyId });
+}
+
+export async function adminListWebhookEndpoints(): Promise<WebhookEndpoint[]> {
+  const data = await callEdgeFunction('manage-integrations', { action: 'admin_list_webhook_endpoints' });
+  return (data?.endpoints || []) as WebhookEndpoint[];
+}
+
+export async function adminSuspendWebhookEndpoint(endpointId: string): Promise<void> {
+  await callEdgeFunction('manage-integrations', { action: 'admin_suspend_endpoint', endpoint_id: endpointId });
+}
+
+// ---- Phase 7P: AI Workshop Assistant Operations ----
+
+export async function listAIProviderConfigs(): Promise<AIProviderConfig[]> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'list_provider_configs' });
+}
+
+export async function createAIProviderConfig(input: Record<string, unknown>): Promise<AIProviderConfig> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'create_provider_config', ...input });
+}
+
+export async function updateAIProviderConfig(configId: string, input: Record<string, unknown>): Promise<AIProviderConfig> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'update_provider_config', config_id: configId, ...input });
+}
+
+export async function deleteAIProviderConfig(configId: string): Promise<void> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'delete_provider_config', config_id: configId });
+}
+
+export async function healthCheckAIProvider(): Promise<{ healthy: boolean; reason?: string }> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'health_check_provider' });
+}
+
+export async function listAIConversations(): Promise<AIConversation[]> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'list_conversations' });
+}
+
+export async function createAIConversation(input: { title?: string; context_type?: string; context_record_id?: string; context_summary?: string }): Promise<AIConversation> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'create_conversation', ...input });
+}
+
+export async function updateAIConversation(conversationId: string, input: Record<string, unknown>): Promise<void> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'update_conversation', conversation_id: conversationId, ...input });
+}
+
+export async function deleteAIConversation(conversationId: string): Promise<void> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'delete_conversation', conversation_id: conversationId });
+}
+
+export async function listAIMessages(conversationId: string): Promise<AIMessage[]> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'list_messages', conversation_id: conversationId });
+}
+
+export async function sendAIMessage(conversationId: string, content: string, contextData?: Record<string, unknown>): Promise<AIMessage> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'send_message', conversation_id: conversationId, content, context_data: contextData });
+}
+
+export async function regenerateAIMessage(conversationId: string, messageId: string): Promise<{ id: string; content: string }> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'regenerate_message', conversation_id: conversationId, message_id: messageId });
+}
+
+export async function submitAIFeedback(messageId: string, feedback: string): Promise<void> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'message_feedback', message_id: messageId, feedback });
+}
+
+export async function listAIDrafts(reviewState?: string, draftType?: string): Promise<AIDraft[]> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'list_drafts', review_state: reviewState, draft_type: draftType });
+}
+
+export async function getAIDraft(draftId: string): Promise<AIDraft> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'get_draft', draft_id: draftId });
+}
+
+export async function createAIDraft(input: { draft_type: string; context_type?: string; context_data?: Record<string, unknown>; instruction?: string; source_record_type?: string; source_record_id?: string; source_references?: Record<string, unknown> }): Promise<AIDraft> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'create_draft', ...input });
+}
+
+export async function updateAIDraftReview(draftId: string, reviewState: string, finalContent?: string): Promise<void> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'update_draft_review', draft_id: draftId, review_state: reviewState, final_content: finalContent });
+}
+
+export async function listAIKnowledge(): Promise<AIKnowledgeDocument[]> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'list_knowledge' });
+}
+
+export async function createAIKnowledge(input: { title: string; content: string; document_type?: string; approval_state?: string }): Promise<AIKnowledgeDocument> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'create_knowledge', ...input });
+}
+
+export async function updateAIKnowledge(docId: string, input: Record<string, unknown>): Promise<void> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'update_knowledge', doc_id: docId, ...input });
+}
+
+export async function deleteAIKnowledge(docId: string): Promise<void> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'delete_knowledge', doc_id: docId });
+}
+
+export async function searchAIKnowledge(query: string): Promise<AIKnowledgeDocument[]> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'search_knowledge', query });
+}
+
+export async function getAIUsage(days?: number): Promise<AIUsageRecord[]> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'get_usage', days });
+}
+
+export async function getAIUsageSummary(): Promise<AIUsageSummary> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'get_usage_summary' });
+}
+
+export async function getAILimits(): Promise<AILimits> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'get_limits' });
+}
+
+export async function adminGetAIHealth(): Promise<AIAdminHealth> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'admin_get_health' });
+}
+
+export async function adminPauseGarageAI(garageId: string): Promise<void> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'admin_pause_garage', garage_id: garageId });
+}
+
+export async function adminResumeGarageAI(garageId: string): Promise<void> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'admin_resume_garage', garage_id: garageId });
+}
+
+export async function adminGetAISafetyReports(): Promise<{ id: string; garage_id: string; content: string; safety_reported_at: string }[]> {
+  return callEdgeFunction('manage-ai-assistant', { action: 'admin_get_safety_reports' });
+}
+
+// ---- Phase 7R: Fleet Credit Control, Cost Centres, Auth Rules, POs & Reporting ----
+
+function toCamelFleetAccount(row: any): FleetAccount {
+  return {
+    id: row.id,
+    garageId: row.garage_id,
+    accountReference: row.account_reference,
+    businessName: row.business_name,
+    legalName: row.legal_name ?? null,
+    companyNumber: row.company_number ?? null,
+    vatNumber: row.vat_number ?? null,
+    phone: row.phone ?? null,
+    email: row.email ?? null,
+    billingEmail: row.billing_email ?? null,
+    status: row.status,
+    paymentTermsDays: row.payment_terms_days ?? 30,
+    poRequired: row.po_required ?? false,
+    authorisationRequired: row.authorisation_required ?? true,
+    authorisationThresholdMinor: row.authorisation_threshold_minor ?? 0,
+    creditWarningLimitMinor: row.credit_warning_limit_minor ?? 0,
+    creditLimitMinor: row.credit_limit_minor ?? 0,
+    defaultCostCentreId: row.default_cost_centre_id ?? null,
+    xeroContactId: row.xero_contact_id ?? null,
+    primaryContactId: row.primary_contact_id ?? null,
+    labourDiscountBasisPoints: row.labour_discount_basis_points ?? 0,
+    partsDiscountBasisPoints: row.parts_discount_basis_points ?? 0,
+    notes: row.notes ?? null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function listFleetCostCentres(fleetAccountId: string): Promise<FleetCostCentre[]> {
+  const data = await callEdgeFunction('manage-fleet', { action: 'list_cost_centres', fleetAccountId });
+  return (data || []).map((r: any) => ({
+    id: r.id, garageId: r.garage_id, fleetAccountId: r.fleet_account_id, name: r.name,
+    code: r.code ?? null, description: r.description ?? null, isDefault: r.is_default ?? false,
+    status: r.status, createdAt: r.created_at, updatedAt: r.updated_at,
+  }));
+}
+
+export async function createFleetCostCentre(input: Record<string, unknown>): Promise<FleetCostCentre> {
+  return callEdgeFunction('manage-fleet', { action: 'create_cost_centre', ...input });
+}
+
+export async function updateFleetCostCentre(costCentreId: string, input: Record<string, unknown>): Promise<{ updated: boolean }> {
+  return callEdgeFunction('manage-fleet', { action: 'update_cost_centre', costCentreId, ...input });
+}
+
+export async function deleteFleetCostCentre(costCentreId: string): Promise<{ deleted: boolean }> {
+  return callEdgeFunction('manage-fleet', { action: 'delete_cost_centre', costCentreId });
+}
+
+export async function listFleetAuthorisationRules(fleetAccountId: string): Promise<FleetAuthorisationRule[]> {
+  const data = await callEdgeFunction('manage-fleet', { action: 'list_authorisation_rules', fleetAccountId });
+  return (data || []).map((r: any) => ({
+    id: r.id, garageId: r.garage_id, fleetAccountId: r.fleet_account_id, name: r.name,
+    description: r.description ?? null, approverContactId: r.approver_contact_id ?? null,
+    approvalLimitMinor: r.approval_limit_minor ?? 0, requiresPo: r.requires_po ?? false,
+    requiresApprovalAboveMinor: r.requires_approval_above_minor ?? 0,
+    vehicleScope: r.vehicle_scope ?? 'all', costCentreId: r.cost_centre_id ?? null,
+    status: r.status, createdAt: r.created_at, updatedAt: r.updated_at,
+    approverName: r.approver?.name ?? null,
+  }));
+}
+
+export async function createFleetAuthorisationRule(input: Record<string, unknown>): Promise<FleetAuthorisationRule> {
+  return callEdgeFunction('manage-fleet', { action: 'create_authorisation_rule', ...input });
+}
+
+export async function updateFleetAuthorisationRule(ruleId: string, input: Record<string, unknown>): Promise<{ updated: boolean }> {
+  return callEdgeFunction('manage-fleet', { action: 'update_authorisation_rule', ruleId, ...input });
+}
+
+export async function deleteFleetAuthorisationRule(ruleId: string): Promise<{ deleted: boolean }> {
+  return callEdgeFunction('manage-fleet', { action: 'delete_authorisation_rule', ruleId });
+}
+
+export async function listFleetPurchaseOrders(fleetAccountId: string, status?: string): Promise<FleetPurchaseOrder[]> {
+  const data = await callEdgeFunction('manage-fleet', { action: 'list_purchase_orders', fleetAccountId, status });
+  return (data || []).map((r: any) => ({
+    id: r.id, garageId: r.garage_id, fleetAccountId: r.fleet_account_id, poNumber: r.po_number,
+    description: r.description ?? null, amountMinor: r.amount_minor ?? 0,
+    sourceType: r.source_type ?? 'job', sourceId: r.source_id ?? null,
+    status: r.status, issuedDate: r.issued_date ?? null, expiryDate: r.expiry_date ?? null,
+    createdAt: r.created_at, updatedAt: r.updated_at,
+  }));
+}
+
+export async function createFleetPurchaseOrder(input: Record<string, unknown>): Promise<FleetPurchaseOrder> {
+  return callEdgeFunction('manage-fleet', { action: 'create_purchase_order', ...input });
+}
+
+export async function updateFleetPurchaseOrder(purchaseOrderId: string, input: Record<string, unknown>): Promise<{ updated: boolean }> {
+  return callEdgeFunction('manage-fleet', { action: 'update_purchase_order', purchaseOrderId, ...input });
+}
+
+export async function getFleetAccountCredit(fleetAccountId: string): Promise<FleetCreditSummary> {
+  const data = await callEdgeFunction('manage-fleet', { action: 'get_account_credit', fleetAccountId });
+  return { ...data, account: toCamelFleetAccount(data.account) };
+}
+
+export async function setFleetAccountHold(fleetAccountId: string, hold: boolean, reason: string, override = false): Promise<{ status: string }> {
+  return callEdgeFunction('manage-fleet', { action: 'set_account_hold', fleetAccountId, hold, reason, override });
+}
+
+export async function getFleetReportData(fleetAccountId: string): Promise<FleetReportData> {
+  const data = await callEdgeFunction('manage-fleet', { action: 'get_fleet_report', fleetAccountId });
+  return { ...data, account: toCamelFleetAccount(data.account) };
+}
+
+// ---- Phase 7S: Technician Mobile Workspace Operations ----
+
+export async function getTechWorkspace(): Promise<TechWorkspaceData> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'get_workspace' });
+}
+
+export async function getTechJobWorkspace(jobId: string): Promise<TechJobWorkspace> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'get_job_workspace', jobId });
+}
+
+export async function transitionTechJobStatus(jobId: string, newStatus: string, note?: string): Promise<{ status: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'transition_status', jobId, newStatus, note });
+}
+
+export async function startTechTimer(jobId: string, activityType: TechActivityType = 'repair', notes?: string): Promise<{ entryId: string; startedAt: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'start_timer', jobId, activityType, notes });
+}
+
+export async function stopTechTimer(jobId: string): Promise<{ entryId: string; durationMinutes: number }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'stop_timer', jobId });
+}
+
+export async function pauseTechTimer(jobId: string): Promise<{ entryId: string; durationMinutes: number }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'pause_timer', jobId });
+}
+
+export async function requestTimeCorrection(input: { jobId: string; labourEntryId: string; reason: string; requestedDurationMinutes: number; requestedActivityType?: TechActivityType }): Promise<{ correctionId: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'request_correction', ...input });
+}
+
+export async function decideTimeCorrection(correctionId: string, decision: 'approved' | 'rejected', reviewNote?: string): Promise<{ status: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'decide_correction', correctionId, decision, reviewNote });
+}
+
+export async function startTechInspection(jobId: string, templateId: string, mileage?: number): Promise<{ inspectionId: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'start_inspection', jobId, templateId, mileage });
+}
+
+export async function respondTechInspection(input: { inspectionId: string; responseId: string; condition: InspectionCondition; technicianNote?: string; recommendedWork?: string; estimatedLabourMinutes?: number; estimatedPartsMinor?: number }): Promise<{ saved: boolean }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'respond_inspection', ...input });
+}
+
+export async function completeTechInspection(inspectionId: string): Promise<{ inspectionId: string; snapshot: any }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'complete_inspection', inspectionId });
+}
+
+export async function reopenTechInspection(inspectionId: string, reason?: string): Promise<{ inspectionId: string; versionNumber: number }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'reopen_inspection', inspectionId, reason });
+}
+
+export async function shareTechInspection(inspectionId: string): Promise<{ status: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'share_inspection', inspectionId });
+}
+
+export async function getTechInspectionResponses(inspectionId: string): Promise<TechInspectionDetail> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'get_inspection_responses', inspectionId });
+}
+
+export async function uploadTechMedia(input: { inspectionId: string; jobId: string; fileBase64: string; mimeType: string; caption?: string; customerVisible?: boolean }): Promise<{ media: any }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'upload_media', ...input });
+}
+
+export async function deleteTechMedia(mediaId: string): Promise<{ deleted: boolean }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'delete_media', mediaId });
+}
+
+export async function markPartFitted(jobId: string, jobPartId: string, quantityMilli?: number): Promise<{ status: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'mark_part_fitted', jobId, jobPartId, quantityMilli });
+}
+
+export async function returnTechPart(jobId: string, jobPartId: string, quantityMilli?: number): Promise<{ status: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'return_part', jobId, jobPartId, quantityMilli });
+}
+
+export async function reportTechPartIssue(jobId: string, jobPartId: string, reason: string): Promise<{ status: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'report_part_issue', jobId, jobPartId, reason });
+}
+
+export async function requestTechPart(jobId: string, descriptionSnapshot: string, quantityMilli?: number): Promise<{ jobPartId: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'request_part', jobId, descriptionSnapshot, quantityMilli });
+}
+
+export async function listTechTemplates(): Promise<TechTemplateData> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'list_templates' });
+}
+
+export async function createTechTemplate(input: { name: string; description?: string; sections: Array<{ name: string; sortOrder?: number; items: Array<{ label: string; helpText?: string; responseType?: string; isRequired?: boolean; sortOrder?: number }> }> }): Promise<{ templateId: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'create_template', ...input });
+}
+
+export async function updateTechTemplate(input: { templateId: string; name: string; description?: string; sections: Array<Record<string, unknown>> }): Promise<{ templateId: string }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'update_template', ...input });
+}
+
+export async function deleteTechTemplate(templateId: string): Promise<{ deleted: boolean }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'delete_template', templateId });
+}
+
+export async function convertInspectionToEstimate(inspectionId: string, responseId: string): Promise<{ quoteLineItemId: string; quoteId: string; requiresReview: boolean }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'convert_to_estimate', inspectionId, responseId });
+}
+
+export async function getCustomerInspectionReport(inspectionId: string): Promise<CustomerInspectionReport> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'get_customer_report', inspectionId });
+}
+
+export async function getTechHistory(): Promise<{ jobs: any[] }> {
+  return callEdgeFunction('manage-tech-workspace', { action: 'get_history' });
 }

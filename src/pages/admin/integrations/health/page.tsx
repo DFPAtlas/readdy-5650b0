@@ -50,15 +50,15 @@ export default function AdminIntegrationsHealthPage() {
         </div>
         <div className="rounded-lg border border-background-200 bg-background-50 p-4">
           <p className="text-xs text-foreground-500">Active</p>
-          <p className="text-2xl font-bold text-green-700 mt-1">{h.activeConnections}</p>
+          <p className="text-2xl font-bold text-primary-700 mt-1">{h.activeConnections}</p>
         </div>
         <div className="rounded-lg border border-background-200 bg-background-50 p-4">
           <p className="text-xs text-foreground-500">Errored</p>
-          <p className="text-2xl font-bold text-red-700 mt-1">{h.erroredConnections}</p>
+          <p className="text-2xl font-bold text-accent-700 mt-1">{h.erroredConnections}</p>
         </div>
         <div className="rounded-lg border border-background-200 bg-background-50 p-4">
           <p className="text-xs text-foreground-500">Failed Items</p>
-          <p className="text-2xl font-bold text-amber-700 mt-1">{h.failedSyncItems}</p>
+          <p className="text-2xl font-bold text-secondary-700 mt-1">{h.failedSyncItems}</p>
         </div>
       </div>
 
@@ -100,7 +100,7 @@ export default function AdminIntegrationsHealthPage() {
           </div>
           <div className="flex justify-between p-3 rounded-md bg-background-100">
             <span className="text-foreground-600">Failed Sync Items</span>
-            <span className="font-medium text-red-700">{h.failedSyncItems || 0}</span>
+            <span className="font-medium text-accent-700">{h.failedSyncItems || 0}</span>
           </div>
         </div>
 

@@ -92,7 +92,7 @@ export default function AdminNetworksPage() {
                   <td className="px-4 py-3">
                     <Link to={`/admin/networks/${n.id}`} className="font-medium text-primary-600 hover:text-primary-700">{n.name}</Link>
                   </td>
-                  <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${n.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{n.status}</span></td>
+                  <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${n.status === 'active' ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>{n.status}</span></td>
                   <td className="px-4 py-3 text-foreground-600">{n.locationCount || 0}</td>
                   <td className="px-4 py-3 text-foreground-600">{n.memberCount || 0}</td>
                   <td className="px-4 py-3 text-foreground-500">{n.primaryContactName || '-'}</td>

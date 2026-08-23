@@ -98,7 +98,7 @@ export function StatCard({
           {trend && (
             <p
               className={`text-xs font-medium mt-1.5 flex items-center gap-1 ${
-                trendUp ? 'text-accent-600' : 'text-red-600'
+                trendUp ? 'text-primary-600' : 'text-accent-600'
               }`}
             >
               <i

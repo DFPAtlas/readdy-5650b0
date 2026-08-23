@@ -43,8 +43,8 @@ export default function BillingCheckoutSuccess() {
       <div className="max-w-md w-full bg-background-50 border border-background-200 rounded-lg p-8 text-center">
         {status === 'loading' && (
           <>
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-amber-100 flex items-center justify-center">
-              <svg className="animate-spin h-6 w-6 text-amber-600" viewBox="0 0 24 24" fill="none">
+            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-secondary-100 flex items-center justify-center">
+              <svg className="animate-spin h-6 w-6 text-secondary-600" viewBox="0 0 24 24" fill="none">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
@@ -56,8 +56,8 @@ export default function BillingCheckoutSuccess() {
 
         {status === 'success' && (
           <>
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
-              <i className="ri-check-line text-2xl text-green-600"></i>
+            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-primary-100 flex items-center justify-center">
+              <i className="ri-check-line text-2xl text-primary-600"></i>
             </div>
             <h1 className="text-xl font-bold text-foreground-950 font-heading mb-2">Subscription Active!</h1>
             <p className="text-sm text-foreground-600 mb-6">Your GarageFlow subscription has been activated. You now have full access to your plan.</p>
@@ -69,8 +69,8 @@ export default function BillingCheckoutSuccess() {
 
         {status === 'payment_pending' && (
           <>
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-amber-100 flex items-center justify-center">
-              <i className="ri-time-line text-2xl text-amber-600"></i>
+            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-secondary-100 flex items-center justify-center">
+              <i className="ri-time-line text-2xl text-secondary-600"></i>
             </div>
             <h1 className="text-xl font-bold text-foreground-950 font-heading mb-2">Payment Still Processing</h1>
             <p className="text-sm text-foreground-600 mb-6">Your payment is being processed. You will have full access once it is confirmed.</p>
@@ -82,8 +82,8 @@ export default function BillingCheckoutSuccess() {
 
         {status === 'timeout' && (
           <>
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-amber-100 flex items-center justify-center">
-              <i className="ri-time-line text-2xl text-amber-600"></i>
+            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-secondary-100 flex items-center justify-center">
+              <i className="ri-time-line text-2xl text-secondary-600"></i>
             </div>
             <h1 className="text-xl font-bold text-foreground-950 font-heading mb-2">Still Processing</h1>
             <p className="text-sm text-foreground-600 mb-6">Your subscription is being processed. It may take a few minutes. You can check your billing page for the latest status.</p>

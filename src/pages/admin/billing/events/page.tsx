@@ -51,7 +51,7 @@ export default function AdminBillingEvents() {
         <p className="text-sm text-foreground-600 mt-1">Stripe platform billing webhook processing log</p>
       </div>
 
-      {error && <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-4 p-4 bg-accent-50 border border-accent-200 rounded-lg text-sm text-accent-700">{error}</div>}
       {actionMsg && <div className="mb-4 p-3 bg-accent-50 border border-accent-200 rounded-lg text-sm text-accent-700">{actionMsg}</div>}
 
       <div className="bg-background-50 border border-background-200 rounded-lg overflow-hidden">
@@ -79,7 +79,7 @@ export default function AdminBillingEvents() {
                     <td className="py-2 px-3 text-foreground-600">{evt.eventType || '—'}</td>
                     <td className="py-2 px-3 text-foreground-500 font-mono text-xs">{evt.objectId?.slice(-12) || '—'}</td>
                     <td className="py-2 px-3">
-                      <span className={`px-2 py-0.5 text-xs rounded-full ${evt.processingStatus === 'processed' ? 'bg-green-100 text-green-700' : evt.processingStatus === 'failed' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+                      <span className={`px-2 py-0.5 text-xs rounded-full ${evt.processingStatus === 'processed' ? 'bg-primary-100 text-primary-700' : evt.processingStatus === 'failed' ? 'bg-accent-100 text-accent-700' : 'bg-secondary-100 text-secondary-700'}`}>
                         {evt.processingStatus}
                       </span>
                     </td>

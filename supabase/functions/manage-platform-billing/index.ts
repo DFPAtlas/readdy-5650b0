@@ -19,17 +19,14 @@ async function getGarageForUser(userId: string) {
   return member;
 }
 
-async function getOrCreateStripeCustomer(garageId: string, garageName: string, billingEmail?: string) {
-  const { data: existing } = await supabase.from("garage_billing_customers").select("*").eq("garage_id", garageId).maybeSingle();
-  if (existing) return existing.stripe_customer_id;
-  const customer = await stripe.customers.create({ name: garageName, email: billingEmail ?? undefined, metadata: { garage_id: garageId } });
-  await supabase.from("garage_billing_customers").insert({ garage_id: garageId, stripe_customer_id: customer.id, environment: "test" });
-  return customer.id;
-}
-
 async function getActiveSubscription(garageId: string) {
   const { data } = await supabase.from("garage_subscriptions").select("*, plan:billing_plans(plan_key, name)").eq("garage_id", garageId).order("created_at", { ascending: false }).limit(1).maybeSingle();
   return data;
+}
+
+async function isPlatformAdmin(userId: string) {
+  const { data } = await supabase.from("internal_user_roles").select("role").eq("user_id", userId).maybeSingle();
+  return data?.role === "platform_admin" || data?.role === "platform_owner";
 }
 
 serve(async (req: Request) => {
@@ -51,8 +48,11 @@ serve(async (req: Request) => {
       const subscription = await getActiveSubscription(garageId);
       const { data: bc } = await supabase.from("garage_billing_customers").select("*").eq("garage_id", garageId).maybeSingle();
 
+      // Check founding garage status
+      const { data: foundingApp } = await supabase.from("founding_garage_applications").select("status").eq("garage_id", garageId).maybeSingle();
+      const isFounding = foundingApp?.status === "accepted";
+
       let billingData: any = null;
-      let entitlements: any[] = [];
       if (bc?.stripe_customer_id) {
         try {
           const cus = await stripe.customers.retrieve(bc.stripe_customer_id);
@@ -71,6 +71,7 @@ serve(async (req: Request) => {
       }
 
       const { data: ent } = await supabase.from("garage_entitlements").select("*").eq("garage_id", garageId).eq("feature_key", "ai_receptionist").maybeSingle();
+      const { data: overrides } = await supabase.from("garage_entitlement_overrides").select("*").eq("garage_id", garageId);
 
       const planKey = subscription?.plan?.plan_key ?? null;
       const { data: features } = planKey ? await supabase.from("plan_features").select("*, plan:billing_plans(plan_key)").eq("plan.plan_key", planKey) : { data: [] };
@@ -91,15 +92,10 @@ serve(async (req: Request) => {
         stripeBilling: billingData,
         aiReceptionist: ent ? { status: ent.status, trialEndsAt: ent.trial_ends_at, endsAt: ent.ends_at } : null,
         features: (features || []).map((f: any) => ({ key: f.feature_key, enabled: f.enabled, limit: f.limit_value })),
+        founding: isFounding ? { status: foundingApp?.status } : null,
+        entitlements: ent ? { status: ent.status, trialEndsAt: ent.trial_ends_at } : null,
+        overrides: overrides || [],
       });
-    }
-
-    if (action === "get_billing_invoices") {
-      const member = await getGarageForUser(user.id);
-      if (member.role !== "owner") return err("Only owners can access billing", 403);
-
-      const { data: invoices } = await supabase.from("platform_billing_invoices").select("*").eq("garage_id", member.garage_id).order("created_at", { ascending: false });
-      return ok(invoices);
     }
 
     if (action === "get_billing_status") {
@@ -108,29 +104,20 @@ serve(async (req: Request) => {
       return ok(subscription ? { accessStatus: subscription.access_status, stripeStatus: subscription.stripe_status } : { accessStatus: "trial_access", stripeStatus: null });
     }
 
-    if (action === "get_plans") {
-      const { data: plans } = await supabase.from("billing_plans").select("*, features:plan_features(*), prices:billing_prices(*)").eq("is_public", true).order("display_order");
-      return ok(plans);
-    }
-
-    if (action === "get_addons") {
-      const { data: addons } = await supabase.from("addon_products").select("*").eq("active", true);
-      return ok(addons);
-    }
-
-    // ---- Admin Actions ----
-
     if (action === "admin_get_dashboard") {
+      if (!(await isPlatformAdmin(user.id))) return err("Admin access required", 403);
+
       const { data: subscriptions } = await supabase.from("garage_subscriptions").select("*, plan:billing_plans(plan_key, name), garage:garages(name)").order("created_at", { ascending: false });
-      const { data: entitlements } = await supabase.from("garage_entitlements").select("*, garage:garages(name)").eq("feature_key", "ai_receptionist").order("created_at", { ascending: false });
       const { data: failedWebhooks } = await supabase.from("billing_webhook_events").select("*").neq("processing_status", "processed").order("received_at", { ascending: false }).limit(50);
 
       const now = new Date();
       const trialsEndingSoon = (subscriptions || []).filter((s: any) => s.trial_end && new Date(s.trial_end) > now && new Date(s.trial_end) < new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
 
+      // Webhook health: last successful event
+      const { data: lastProcessed } = await supabase.from("billing_webhook_events").select("received_at").eq("processing_status", "processed").order("received_at", { ascending: false }).limit(1).maybeSingle();
+
       return ok({
         subscriptions: subscriptions || [],
-        entitlements: entitlements || [],
         failedWebhooks: failedWebhooks || [],
         summary: {
           activeSubscriptions: (subscriptions || []).filter((s: any) => s.access_status === "full_access").length,
@@ -138,12 +125,15 @@ serve(async (req: Request) => {
           trialsEndingSoon: trialsEndingSoon.length,
           pastDue: (subscriptions || []).filter((s: any) => s.access_status === "payment_attention").length,
           cancelled: (subscriptions || []).filter((s: any) => s.access_status === "ended" || s.cancel_at_period_end).length,
-          aiReceptionistAddons: (entitlements || []).filter((e: any) => e.status === "active" || e.status === "trial").length,
+          aiReceptionistAddons: 0,
+          failedWebhooks: (failedWebhooks || []).length,
+          webhookLastSuccess: lastProcessed?.received_at ?? null,
         },
       });
     }
 
     if (action === "admin_get_garage_billing") {
+      if (!(await isPlatformAdmin(user.id))) return err("Admin access required", 403);
       const { garageId } = body;
       const subscription = await getActiveSubscription(garageId);
       const { data: audit } = await supabase.from("billing_audit_events").select("*").eq("garage_id", garageId).order("created_at", { ascending: false }).limit(100);
@@ -151,11 +141,13 @@ serve(async (req: Request) => {
       const { data: bc } = await supabase.from("garage_billing_customers").select("*").eq("garage_id", garageId).maybeSingle();
       const { data: ent } = await supabase.from("garage_entitlements").select("*").eq("garage_id", garageId);
       const { data: sessions } = await supabase.from("billing_checkout_sessions").select("*").eq("garage_id", garageId).order("created_at", { ascending: false }).limit(50);
+      const { data: overrides } = await supabase.from("garage_entitlement_overrides").select("*").eq("garage_id", garageId);
 
-      return ok({ subscription, audit: audit || [], invoices: invoices || [], stripeCustomer: bc, entitlements: ent || [], checkoutSessions: sessions || [] });
+      return ok({ subscription, audit: audit || [], invoices: invoices || [], stripeCustomer: bc, entitlements: ent || [], checkoutSessions: sessions || [], overrides: overrides || [] });
     }
 
     if (action === "admin_reconcile") {
+      if (!(await isPlatformAdmin(user.id))) return err("Admin access required", 403);
       const { garageId } = body;
       const { data: bc } = await supabase.from("garage_billing_customers").select("*").eq("garage_id", garageId).maybeSingle();
       if (!bc?.stripe_customer_id) return err("No Stripe customer found");
@@ -163,10 +155,10 @@ serve(async (req: Request) => {
       const subs = await stripe.subscriptions.list({ customer: bc.stripe_customer_id, status: "all", limit: 1 });
       if (subs.data.length > 0) {
         const s = subs.data[0];
-        const { data: plan } = await supabase.from("billing_plans").select("id, plan_key").maybeSingle();
+        const status = s.status;
         await supabase.from("garage_subscriptions").upsert({
           garage_id: garageId, stripe_subscription_id: s.id, stripe_customer_id: bc.stripe_customer_id,
-          stripe_status: s.status, billing_interval: s.items.data[0]?.plan?.interval ?? "month",
+          stripe_status: status, billing_interval: s.items.data[0]?.plan?.interval ?? "month",
           currency: s.currency, current_period_start: new Date(s.current_period_start * 1000).toISOString(),
           current_period_end: new Date(s.current_period_end * 1000).toISOString(),
           trial_start: s.trial_start ? new Date(s.trial_start * 1000).toISOString() : null,
@@ -174,14 +166,18 @@ serve(async (req: Request) => {
           cancel_at_period_end: s.cancel_at_period_end, cancelled_at: s.canceled_at ? new Date(s.canceled_at * 1000).toISOString() : null,
           ended_at: s.ended_at ? new Date(s.ended_at * 1000).toISOString() : null,
           last_synced_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-          access_status: s.status === "active" ? "full_access" : s.status === "trialing" ? "trial_access" : s.status === "past_due" ? "payment_attention" : "ended",
-          billing_plan_id: plan?.id ?? null,
+          access_status: status === "active" ? "full_access" : status === "trialing" ? "trial_access" : status === "past_due" ? "payment_attention" : status === "unpaid" ? "restricted_read_only" : "ended",
         }, { onConflict: "stripe_subscription_id" });
+        await supabase.from("billing_audit_events").insert({
+          garage_id: garageId, actor_user_id: user.id, event_type: "admin_reconciled",
+          safe_metadata: { stripe_subscription_id: s.id, stripe_status: status }, created_at: new Date().toISOString(),
+        });
       }
       return ok({ reconciled: true });
     }
 
     if (action === "admin_grant_trial") {
+      if (!(await isPlatformAdmin(user.id))) return err("Admin access required", 403);
       const { garageId, reason } = body;
       const trialEnd = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString();
       await supabase.from("garage_subscriptions").upsert({
@@ -196,6 +192,7 @@ serve(async (req: Request) => {
     }
 
     if (action === "admin_suspend") {
+      if (!(await isPlatformAdmin(user.id))) return err("Admin access required", 403);
       const { garageId, reason } = body;
       await supabase.from("garage_subscriptions").update({ access_status: "suspended", updated_at: new Date().toISOString() }).eq("garage_id", garageId);
       await supabase.from("billing_audit_events").insert({
@@ -205,11 +202,28 @@ serve(async (req: Request) => {
       return ok({ suspended: true });
     }
 
+    if (action === "admin_add_override") {
+      if (!(await isPlatformAdmin(user.id))) return err("Admin access required", 403);
+      const { garageId, featureKey, enabled, limitValue, reason, expiresAt } = body;
+      await supabase.from("garage_entitlement_overrides").upsert({
+        garage_id: garageId, feature_key: featureKey, enabled: enabled ?? true,
+        limit_value: limitValue ?? null, reason, approved_by_user_id: user.id,
+        expires_at: expiresAt ?? null, updated_at: new Date().toISOString(),
+      }, { onConflict: "garage_id, feature_key" });
+      return ok({ added: true });
+    }
+
+    if (action === "admin_remove_override") {
+      if (!(await isPlatformAdmin(user.id))) return err("Admin access required", 403);
+      const { overrideId } = body;
+      await supabase.from("garage_entitlement_overrides").delete().eq("id", overrideId);
+      return ok({ removed: true });
+    }
+
     if (action === "admin_retry_webhook") {
+      if (!(await isPlatformAdmin(user.id))) return err("Admin access required", 403);
       const { eventId } = body;
-      const { data: evt } = await supabase.from("billing_webhook_events").select("*").eq("id", eventId).maybeSingle();
-      if (!evt) return err("Event not found", 404);
-      await supabase.from("billing_webhook_events").update({ processing_status: "retrying", attempt_count: (evt.attempt_count || 0) + 1, processed_at: null }).eq("id", eventId);
+      await supabase.from("billing_webhook_events").update({ processing_status: "retrying", attempt_count: undefined, processed_at: null }).eq("id", eventId);
       return ok({ retried: true });
     }
 

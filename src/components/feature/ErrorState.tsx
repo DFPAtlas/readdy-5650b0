@@ -17,8 +17,8 @@ export default function ErrorState({
 }: ErrorStateProps) {
   const content = (
     <div className="flex flex-col items-center text-center gap-2">
-      <div className="w-14 h-14 flex items-center justify-center rounded-2xl bg-red-50 mb-2">
-        <i className="ri-error-warning-line text-2xl text-red-500" aria-hidden="true"></i>
+      <div className="w-14 h-14 flex items-center justify-center rounded-2xl bg-accent-50 mb-2">
+        <i className="ri-error-warning-line text-2xl text-accent-500" aria-hidden="true"></i>
       </div>
       <h3 className="text-base font-semibold text-foreground-800 font-heading">{title}</h3>
       <p className="text-sm text-foreground-500 max-w-md">{message}</p>
@@ -35,8 +35,8 @@ export default function ErrorState({
 
   if (variant === 'inline') {
     return (
-      <div className={`flex items-center gap-3 rounded-lg border border-red-200 bg-red-50/70 p-3.5 ${className}`}>
-        <i className="ri-error-warning-line text-lg text-red-500 flex-shrink-0" aria-hidden="true"></i>
+      <div className={`flex items-center gap-3 rounded-lg border border-accent-200 bg-accent-50/70 p-3.5 ${className}`}>
+        <i className="ri-error-warning-line text-lg text-accent-500 flex-shrink-0" aria-hidden="true"></i>
         <div>
           <p className="text-sm font-medium text-foreground-800">{title}</p>
           <p className="text-xs text-foreground-600">{message}</p>

@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getPortalData, updateCommunicationPreferences, getCommunicationPreferences } from '@/lib/dataClient';
 import type { PortalData, CustomerCommunicationPreference } from '@/types';
 import { formatMinorCurrency, formatVatRate } from '@/types';
+import { CUSTOMER_SAFE_STATUS_LABELS } from '@/types/portal';
 import Button from '@/components/base/Button';
 import Input from '@/components/base/Input';
 import Select from '@/components/base/Select';
@@ -17,7 +18,7 @@ export default function CustomerPortal() {
   const [portalData, setPortalData] = useState<PortalData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'vehicles' | 'bookings' | 'quotes' | 'invoices' | 'preferences'>('vehicles');
+  const [activeTab, setActiveTab] = useState<'vehicles' | 'jobs' | 'bookings' | 'quotes' | 'invoices' | 'preferences'>('vehicles');
 
   useEffect(() => { loadPortal(); }, []);
 
@@ -29,9 +30,7 @@ export default function CustomerPortal() {
       setPortalData(data);
     } catch (err: any) {
       setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   }
 
   function handleSignOut() { signOut(); navigate('/customer-login'); }
@@ -69,9 +68,12 @@ export default function CustomerPortal() {
   const bookings = portalData.bookings || [];
   const quotes = portalData.quotes || [];
   const invoices = portalData.invoices || [];
+  const activeJobs = portalData.activeJobs || [];
   const activeBookings = bookings.filter((b: any) => !['completed','cancelled','no_show'].includes(b.status));
   const pendingQuotes = quotes.filter((q: any) => ['sent','viewed'].includes(q.status));
   const outstandingInvoices = invoices.filter((i: any) => i.balance_due_minor > 0 && i.status !== 'voided');
+  const unreadCount = portalData.unreadMessages || 0;
+  const documents = portalData.documents || [];
 
   const userName = user?.name?.split(' ')[0] || '';
 
@@ -87,11 +89,62 @@ export default function CustomerPortal() {
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
           <StatCard label="Vehicles" value={vehicles.length} icon="ri-car-line" />
-          <StatCard label="Active Bookings" value={activeBookings.length} icon="ri-calendar-check-line" />
+          <StatCard label="Active Jobs" value={activeJobs.length} icon="ri-tools-line" accent={activeJobs.length > 0} />
+          <StatCard label="Bookings" value={activeBookings.length} icon="ri-calendar-check-line" />
           <StatCard label="Quotes" value={pendingQuotes.length} icon="ri-file-text-line" accent={pendingQuotes.length > 0} />
           <StatCard label="Outstanding" value={`${outstandingInvoices.length}`} icon="ri-bill-line" accent={outstandingInvoices.length > 0} />
+        </div>
+
+        {/* Active Jobs Summary */}
+        {activeJobs.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-sm font-semibold text-foreground-800 mb-3 uppercase tracking-wide">Active Jobs</h2>
+            <div className="space-y-2">
+              {activeJobs.map((j: any) => (
+                <Link key={j.id} to={`/portal/jobs/${j.id}?garageId=${garage?.id || ''}&customerId=${j.customer_id || ''}`}
+                  className="block bg-background-50 border border-background-200 rounded-lg p-4 hover:border-background-300 transition-colors">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono text-foreground-400">{j.job_number}</span>
+                        <h3 className="text-sm font-semibold text-foreground-900">{j.title}</h3>
+                      </div>
+                      {j.vehicle && <p className="text-xs text-foreground-500 mt-0.5">{j.vehicle.registration} — {j.vehicle.make} {j.vehicle.model}</p>}
+                    </div>
+                    <StatusBadge label={CUSTOMER_SAFE_STATUS_LABELS[j.status] || j.status} variant={j.status === 'ready' ? 'positive' : j.status === 'awaiting_approval' ? 'warning' : 'neutral'} />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Navigation Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+          <Link to="/portal/documents" className="bg-background-50 border border-background-200 rounded-lg p-4 hover:border-background-300 transition-colors">
+            <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-primary-50 text-primary-600 mb-2">
+              <i className="ri-folder-line text-lg" aria-hidden="true"></i>
+            </div>
+            <p className="text-sm font-semibold text-foreground-800">Documents</p>
+            <p className="text-xs text-foreground-400">{documents.length} available</p>
+          </Link>
+          <Link to="/portal/messages" className="bg-background-50 border border-background-200 rounded-lg p-4 hover:border-background-300 transition-colors relative">
+            <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-primary-50 text-primary-600 mb-2">
+              <i className="ri-message-2-line text-lg" aria-hidden="true"></i>
+            </div>
+            <p className="text-sm font-semibold text-foreground-800">Messages</p>
+            {unreadCount > 0 ? <p className="text-xs text-accent-600 font-medium">{unreadCount} unread</p> : <p className="text-xs text-foreground-400">Ask a question</p>}
+            {unreadCount > 0 && <span className="absolute top-3 right-3 bg-accent-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+          </Link>
+          <Link to="/portal/profile" className="bg-background-50 border border-background-200 rounded-lg p-4 hover:border-background-300 transition-colors">
+            <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-primary-50 text-primary-600 mb-2">
+              <i className="ri-user-line text-lg" aria-hidden="true"></i>
+            </div>
+            <p className="text-sm font-semibold text-foreground-800">Profile</p>
+            <p className="text-xs text-foreground-400">Your details</p>
+          </Link>
         </div>
 
         {/* Tab Switcher */}
@@ -99,6 +152,7 @@ export default function CustomerPortal() {
           <div className="inline-flex items-center bg-background-200 rounded-full p-1 flex-wrap gap-1" role="tablist">
             {[
               { id: 'vehicles' as const, label: 'My Vehicles', icon: 'ri-car-line' },
+              { id: 'jobs' as const, label: 'Active Jobs', icon: 'ri-tools-line' },
               { id: 'bookings' as const, label: 'Bookings', icon: 'ri-calendar-event-line' },
               { id: 'quotes' as const, label: 'Quotes', icon: 'ri-file-text-line' },
               { id: 'invoices' as const, label: 'Invoices', icon: 'ri-bill-line' },
@@ -113,30 +167,12 @@ export default function CustomerPortal() {
           </div>
         </div>
 
-        {/* Vehicles Tab */}
-        {activeTab === 'vehicles' && (
-          <VehiclesTab vehicles={vehicles} bookings={bookings} />
-        )}
-
-        {/* Bookings Tab */}
-        {activeTab === 'bookings' && (
-          <BookingsTab bookings={bookings} />
-        )}
-
-        {/* Quotes Tab */}
-        {activeTab === 'quotes' && (
-          <QuotesTab quotes={quotes} />
-        )}
-
-        {/* Invoices Tab */}
-        {activeTab === 'invoices' && (
-          <InvoicesTab invoices={invoices} />
-        )}
-
-        {/* Preferences Tab */}
-        {activeTab === 'preferences' && (
-          <PreferencesTab garage={garage} portalData={portalData} onUpdate={loadPortal} />
-        )}
+        {activeTab === 'vehicles' && <VehiclesTab vehicles={vehicles} bookings={bookings} garageId={garage?.id} />}
+        {activeTab === 'jobs' && <JobsTab jobs={activeJobs} garageId={garage?.id} />}
+        {activeTab === 'bookings' && <BookingsTab bookings={bookings} />}
+        {activeTab === 'quotes' && <QuotesTab quotes={quotes} />}
+        {activeTab === 'invoices' && <InvoicesTab invoices={invoices} />}
+        {activeTab === 'preferences' && <PreferencesTab garage={garage} portalData={portalData} onUpdate={loadPortal} />}
       </main>
     </div>
   );
@@ -145,12 +181,13 @@ export default function CustomerPortal() {
 function PortalHeader({ garageName, onSignOut }: { garageName?: string; onSignOut: () => void }) {
   return (
     <header className="h-16 flex items-center justify-between px-4 md:px-8 border-b border-background-200 bg-background-50">
-      <span className="text-lg font-bold text-foreground-950 font-heading">
-        {garageName || 'GarageFlow'}
-      </span>
-      <button onClick={onSignOut} className="text-sm font-medium text-foreground-500 hover:text-foreground-800 transition-colors">
-        Sign out
-      </button>
+      <span className="text-lg font-bold text-foreground-950 font-heading">{garageName || 'GarageFlow'}</span>
+      <div className="flex items-center gap-3">
+        <Link to="/portal/documents" className="text-sm text-foreground-500 hover:text-foreground-800 transition-colors" aria-label="Documents"><i className="ri-folder-line" aria-hidden="true"></i></Link>
+        <Link to="/portal/messages" className="text-sm text-foreground-500 hover:text-foreground-800 transition-colors" aria-label="Messages"><i className="ri-message-2-line" aria-hidden="true"></i></Link>
+        <Link to="/portal/profile" className="text-sm text-foreground-500 hover:text-foreground-800 transition-colors" aria-label="Profile"><i className="ri-user-line" aria-hidden="true"></i></Link>
+        <button onClick={onSignOut} className="text-sm font-medium text-foreground-500 hover:text-foreground-800 transition-colors">Sign out</button>
+      </div>
     </header>
   );
 }
@@ -167,22 +204,21 @@ function StatCard({ label, value, icon, accent }: { label: string; value: string
   );
 }
 
-function VehiclesTab({ vehicles, bookings }: { vehicles: any[]; bookings: any[] }) {
+function VehiclesTab({ vehicles, bookings, garageId }: { vehicles: any[]; bookings: any[]; garageId?: string }) {
   if (vehicles.length === 0) return <EmptyState icon="ri-car-line" title="No vehicles yet" description="Your vehicles will appear here once linked by your garage." />;
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       {vehicles.map((v: any) => {
         const vehicleBookings = bookings.filter((b: any) => b.vehicle_id === v.id);
-        const motDue = v.mot_expiry_date;
+        const motDue = v.mot_expiry_date || v.mot_due_date;
         const motOverdue = motDue && new Date(motDue) < new Date();
         const motSoon = motDue && !motOverdue && new Date(motDue) < new Date(Date.now() + 30 * 86400000);
         return (
-          <div key={v.id} className="bg-background-50 border border-background-200 rounded-lg p-5">
+          <Link key={v.id} to={`/portal/vehicles/${v.id}?garageId=${garageId || ''}`} className="bg-background-50 border border-background-200 rounded-lg p-5 hover:border-background-300 transition-colors block">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-lg font-bold text-foreground-900 font-mono">{v.registration}</p>
                 <p className="text-sm text-foreground-600">{[v.make, v.model].filter(Boolean).join(' ') || 'Vehicle'}</p>
-                {v.derivative && <p className="text-xs text-foreground-400">{v.derivative}</p>}
               </div>
               {motDue && (
                 <span className={`text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${motOverdue ? 'bg-red-50 text-red-700' : motSoon ? 'bg-accent-50 text-accent-700' : 'bg-green-50 text-green-700'}`}>
@@ -193,12 +229,35 @@ function VehiclesTab({ vehicles, bookings }: { vehicles: any[]; bookings: any[] 
             <div className="mt-3 pt-3 border-t border-background-100 space-y-1.5">
               {v.mileage && <p className="text-xs text-foreground-500">Mileage: {v.mileage.toLocaleString()}</p>}
               {v.service_due_date && <p className="text-xs text-foreground-500">Next service: {new Date(v.service_due_date).toLocaleDateString('en-GB')}</p>}
-              {v.last_service_date && <p className="text-xs text-foreground-400">Last serviced: {new Date(v.last_service_date).toLocaleDateString('en-GB')}</p>}
               {vehicleBookings.length > 0 && <p className="text-xs text-foreground-500">{vehicleBookings.length} booking{vehicleBookings.length !== 1 ? 's' : ''} on record</p>}
             </div>
-          </div>
+          </Link>
         );
       })}
+    </div>
+  );
+}
+
+function JobsTab({ jobs, garageId }: { jobs: any[]; garageId?: string }) {
+  if (jobs.length === 0) return <EmptyState icon="ri-tools-line" title="No active jobs" description="Your active jobs will appear here." />;
+  return (
+    <div className="space-y-2">
+      {jobs.map((j: any) => (
+        <Link key={j.id} to={`/portal/jobs/${j.id}?garageId=${garageId || ''}&customerId=${j.customer_id || ''}`}
+          className="block bg-background-50 border border-background-200 rounded-lg p-4 hover:border-background-300 transition-colors">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-mono text-foreground-400">{j.job_number}</span>
+                <h3 className="text-sm font-semibold text-foreground-900">{j.title}</h3>
+              </div>
+              <p className="text-xs text-foreground-500 mt-0.5">{CUSTOMER_SAFE_STATUS_LABELS[j.status] || j.status}</p>
+              {j.vehicle && <p className="text-xs text-foreground-400 mt-0.5">{j.vehicle.registration} — {j.vehicle.make} {j.vehicle.model}</p>}
+            </div>
+            <StatusBadge label={j.status} variant={j.status === 'ready' ? 'positive' : j.status === 'awaiting_approval' ? 'warning' : 'neutral'} />
+          </div>
+        </Link>
+      ))}
     </div>
   );
 }
@@ -214,21 +273,13 @@ function BookingsTab({ bookings }: { bookings: any[] }) {
       {upcoming.length > 0 && (
         <div>
           <h3 className="text-sm font-semibold text-foreground-800 mb-3 uppercase tracking-wide">Upcoming</h3>
-          <div className="space-y-2">
-            {upcoming.map((b: any) => (
-              <BookingCard key={b.id} booking={b} />
-            ))}
-          </div>
+          <div className="space-y-2">{upcoming.map((b: any) => (<BookingCard key={b.id} booking={b} />))}</div>
         </div>
       )}
       {past.length > 0 && (
         <div>
           <h3 className="text-sm font-semibold text-foreground-500 mb-3 uppercase tracking-wide">Past</h3>
-          <div className="space-y-2">
-            {past.slice(0, 10).map((b: any) => (
-              <BookingCard key={b.id} booking={b} />
-            ))}
-          </div>
+          <div className="space-y-2">{past.slice(0, 10).map((b: any) => (<BookingCard key={b.id} booking={b} />))}</div>
         </div>
       )}
     </div>
@@ -245,9 +296,7 @@ function BookingCard({ booking }: { booking: any }) {
         </div>
         <StatusBadge label={booking.status} variant={booking.status === 'confirmed' ? 'positive' : booking.status === 'cancelled' ? 'negative' : 'neutral'} />
       </div>
-      {booking.vehicle && (
-        <p className="text-xs text-foreground-500 mt-1">{booking.vehicle.registration} — {booking.vehicle.make} {booking.vehicle.model}</p>
-      )}
+      {booking.vehicle && <p className="text-xs text-foreground-500 mt-1">{booking.vehicle.registration} — {booking.vehicle.make} {booking.vehicle.model}</p>}
     </div>
   );
 }
@@ -293,9 +342,7 @@ function InvoicesTab({ invoices }: { invoices: any[] }) {
             </div>
             <div className="text-right">
               <p className="text-lg font-bold text-foreground-950 font-heading">{formatMinorCurrency(inv.gross_total_minor || 0)}</p>
-              {(inv.balance_due_minor > 0 && inv.status !== 'voided') && (
-                <p className="text-xs text-foreground-500">Balance: {formatMinorCurrency(inv.balance_due_minor)}</p>
-              )}
+              {(inv.balance_due_minor > 0 && inv.status !== 'voided') && <p className="text-xs text-foreground-500">Balance: {formatMinorCurrency(inv.balance_due_minor)}</p>}
             </div>
           </div>
         </div>
@@ -332,10 +379,8 @@ function PreferencesTab({ garage, portalData, onUpdate }: { garage: any; portalD
     const customerId = portalData.vehicles[0]?.customer_id;
     if (!customerId) return;
     setSaving(true);
-    try {
-      await updateCommunicationPreferences(customerId, garage.id, form);
-      await onUpdate();
-    } catch { /* ignore */ }
+    try { await updateCommunicationPreferences(customerId, garage.id, form); await onUpdate(); }
+    catch { /* ignore */ }
     finally { setSaving(false); }
   }
 
@@ -343,7 +388,6 @@ function PreferencesTab({ garage, portalData, onUpdate }: { garage: any; portalD
     <div className="max-w-lg">
       <h3 className="text-base font-bold text-foreground-900 font-heading mb-1">Communication Preferences</h3>
       <p className="text-sm text-foreground-500 mb-6">Manage how your garage contacts you about services, MOTs, and marketing.</p>
-      
       <div className="space-y-5">
         <div className="bg-background-100 rounded-lg p-5">
           <h4 className="text-sm font-semibold text-foreground-800 mb-3">Service Updates</h4>
@@ -352,7 +396,6 @@ function PreferencesTab({ garage, portalData, onUpdate }: { garage: any; portalD
             <Toggle label="SMS reminders for MOT, service and bookings" checked={form.smsServiceUpdates} onChange={v => setForm({ ...form, smsServiceUpdates: v })} />
           </div>
         </div>
-
         <div className="bg-background-100 rounded-lg p-5">
           <h4 className="text-sm font-semibold text-foreground-800 mb-3">Marketing</h4>
           <div className="space-y-3">
@@ -360,14 +403,12 @@ function PreferencesTab({ garage, portalData, onUpdate }: { garage: any; portalD
             <Toggle label="Marketing SMS messages" checked={form.smsMarketing} onChange={v => setForm({ ...form, smsMarketing: v })} />
           </div>
         </div>
-
         <div>
           <Select label="Preferred Contact Method" value={form.preferredChannel} onChange={e => setForm({ ...form, preferredChannel: e.target.value as 'email' | 'sms' })}>
             <option value="email">Email</option>
             <option value="sms">SMS</option>
           </Select>
         </div>
-
         <Button variant="primary" onClick={handleSave} loading={saving}>Save Preferences</Button>
       </div>
     </div>

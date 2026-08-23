@@ -3,11 +3,13 @@ import { supabase } from '@/lib/supabase';
 import { GARAGE_ROLE_LABELS, GARAGE_ROLE_SUMMARIES } from '@/types';
 import type { GarageRole } from '@/types';
 
-const INVITE_ROLES: { value: GarageRole; ownerOnly: boolean }[] = [
-  { value: 'manager', ownerOnly: true },
-  { value: 'service_advisor', ownerOnly: false },
-  { value: 'technician', ownerOnly: false },
-  { value: 'accountant', ownerOnly: true },
+const INVITE_ROLES: { value: GarageRole; ownerOnly: boolean; managerCan: boolean }[] = [
+  { value: 'manager', ownerOnly: true, managerCan: false },
+  { value: 'service_advisor', ownerOnly: false, managerCan: true },
+  { value: 'technician', ownerOnly: false, managerCan: true },
+  { value: 'reception', ownerOnly: false, managerCan: true },
+  { value: 'accountant', ownerOnly: true, managerCan: false },
+  { value: 'read_only', ownerOnly: false, managerCan: true },
 ];
 
 interface Props {
@@ -15,13 +17,15 @@ interface Props {
   onClose: () => void;
   onDone: () => void;
   isOwner: boolean;
+  isManager: boolean;
 }
 
-export default function InviteMemberModal({ open, onClose, onDone, isOwner }: Props) {
+export default function InviteMemberModal({ open, onClose, onDone, isOwner, isManager }: Props) {
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [jobTitle, setJobTitle] = useState('');
   const [role, setRole] = useState<GarageRole>('technician');
+  const [tempAccessDays, setTempAccessDays] = useState<number>(0);
   const [confirmed, setConfirmed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +33,11 @@ export default function InviteMemberModal({ open, onClose, onDone, isOwner }: Pr
 
   if (!open) return null;
 
-  const availableRoles = INVITE_ROLES.filter((r) => !r.ownerOnly || isOwner);
+  const availableRoles = INVITE_ROLES.filter((r) => {
+    if (r.ownerOnly && !isOwner) return false;
+    if (r.ownerOnly && isOwner) return true;
+    return isOwner || (isManager && r.managerCan);
+  });
 
   const handleSubmit = async () => {
     setError(null);
@@ -47,16 +55,19 @@ export default function InviteMemberModal({ open, onClose, onDone, isOwner }: Pr
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error('Not authenticated');
 
-      const functionUrl = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/invite-garage-member`;
+      const functionUrl = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/invite-garage-member-v2`;
+      const payload: Record<string, any> = {
+        display_name: displayName.trim(),
+        email: email.trim().toLowerCase(),
+        job_title: jobTitle.trim() || undefined,
+        role,
+      };
+      if (tempAccessDays > 0) payload.temporary_access_days = tempAccessDays;
+
       const res = await fetch(functionUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({
-          display_name: displayName.trim(),
-          email: email.trim().toLowerCase(),
-          job_title: jobTitle.trim() || undefined,
-          role,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -82,6 +93,7 @@ export default function InviteMemberModal({ open, onClose, onDone, isOwner }: Pr
     setEmail('');
     setJobTitle('');
     setRole('technician');
+    setTempAccessDays(0);
     setConfirmed(false);
     setError(null);
     setSuccess(false);
@@ -109,7 +121,7 @@ export default function InviteMemberModal({ open, onClose, onDone, isOwner }: Pr
               <div className="w-12 h-12 flex items-center justify-center rounded-full bg-green-50 mx-auto mb-3">
                 <i className="ri-check-line text-green-600 text-xl"></i>
               </div>
-              <p className="text-sm font-medium text-foreground-900">Invitation sent successfully!</p>
+              <p className="text-sm font-medium text-foreground-900">Invitation sent!</p>
               <p className="text-xs text-foreground-500 mt-1">{email} will receive an email shortly.</p>
             </div>
           ) : (
@@ -177,6 +189,24 @@ export default function InviteMemberModal({ open, onClose, onDone, isOwner }: Pr
                     ))}
                   </div>
                 </div>
+                {isOwner && (
+                  <div>
+                    <label className="block text-sm font-medium text-foreground-700 mb-1">Temporary access <span className="text-foreground-400">(optional)</span></label>
+                    <select
+                      value={tempAccessDays}
+                      onChange={(e) => setTempAccessDays(Number(e.target.value))}
+                      className="w-full px-3 py-2 text-sm border border-background-200 rounded-md bg-background-50 focus:outline-none focus:ring-2 focus:ring-primary-200"
+                    >
+                      <option value={0}>Permanent access</option>
+                      <option value={7}>7 days</option>
+                      <option value={14}>14 days</option>
+                      <option value={30}>30 days</option>
+                      <option value={90}>90 days</option>
+                      <option value={180}>6 months</option>
+                    </select>
+                    <p className="text-xs text-foreground-500 mt-1">Use for temporary staff, contractors or seasonal workers.</p>
+                  </div>
+                )}
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"

@@ -37,13 +37,13 @@ export default function OperationsJobsPage() {
 
       {/* Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-          <p className="text-xs text-red-600 uppercase">Failed</p>
-          <p className="text-2xl font-bold text-red-700 mt-1">{jobs.filter(j => ['failed','exhausted'].includes(j.status)).length}</p>
+        <div className="rounded-lg border border-accent-200 bg-accent-50 p-4">
+          <p className="text-xs text-accent-600 uppercase">Failed</p>
+          <p className="text-2xl font-bold text-accent-700 mt-1">{jobs.filter(j => ['failed','exhausted'].includes(j.status)).length}</p>
         </div>
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <p className="text-xs text-amber-600 uppercase">Dead Letter</p>
-          <p className="text-2xl font-bold text-amber-700 mt-1">{jobs.filter(j => j.status === 'dead_letter').length}</p>
+        <div className="rounded-lg border border-secondary-200 bg-secondary-50 p-4">
+          <p className="text-xs text-secondary-600 uppercase">Dead Letter</p>
+          <p className="text-2xl font-bold text-secondary-700 mt-1">{jobs.filter(j => j.status === 'dead_letter').length}</p>
         </div>
         <div className="rounded-lg border border-background-200 bg-background-50 p-4">
           <p className="text-xs text-foreground-500 uppercase">Running</p>
@@ -51,7 +51,7 @@ export default function OperationsJobsPage() {
         </div>
         <div className="rounded-lg border border-background-200 bg-background-50 p-4">
           <p className="text-xs text-foreground-500 uppercase">Stale</p>
-          <p className="text-2xl font-bold text-amber-700 mt-1">{jobs.filter(j => j.status === 'stale').length}</p>
+          <p className="text-2xl font-bold text-secondary-700 mt-1">{jobs.filter(j => j.status === 'stale').length}</p>
         </div>
       </div>
 
@@ -86,12 +86,12 @@ export default function OperationsJobsPage() {
             </tr></thead>
             <tbody className="divide-y divide-background-200">
               {filtered.map(j => (
-                <tr key={j.id} className={`hover:bg-background-50 ${j.status === 'failed' || j.status === 'exhausted' ? 'bg-red-50/30' : ''}`}>
+                <tr key={j.id} className={`hover:bg-background-50 ${j.status === 'failed' || j.status === 'exhausted' ? 'bg-accent-50/30' : ''}`}>
                   <td className="px-4 py-3 text-sm text-foreground-800 font-medium">{j.jobName}</td>
                   <td className="px-4 py-3 text-sm text-foreground-600">{j.jobType}</td>
                   <td className="px-4 py-3"><span className={`px-2 py-0.5 text-xs rounded-full ${JOB_MONITOR_STATUS_COLORS[j.status]}`}>{JOB_MONITOR_STATUS_LABELS[j.status]}</span></td>
                   <td className="px-4 py-3 text-sm text-foreground-600">{j.attemptCount}/{j.maxAttempts}</td>
-                  <td className="px-4 py-3 text-sm text-red-600 max-w-[200px] truncate">{j.lastErrorMessage || j.lastErrorCode || '—'}</td>
+                  <td className="px-4 py-3 text-sm text-accent-600 max-w-[200px] truncate">{j.lastErrorMessage || j.lastErrorCode || '—'}</td>
                   <td className="px-4 py-3 text-sm text-foreground-600 whitespace-nowrap">{j.queuedAt ? new Date(j.queuedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
                 </tr>
               ))}

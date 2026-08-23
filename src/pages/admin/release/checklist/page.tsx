@@ -89,7 +89,7 @@ export default function ChecklistPage() {
           </button>
         </div>
         {gatesSeedMsg && (
-          <div className={`mt-2 p-2 rounded text-xs ${gatesSeedMsg.startsWith('Error') ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>{gatesSeedMsg}</div>
+          <div className={`mt-2 p-2 rounded text-xs ${gatesSeedMsg.startsWith('Error') ? 'bg-accent-50 text-accent-700' : 'bg-primary-50 text-primary-700'}`}>{gatesSeedMsg}</div>
         )}
       </div>
 
@@ -121,7 +121,7 @@ export default function ChecklistPage() {
             {filtered.map(item => (
               <tr key={item.id} className="border-t border-background-200 hover:bg-background-100 transition-colors">
                 <td className="px-4 py-2.5">
-                  <span className={`w-2.5 h-2.5 rounded-full inline-block ${item.status === 'passed' ? 'bg-green-500' : item.status === 'in_progress' ? 'bg-amber-500' : 'bg-foreground-300'}`}></span>
+                  <span className={`w-2.5 h-2.5 rounded-full inline-block ${item.status === 'passed' ? 'bg-primary-500' : item.status === 'in_progress' ? 'bg-secondary-400' : 'bg-foreground-300'}`}></span>
                 </td>
                 <td className="px-4 py-2.5">
                   <p className="text-sm text-foreground-800">{item.title}</p>
@@ -131,7 +131,7 @@ export default function ChecklistPage() {
                 <td className="px-4 py-2.5 text-center">
                   <span className={`px-1.5 py-0.5 text-xs rounded-full ${GATE_STATUS_COLORS[item.status as keyof typeof GATE_STATUS_COLORS]}`}>{GATE_STATUS_LABELS[item.status as keyof typeof GATE_STATUS_LABELS]}</span>
                 </td>
-                <td className="px-4 py-2.5 text-center">{item.blocking ? <span className="text-xs text-red-700 font-medium">Blocking</span> : <span className="text-xs text-foreground-400">—</span>}</td>
+                <td className="px-4 py-2.5 text-center">{item.blocking ? <span className="text-xs text-accent-700 font-medium">Blocking</span> : <span className="text-xs text-foreground-400">—</span>}</td>
                 <td className="px-4 py-2.5 text-xs text-foreground-500">{item.owner}</td>
               </tr>
             ))}

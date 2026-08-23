@@ -15,13 +15,20 @@ export default function NotFound() {
           <p className="mt-3 text-base text-foreground-600">
             Sorry, the page you are looking for does not exist or has been moved.
           </p>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               to="/"
               className="inline-flex items-center px-5 py-3 text-sm font-semibold text-background-50 bg-primary-500 hover:bg-primary-600 rounded-md transition-colors whitespace-nowrap"
             >
               <i className="ri-arrow-left-line mr-2" aria-hidden="true"></i>
               Back to Home
+            </Link>
+            <Link
+              to="/support"
+              className="inline-flex items-center px-5 py-3 text-sm font-semibold text-foreground-700 border border-background-300 hover:bg-background-100 rounded-md transition-colors whitespace-nowrap"
+            >
+              <i className="ri-customer-service-2-line mr-2" aria-hidden="true"></i>
+              Visit Support
             </Link>
           </div>
         </div>

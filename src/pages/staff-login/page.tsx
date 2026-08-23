@@ -1,16 +1,15 @@
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PageLayout from '@/components/feature/PageLayout';
-import Input from '@/components/base/Input';
 import Button from '@/components/base/Button';
 import Alert from '@/components/feature/Alert';
-import { useAuth } from '@/contexts/AuthContext';
-import { signInStaffOrOwner } from '@/lib/dataClient';
+import { supabase } from '@/lib/supabase';
 
 export default function StaffLogin() {
   const navigate = useNavigate();
-  const { setUser } = useAuth();
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -18,12 +17,31 @@ export default function StaffLogin() {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
+
     try {
-      const user = await signInStaffOrOwner(email);
-      setUser(user);
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      const { data, error: authErr } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      if (authErr) {
+        if (authErr.message?.includes('Email not confirmed') || authErr.message?.includes('email_not_confirmed')) {
+          setError('Please verify your email address before signing in. Check your inbox for the verification link.');
+        } else if (authErr.message?.includes('Invalid login') || authErr.message?.includes('invalid_credentials')) {
+          setError('Invalid email or password. Please try again.');
+        } else if (authErr.message?.includes('suspended')) {
+          setError('This account has been suspended. Please contact your garage owner for assistance.');
+        } else {
+          setError(authErr.message || 'Something went wrong. Please try again.');
+        }
+        return;
+      }
+
+      if (data.session) {
+        navigate('/dashboard');
+      }
+    } catch {
+      setError('A network error occurred. Please check your connection and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -43,24 +61,68 @@ export default function StaffLogin() {
             Staff sign in
           </h1>
           <p className="mt-3 text-base text-foreground-600 leading-relaxed">
-            Sign in with the email your garage manager invited you with.
+            Sign in with the email and password your garage manager set up for you.
           </p>
 
           {error && (
-            <Alert variant="error" className="mt-6">
+            <Alert variant="error" className="mt-6" role="alert">
               {error}
             </Alert>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            <Input
-              label="Email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <Button type="submit" variant="primary" size="lg" loading={submitting} className="w-full">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
+            <div>
+              <label htmlFor="staff-email" className="block text-sm font-medium text-foreground-700 mb-1.5">
+                Email
+              </label>
+              <input
+                id="staff-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-2.5 text-sm border border-background-200 rounded-md bg-background-50 text-foreground-900 placeholder:text-foreground-400 focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition-colors"
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="staff-password" className="block text-sm font-medium text-foreground-700 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="staff-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-2.5 pr-10 text-sm border border-background-200 rounded-md bg-background-50 text-foreground-900 placeholder:text-foreground-400 focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition-colors"
+                  placeholder="Enter your password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground-400 hover:text-foreground-600 transition-colors"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  <i className={`text-base ${showPassword ? 'ri-eye-off-line' : 'ri-eye-line'}`}></i>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Link
+                to="/forgot-password"
+                className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            <Button type="submit" variant="primary" size="lg" loading={submitting} disabled={submitting} className="w-full">
               Sign in
             </Button>
           </form>

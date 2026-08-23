@@ -32,7 +32,9 @@ export default function TeamWelcomePage() {
       manager: '/dashboard',
       service_advisor: '/dashboard',
       technician: '/dashboard/technician',
+      reception: '/dashboard/workshop/bookings',
       accountant: '/dashboard/reports',
+      read_only: '/dashboard/reports',
     };
     setTimeout(() => {
       navigate(routes[role] || '/dashboard', { replace: true });

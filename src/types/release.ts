@@ -24,9 +24,9 @@ export const TEST_CASE_PRIORITY_LABELS: Record<TestCasePriority, string> = {
 };
 
 export const TEST_CASE_PRIORITY_COLORS: Record<TestCasePriority, string> = {
-  critical: 'bg-red-100 text-red-800 border-red-200',
-  high: 'bg-orange-100 text-orange-800 border-orange-200',
-  medium: 'bg-amber-100 text-amber-800 border-amber-200',
+  critical: 'bg-accent-100 text-accent-800 border-accent-200',
+  high: 'bg-secondary-200 text-secondary-900 border-secondary-300',
+  medium: 'bg-secondary-100 text-secondary-800 border-secondary-200',
   low: 'bg-accent-100 text-accent-800 border-accent-200',
 };
 
@@ -50,9 +50,9 @@ export const TEST_RESULT_STATUS_LABELS: Record<TestResultStatus, string> = {
 export const TEST_RESULT_COLORS: Record<TestResultStatus, string> = {
   not_started: 'bg-background-200 text-foreground-600',
   in_progress: 'bg-accent-100 text-accent-800',
-  passed: 'bg-green-100 text-green-800',
-  failed: 'bg-red-100 text-red-800',
-  blocked: 'bg-orange-100 text-orange-800',
+  passed: 'bg-primary-100 text-primary-800',
+  failed: 'bg-accent-100 text-accent-800',
+  blocked: 'bg-secondary-200 text-secondary-900',
   not_applicable: 'bg-background-100 text-foreground-500',
 };
 
@@ -61,9 +61,9 @@ export const ISSUE_SEVERITY_LABELS: Record<ReleaseIssueSeverity, string> = {
 };
 
 export const ISSUE_SEVERITY_COLORS: Record<ReleaseIssueSeverity, string> = {
-  critical: 'bg-red-100 text-red-800 border-red-300',
-  high: 'bg-orange-100 text-orange-800 border-orange-300',
-  medium: 'bg-amber-100 text-amber-800 border-amber-300',
+  critical: 'bg-accent-100 text-accent-800 border-accent-300',
+  high: 'bg-secondary-200 text-secondary-900 border-secondary-400',
+  medium: 'bg-secondary-100 text-secondary-800 border-secondary-200',
   low: 'bg-accent-100 text-accent-800 border-accent-300',
 };
 
@@ -74,12 +74,12 @@ export const ISSUE_STATUS_LABELS: Record<ReleaseIssueStatus, string> = {
 };
 
 export const ISSUE_STATUS_COLORS: Record<ReleaseIssueStatus, string> = {
-  open: 'bg-red-100 text-red-800', triaged: 'bg-amber-100 text-amber-800',
+  open: 'bg-accent-100 text-accent-800', triaged: 'bg-secondary-100 text-secondary-800',
   in_progress: 'bg-accent-100 text-accent-800',
-  ready_for_retest: 'bg-amber-100 text-amber-800',
-  resolved: 'bg-green-100 text-green-800',
+  ready_for_retest: 'bg-secondary-100 text-secondary-800',
+  resolved: 'bg-primary-100 text-primary-800',
   closed: 'bg-background-200 text-foreground-600',
-  accepted_risk: 'bg-orange-100 text-orange-800',
+  accepted_risk: 'bg-secondary-200 text-secondary-900',
 };
 
 export const GATE_CATEGORY_LABELS: Record<ReleaseGateCategory, string> = {
@@ -98,9 +98,9 @@ export const GATE_STATUS_LABELS: Record<ReleaseGateStatus, string> = {
 export const GATE_STATUS_COLORS: Record<ReleaseGateStatus, string> = {
   not_started: 'bg-background-200 text-foreground-600',
   in_progress: 'bg-accent-100 text-accent-800',
-  passed: 'bg-green-100 text-green-800',
-  failed: 'bg-red-100 text-red-800',
-  blocked: 'bg-orange-100 text-orange-800',
+  passed: 'bg-primary-100 text-primary-800',
+  failed: 'bg-accent-100 text-accent-800',
+  blocked: 'bg-secondary-200 text-secondary-900',
   not_applicable: 'bg-background-100 text-foreground-500',
 };
 
@@ -111,10 +111,159 @@ export const DECISION_LABELS: Record<ReleaseDecision, string> = {
 };
 
 export const DECISION_COLORS: Record<ReleaseDecision, string> = {
-  GO: 'bg-green-100 text-green-800 border-green-300',
-  CONDITIONAL_GO: 'bg-amber-100 text-amber-800 border-amber-300',
-  NO_GO: 'bg-red-100 text-red-800 border-red-300',
+  GO: 'bg-primary-100 text-primary-800 border-primary-300',
+  CONDITIONAL_GO: 'bg-secondary-100 text-secondary-800 border-secondary-200',
+  NO_GO: 'bg-accent-100 text-accent-800 border-accent-300',
 };
+
+// ---- Launch Control Centre Types ----
+
+export type RolloutStage = 'stage_0_internal' | 'stage_1_founding' | 'stage_2_controlled' | 'stage_3_ga';
+export type LaunchRecommendation = 'GO' | 'CONDITIONAL_GO' | 'HOLD' | 'ROLLBACK' | 'NO_GO';
+export type BlockerCategory =
+  | 'critical_issue' | 'blocking_gate' | 'no_go_decision' | 'auth_not_verified'
+  | 'forms_broken' | 'payment_unverified' | 'legal_missing' | 'tls_invalid'
+  | 'domain_broken' | 'monitoring_unavailable' | 'no_backup' | 'restore_overdue'
+  | 'demo_credentials' | 'secrets_exposed' | 'migration_unreviewed' | 'rollback_unavailable';
+
+export const ROLLOUT_STAGE_LABELS: Record<RolloutStage, string> = {
+  stage_0_internal: 'Stage 0 — Internal Verification',
+  stage_1_founding: 'Stage 1 — Founding Garage Pilot',
+  stage_2_controlled: 'Stage 2 — Controlled Public Opening',
+  stage_3_ga: 'Stage 3 — General Availability',
+};
+
+export const ROLLOUT_STAGE_DESCRIPTIONS: Record<RolloutStage, string> = {
+  stage_0_internal: 'Access limited to authorised GarageFlow staff and testers. Verify production configuration, run smoke tests, confirm monitoring and rollback readiness.',
+  stage_1_founding: 'Invite a small approved group of founding garages. Validate real workflows, gather feedback, confirm onboarding and billing readiness.',
+  stage_2_controlled: 'Allow a configurable number of approved garages to join. Test increasing production usage safely, confirm operational capacity.',
+  stage_3_ga: 'Open the normal public acquisition and signup journey. Full general availability.',
+};
+
+export const RECOMMENDATION_LABELS: Record<LaunchRecommendation, string> = {
+  GO: 'GO — Proceed to Launch',
+  CONDITIONAL_GO: 'CONDITIONAL GO — Proceed with Conditions',
+  HOLD: 'HOLD — Pending Resolution',
+  ROLLBACK: 'ROLLBACK — Return to Previous Stable Version',
+  'NO-GO': 'NO-GO — Do Not Launch',
+};
+
+export const RECOMMENDATION_COLORS: Record<LaunchRecommendation, string> = {
+  GO: 'bg-primary-100 text-primary-800 border-primary-300',
+  CONDITIONAL_GO: 'bg-secondary-100 text-secondary-800 border-secondary-200',
+  HOLD: 'bg-secondary-200 text-secondary-900 border-secondary-300',
+  ROLLBACK: 'bg-accent-100 text-accent-800 border-accent-300',
+  'NO-GO': 'bg-accent-100 text-accent-800 border-accent-300',
+};
+
+export const BLOCKER_CATEGORY_LABELS: Record<BlockerCategory, string> = {
+  critical_issue: 'Unresolved Critical Release Issue',
+  blocking_gate: 'Blocking Launch Gate Failed',
+  no_go_decision: 'Latest Release Decision Is NO-GO',
+  auth_not_verified: 'Production Auth Not Verified',
+  forms_broken: 'Production Forms Cannot Store Requests',
+  payment_unverified: 'Live Payment Mode Without Verified Config',
+  legal_missing: 'Required Legal Pages Missing or Inaccessible',
+  tls_invalid: 'Production TLS Invalid',
+  domain_broken: 'Canonical Domain Not Working',
+  monitoring_unavailable: 'Monitoring Unavailable',
+  no_backup: 'No Usable Production Backup',
+  restore_overdue: 'Required Restore Test Overdue or Failed',
+  demo_credentials: 'Production Contains Demo/Mock Data',
+  secrets_exposed: 'Privileged Credentials Exposed to Browser',
+  migration_unreviewed: 'Destructive Migration Unreviewed',
+  rollback_unavailable: 'Rollback Unavailable for Planned Deployment',
+};
+
+export interface LaunchBlocker {
+  category: BlockerCategory;
+  description: string;
+  blocking: boolean;
+  riskDescription?: string;
+  businessImpact?: string;
+  mitigation?: string;
+  owner?: string;
+  deadline?: string;
+}
+
+export interface LaunchOwner {
+  role: string;
+  name: string | null;
+  assigned: boolean;
+  description: string;
+}
+
+export interface LaunchControls {
+  currentStage: RolloutStage;
+  publicSignupEnabled: boolean;
+  foundingApplicationsEnabled: boolean;
+  demoRequestsEnabled: boolean;
+  liveCheckoutEnabled: boolean;
+  maxNewGarages: number | null;
+  maintenanceBanner: string | null;
+  incidentMessage: string | null;
+  inviteOnly: boolean;
+  emergencyWriteRestriction: boolean;
+  publicStatusVisibility: boolean;
+}
+
+export interface HypercareMetrics {
+  availability: number | null;
+  errorCount24h: number;
+  slowRequests24h: number;
+  authSuccessRate: number | null;
+  authFailureCount24h: number;
+  foundingApplications24h: number;
+  approvedInvitations: number;
+  onboardingStarts: number;
+  onboardingCompletions: number;
+  supportRequests24h: number;
+  paymentStarts: number;
+  paymentSuccesses: number;
+  paymentFailures: number;
+  activeIncidents: number;
+  currentRolloutCapacity: number;
+  remainingStageCapacity: number;
+  lastUpdated: string | null;
+  stale: boolean;
+  timeWindow: string;
+  environment: string;
+}
+
+export interface LaunchDashboardData {
+  releaseVersion: string;
+  buildId: string;
+  currentStage: RolloutStage;
+  recommendation: LaunchRecommendation;
+  recommendationReason: string;
+  readinessScore: number;
+  decision: ReleaseDecisionRecord | null;
+  criticalIssues: number;
+  highIssues: number;
+  blockingGates: number;
+  totalGates: number;
+  backupStatus: string;
+  backupVerified: boolean;
+  restoreDrillStatus: string;
+  restoreDrillVerified: boolean;
+  monitoringStatus: string;
+  domainStatus: string;
+  tlsStatus: string;
+  publicFunnels: string;
+  paymentMode: string;
+  emailStatus: string;
+  supportReadiness: string;
+  legalPagesPresent: boolean;
+  launchOwner: string;
+  plannedLaunchTime: string | null;
+  elapsedSinceLaunch: string | null;
+  nextCheckpoint: string | null;
+  blockers: LaunchBlocker[];
+  owners: LaunchOwner[];
+  controls: LaunchControls;
+  hypercare: HypercareMetrics | null;
+  stageExitCriteria: Record<RolloutStage, { met: boolean; checks: Array<{ label: string; passed: boolean; note?: string }> }>;
+}
 
 // ---- Interfaces ----
 

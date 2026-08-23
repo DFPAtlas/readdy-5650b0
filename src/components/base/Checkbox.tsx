@@ -31,7 +31,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           <p className="text-xs text-foreground-500 ml-6.5">{helpText}</p>
         )}
         {error && (
-          <p className="text-xs text-red-600 flex items-center gap-1 ml-6.5" role="alert">
+          <p className="text-xs text-accent-600 flex items-center gap-1 ml-6.5" role="alert">
             <i className="ri-error-warning-line text-sm" aria-hidden="true"></i>
             {error}
           </p>

@@ -42,12 +42,12 @@ export const PROVIDER_STATUS_LABELS: Record<ConnectionStatus, string> = {
 export const PROVIDER_STATUS_COLORS: Record<ConnectionStatus, string> = {
   not_connected: 'bg-background-200 text-foreground-700',
   authorising: 'bg-accent-100 text-accent-800',
-  connected: 'bg-green-100 text-green-800',
-  reauthorisation_required: 'bg-amber-100 text-amber-800',
-  token_refresh_failed: 'bg-red-100 text-red-800',
-  configuration_incomplete: 'bg-orange-100 text-orange-800',
-  sync_paused: 'bg-amber-100 text-amber-800',
-  connection_error: 'bg-red-100 text-red-800',
+  connected: 'bg-primary-100 text-primary-800',
+  reauthorisation_required: 'bg-secondary-100 text-secondary-800',
+  token_refresh_failed: 'bg-accent-100 text-accent-800',
+  configuration_incomplete: 'bg-secondary-200 text-secondary-900',
+  sync_paused: 'bg-secondary-100 text-secondary-800',
+  connection_error: 'bg-accent-100 text-accent-800',
   disconnected: 'bg-background-200 text-foreground-600',
 };
 
@@ -377,7 +377,178 @@ export interface ProviderCardStatus {
   autoSyncActive: boolean;
   pendingRecords: number;
   failedRecords: number;
+  reconciliationIssues?: number;
+  accountingModel?: string;
   connectedBy: string | null;
   isAvailable: boolean;
   unavailableReason?: string;
+}
+
+// New Phase 7M types
+export type ReconciliationIssueType =
+  | 'invoice_missing_garageflow' | 'invoice_missing_xero' | 'total_mismatch' | 'vat_mismatch'
+  | 'contact_mismatch' | 'payment_mismatch' | 'missing_refund' | 'missing_credit_note'
+  | 'duplicate_export' | 'external_change' | 'invalid_mapping' | 'locked_period_conflict'
+  | 'supplier_bill_mismatch' | 'other';
+
+export type ReconciliationSeverity = 'open' | 'investigating' | 'mapping_required' | 'correction_required' | 'accepted_difference' | 'resolved';
+
+export type SyncAttemptStatus = 'pending' | 'in_progress' | 'success' | 'failed' | 'rate_limited' | 'throttled';
+
+export type AccountingModel = 'single_organisation' | 'per_branch';
+
+export const RECON_ISSUE_TYPE_LABELS: Record<ReconciliationIssueType, string> = {
+  invoice_missing_garageflow: 'Invoice Missing (GarageFlow)',
+  invoice_missing_xero: 'Invoice Missing (Xero)',
+  total_mismatch: 'Total Mismatch',
+  vat_mismatch: 'VAT Mismatch',
+  contact_mismatch: 'Contact Mismatch',
+  payment_mismatch: 'Payment Mismatch',
+  missing_refund: 'Missing Refund',
+  missing_credit_note: 'Missing Credit Note',
+  duplicate_export: 'Duplicate Export',
+  external_change: 'External Xero Change',
+  invalid_mapping: 'Invalid/Archived Mapping',
+  locked_period_conflict: 'Locked Period Conflict',
+  supplier_bill_mismatch: 'Supplier Bill Mismatch',
+  other: 'Other',
+};
+
+export const RECON_SEVERITY_LABELS: Record<ReconciliationSeverity, string> = {
+  open: 'Open',
+  investigating: 'Investigating',
+  mapping_required: 'Mapping Required',
+  correction_required: 'Correction Required',
+  accepted_difference: 'Accepted Difference',
+  resolved: 'Resolved',
+};
+
+export const RECON_SEVERITY_COLORS: Record<ReconciliationSeverity, string> = {
+  open: 'bg-accent-100 text-accent-800',
+  investigating: 'bg-secondary-100 text-secondary-800',
+  mapping_required: 'bg-secondary-200 text-secondary-900',
+  correction_required: 'bg-secondary-200 text-secondary-900',
+  accepted_difference: 'bg-background-200 text-foreground-700',
+  resolved: 'bg-primary-100 text-primary-800',
+};
+
+export const ACCOUNTING_MODEL_LABELS: Record<AccountingModel, string> = {
+  single_organisation: 'Single Organisation (with branch tracking)',
+  per_branch: 'Separate Organisations per Branch',
+};
+
+export const SYNC_ATTEMPT_STATUS_LABELS: Record<SyncAttemptStatus, string> = {
+  pending: 'Pending',
+  in_progress: 'In Progress',
+  success: 'Success',
+  failed: 'Failed',
+  rate_limited: 'Rate Limited',
+  throttled: 'Throttled',
+};
+
+export interface ReconciliationIssue {
+  id: string;
+  garageId: string;
+  connectionId: string;
+  branchId: string | null;
+  issueType: ReconciliationIssueType;
+  severity: ReconciliationSeverity;
+  localRecordType: string | null;
+  localRecordId: string | null;
+  externalRecordType: string | null;
+  externalRecordId: string | null;
+  localValue: string | null;
+  externalValue: string | null;
+  description: string;
+  resolutionNotes: string | null;
+  resolvedBy: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SyncAttempt {
+  id: string;
+  garageId: string;
+  syncItemId: string;
+  attemptNumber: number;
+  status: SyncAttemptStatus;
+  httpStatus: number | null;
+  providerRequestId: string | null;
+  providerResponseSummary: string | null;
+  errorCode: string | null;
+  safeErrorBody: string | null;
+  retryAfterSeconds: number | null;
+  durationMs: number | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  createdAt: string;
+}
+
+export interface InitialSyncPreview {
+  totalEligible: number;
+  unmappedCustomers: number;
+  totalGrossMinor: number;
+  currency: string;
+  dateRange: string;
+  missingMappings: string[];
+  canProceed: boolean;
+}
+
+export interface SupplierBillExport {
+  id: string;
+  garageId: string;
+  connectionId: string;
+  supplierInvoiceNumber: string;
+  supplierId: string;
+  purchaseOrderReference: string;
+  goodsReceiptReference: string;
+  netTotalMinor: number;
+  vatTotalMinor: number;
+  grossTotalMinor: number;
+  issueDate: string;
+  dueDate: string;
+  lines: SupplierBillLine[];
+}
+
+export interface SupplierBillLine {
+  description: string;
+  quantity: number;
+  unitPriceMinor: number;
+  netTotalMinor: number;
+  vatRateId: string;
+  accountCode: string;
+}
+
+export interface XeroOrganisation {
+  id: string;
+  tenantId: string;
+  organisationId?: string;
+  authEventId?: string;
+  tenantName?: string;
+  tenantType?: string;
+  createdDateUtc?: string;
+}
+
+export interface AccountingHealthData {
+  totalConnections: number;
+  activeConnections: number;
+  erroredConnections: number;
+  pausedConnections: number;
+  totalSyncJobs: number;
+  pendingSyncItems: number;
+  failedSyncItems: number;
+  openReconciliationIssues: number;
+  providers: { xero: number; quickbooks_online: number; sage: number };
+}
+
+export interface AdminConnectionSummary {
+  id: string;
+  garageId: string;
+  garageName: string | null;
+  provider: string;
+  status: string;
+  externalOrganisationName: string | null;
+  failedItems: number;
+  openIssues: number;
 }

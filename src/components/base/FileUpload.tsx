@@ -67,7 +67,7 @@ export default function FileUpload({
       {label && (
         <label htmlFor={uploadId} className="text-sm font-medium text-foreground-800 flex items-center gap-1">
           {label}
-          {required && <span className="text-red-500" aria-hidden="true">*</span>}
+          {required && <span className="text-accent-500" aria-hidden="true">*</span>}
         </label>
       )}
       <div
@@ -75,7 +75,7 @@ export default function FileUpload({
           dragActive
             ? 'border-primary-400 bg-primary-50/50'
             : error
-              ? 'border-red-300 bg-red-50/30'
+              ? 'border-accent-300 bg-accent-50/30'
               : 'border-background-300 hover:border-background-400 bg-background-50'
         }`}
         onDragEnter={handleDrag}
@@ -127,7 +127,7 @@ export default function FileUpload({
               <button
                 type="button"
                 onClick={() => removeFile(i)}
-                className="text-foreground-400 hover:text-red-500 transition-colors"
+                className="text-foreground-400 hover:text-accent-500 transition-colors"
                 aria-label={`Remove ${f.name}`}
               >
                 <i className="ri-close-line text-base"></i>
@@ -141,7 +141,7 @@ export default function FileUpload({
         <p className="text-xs text-foreground-500">{helpText}</p>
       )}
       {error && (
-        <p className="text-xs text-red-600 flex items-center gap-1" role="alert">
+        <p className="text-xs text-accent-600 flex items-center gap-1" role="alert">
           <i className="ri-error-warning-line text-sm" aria-hidden="true"></i>
           {error}
         </p>

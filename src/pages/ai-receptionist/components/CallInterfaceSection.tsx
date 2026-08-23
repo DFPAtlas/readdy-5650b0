@@ -100,7 +100,7 @@ export function CallInterfaceSection() {
                     <i className="ri-search-eye-line text-xs"></i>
                     Possible category: Brake inspection
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium bg-red-50 text-red-700 px-2.5 py-1 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium bg-accent-50 text-accent-700 px-2.5 py-1 rounded-full">
                     <i className="ri-alert-line text-xs"></i>
                     Urgency: Priority inspection recommended
                   </span>

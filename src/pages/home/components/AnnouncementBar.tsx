@@ -16,10 +16,10 @@ export default function AnnouncementBar() {
           Early access for UK garages
         </span>
         <Link
-          to="/demo"
+          to="/founding-application"
           className="text-xs font-semibold bg-background-50/15 hover:bg-background-50/25 text-background-50 px-3 py-1 rounded-full transition-colors whitespace-nowrap"
         >
-          Book a demo
+          Apply for Founding Access
         </Link>
         <button
           type="button"

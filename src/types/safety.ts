@@ -63,7 +63,7 @@ export const RISK_BAND_LABELS: Record<string, string> = {
 };
 
 export const RISK_BAND_COLORS: Record<string, string> = {
-  low: 'bg-green-100 text-green-800', medium: 'bg-amber-100 text-amber-800', high: 'bg-orange-100 text-orange-800', very_high: 'bg-red-100 text-red-800',
+  low: 'bg-primary-100 text-primary-800', medium: 'bg-secondary-100 text-secondary-800', high: 'bg-secondary-200 text-secondary-900', very_high: 'bg-accent-100 text-accent-800',
 };
 
 export interface RiskAssessment {

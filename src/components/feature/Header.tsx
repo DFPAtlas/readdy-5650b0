@@ -39,6 +39,7 @@ const navEntries: NavEntry[] = [
     label: 'Solutions',
     items: [
       { label: 'Payments', description: 'Invoicing, payment links and revenue analytics', href: '/payments' },
+      { label: 'Integrations', description: 'Connect GarageFlow with payments, accounting and more', href: '/integrations' },
       { label: 'Book a Demo', description: 'Schedule a personalised walkthrough of GarageFlow', href: '/demo' },
     ],
   },
@@ -48,6 +49,7 @@ const navEntries: NavEntry[] = [
     label: 'Resources',
     items: [
       { label: 'Help & Support', description: 'Help centre and documentation', href: '/support' },
+      { label: 'Security', description: 'Data protection and responsible security', href: '/security' },
       { label: 'Founding Programme', description: 'Apply for early access and lifetime pricing', href: '/founding-application' },
     ],
   },
@@ -59,19 +61,23 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const location = useLocation();
-  const headerRef = useRef<HTMLElement>(null);
 
   const handleScroll = useCallback(() => {
     setScrolled(window.scrollY > 10);
   }, []);
 
   useEffect(() => {
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
 
+  // Any route change closes both the mobile drawer and any open dropdown.
+  // This is what actually closes menus after a Link navigates — no timers,
+  // no document click listeners that could swallow the navigation.
   useEffect(() => {
     setMobileOpen(false);
+    setOpenDropdown(null);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -83,27 +89,16 @@ export default function Header() {
     return () => { document.body.style.overflow = ''; };
   }, [mobileOpen]);
 
+  // Close the open dropdown on Escape only. Outside clicks are handled by a
+  // transparent backdrop element below (never by a document click listener),
+  // so nav Link clicks can never be intercepted.
   useEffect(() => {
     if (!openDropdown) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        setOpenDropdown(null);
-      }
-    };
-
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpenDropdown(null);
-      }
+      if (e.key === 'Escape') setOpenDropdown(null);
     };
-
-    document.addEventListener('click', handleClickOutside, true);
     document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('click', handleClickOutside, true);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, [openDropdown]);
 
   const isLinkActive = (href: string) => {
@@ -119,11 +114,11 @@ export default function Header() {
     setOpenDropdown((prev) => (prev === label ? null : label));
   };
 
-  const closeDropdown = () => {
+  const closeDropdown = useCallback(() => {
     setOpenDropdown(null);
-  };
+  }, []);
 
-  const handleDropdownKeyDown = (e: React.KeyboardEvent, dropdown: NavDropdown, itemCount: number) => {
+  const handleDropdownKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const panel = (e.currentTarget as HTMLElement).nextElementSibling;
@@ -138,40 +133,43 @@ export default function Header() {
       }
       items[nextIndex]?.focus();
     }
-    if (e.key === 'Escape') {
-      closeDropdown();
-      const btn = (e.currentTarget as HTMLElement);
-      btn.focus();
-    }
   };
 
   return (
     <>
+      {/* Transparent backdrop: closes the dropdown when clicking anywhere else.
+          Sits BELOW the header (z-40) so header buttons/links stay clickable,
+          and it never touches Link click handling. */}
+      {openDropdown && (
+        <div
+          className="fixed inset-0 z-40"
+          aria-hidden="true"
+          onClick={closeDropdown}
+        />
+      )}
+
       <header
-        ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-background-50 border-b border-background-200/80 shadow-sm'
-            : 'bg-background-50'
+            ? 'translate-y-0 bg-background-50/90 backdrop-blur-md border-b border-background-200 shadow-sm'
+            : '-translate-y-full bg-transparent'
         }`}
       >
-        <div className="mx-auto flex items-center justify-between h-[76px] px-4 md:px-6 lg:px-8 max-w-[1440px]">
+        <div
+          className={`mx-auto flex items-center justify-between px-4 md:px-6 lg:px-8 max-w-[1440px] transition-all duration-300 ${
+            scrolled ? 'h-[64px]' : 'h-[76px]'
+          }`}
+        >
           <Link
             to="/"
             className="flex items-center gap-2.5 flex-shrink-0 mr-6"
             aria-label="GarageFlow Home"
           >
-            <div className="w-9 h-9 flex items-center justify-center bg-primary-500 rounded-lg flex-shrink-0">
-              <i className="ri-tools-fill text-background-50 text-lg"></i>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-heading text-lg font-bold text-foreground-950 leading-tight tracking-tight">
-                GarageFlow
-              </span>
-              <span className="text-[10px] text-foreground-500 leading-tight hidden sm:block">
-                AI for independent garages
-              </span>
-            </div>
+            <img
+              src="https://storage.helloreaddy.io/project_files/d587cbb7-6e2b-4048-b8d8-ff55f2077597/72b4e250-ea2c-483d-95d2-686e6eee852f_compressed_GF-Logo.webp"
+              alt="GarageFlow"
+              className="h-10 w-auto object-contain flex-shrink-0"
+            />
           </Link>
 
           <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main navigation">
@@ -200,10 +198,10 @@ export default function Header() {
                   <button
                     type="button"
                     onClick={() => toggleDropdown(entry.label)}
-                    onKeyDown={(e) => handleDropdownKeyDown(e, entry, entry.items.length)}
+                    onKeyDown={handleDropdownKeyDown}
                     aria-expanded={isOpen}
                     aria-haspopup="true"
-                    className={`flex items-center gap-1 px-3.5 py-2 text-sm font-medium rounded-md transition-colors duration-200 whitespace-nowrap ${
+                    className={`flex items-center gap-1 px-3.5 py-2 text-sm font-medium rounded-md transition-colors duration-200 whitespace-nowrap cursor-pointer ${
                       isActive || isOpen
                         ? 'text-primary-600 bg-primary-50'
                         : 'text-foreground-700 hover:text-foreground-950 hover:bg-background-100'
@@ -229,8 +227,7 @@ export default function Header() {
                             key={item.label}
                             to={item.href}
                             role="menuitem"
-                            onClick={closeDropdown}
-                            className={`flex flex-col px-3.5 py-3 rounded-md transition-colors duration-150 group ${
+                            className={`flex flex-col px-3.5 py-3 rounded-md transition-colors duration-150 group cursor-pointer ${
                               isLinkActive(item.href)
                                 ? 'bg-primary-50'
                                 : 'hover:bg-background-100'
@@ -272,7 +269,7 @@ export default function Header() {
           </div>
 
           <button
-            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-md text-foreground-700 hover:bg-background-100 transition-colors -mr-1"
+            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-md text-foreground-700 hover:bg-background-100 transition-colors -mr-1 cursor-pointer"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
             type="button"

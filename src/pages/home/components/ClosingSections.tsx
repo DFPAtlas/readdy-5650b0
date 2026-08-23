@@ -221,19 +221,37 @@ export function ProductPreviewSection() {
   );
 }
 
-export function TestimonialPlaceholderSection() {
-  const testimonials = [
+export function TrustAndValuesSection() {
+  const trustCards = [
     {
-      role: 'Independent Garage Owner',
-      quote: 'Having everything in one system makes my day much easier. I can see the workshop, check who still needs approval, and know exactly what is happening without walking around with a clipboard.',
+      icon: 'ri-team-line',
+      title: 'Designed for small UK garage teams',
+      description: 'Built specifically for independent garages, MOT centres and small workshop teams — not enterprise software for large dealership chains.',
     },
     {
-      role: 'MOT Centre Manager',
-      quote: 'The AI receptionist has changed how we handle calls. When we are all out on the workshop floor, we still capture every enquiry. The call summaries are clear and the booking requests go straight into the diary.',
+      icon: 'ri-smartphone-line',
+      title: 'Mobile-friendly workshop tools',
+      description: 'Staff mobile view shows assigned jobs, clocking in and out, notes and photos — all with large touch targets suitable for workshop use.',
     },
     {
-      role: 'Workshop Supervisor',
-      quote: 'The workshop board gives me full visibility of every job. I can see if a technician is running behind, which jobs are waiting for parts, and which vehicles are ready for collection. It is so much clearer than a whiteboard.',
+      icon: 'ri-shield-check-line',
+      title: 'Garage-controlled approvals',
+      description: 'The garage always remains in control of the workshop diary. Customer booking requests go through staff review before being confirmed.',
+    },
+    {
+      icon: 'ri-compass-3-line',
+      title: 'Guided founding-garage onboarding',
+      description: 'The 60-day founding programme includes structured onboarding, hands-on setup support, and regular check-ins to get your workshop running smoothly.',
+    },
+    {
+      icon: 'ri-price-tag-3-line',
+      title: 'Clear pricing with no card required to apply',
+      description: 'Founding garages get 60 days free, then Workshop for £69/month for the first 12 months. No payment card needed to submit an application.',
+    },
+    {
+      icon: 'ri-tools-line',
+      title: 'Mechanical decisions remain with qualified garage staff',
+      description: 'The AI receptionist collects customer descriptions but does not diagnose vehicles. All mechanical faults must be inspected by a qualified technician.',
     },
   ];
 
@@ -242,25 +260,20 @@ export function TestimonialPlaceholderSection() {
       <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12 md:mb-16">
           <h2 className="text-2xl md:text-3xl font-bold text-foreground-950 font-heading tracking-tight">
-            What garage owners say
+            Built around the realities of an independent garage
           </h2>
-          <p className="mt-1 text-xs text-foreground-400 bg-secondary-50 inline-block px-3 py-1 rounded-full">
-            Placeholder testimonials — replace with verified customer feedback before launch
+          <p className="mt-3 text-base text-foreground-600">
+            GarageFlow is designed to make your day simpler without getting in the way of how you work.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-          {testimonials.map((t, i) => (
-            <div key={i} className="bg-background-50 border border-background-200 rounded-lg p-5 md:p-6">
-              <div className="text-accent-400 mb-3">
-                <i className="ri-double-quotes-l text-2xl" aria-hidden="true"></i>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 max-w-5xl mx-auto">
+          {trustCards.map((card, i) => (
+            <div key={i} className="bg-background-50 border border-background-200 rounded-lg p-5 md:p-6 hover:border-background-300 transition-colors">
+              <div className="w-10 h-10 flex items-center justify-center rounded-lg bg-secondary-100 text-secondary-600 mb-4">
+                <i className={`${card.icon} text-lg`} aria-hidden="true"></i>
               </div>
-              <blockquote className="text-sm text-foreground-700 leading-relaxed italic mb-4">
-                &ldquo;{t.quote}&rdquo;
-              </blockquote>
-              <div className="pt-4 border-t border-background-100">
-                <p className="text-sm font-semibold text-foreground-900">{t.role}</p>
-                <p className="text-[11px] text-foreground-400 mt-0.5">Verified GarageFlow user</p>
-              </div>
+              <h3 className="text-sm font-semibold text-foreground-900 mb-2">{card.title}</h3>
+              <p className="text-sm text-foreground-600 leading-relaxed">{card.description}</p>
             </div>
           ))}
         </div>

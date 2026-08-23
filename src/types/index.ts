@@ -1,8 +1,8 @@
 // Core domain types for GarageFlow.
 
 export type Role = 'owner' | 'manager' | 'staff' | 'customer';
-export type GarageRole = 'owner' | 'manager' | 'service_advisor' | 'technician' | 'accountant';
-export type MemberStatus = 'invited' | 'active' | 'suspended' | 'removed';
+export type GarageRole = 'owner' | 'manager' | 'service_advisor' | 'technician' | 'reception' | 'accountant' | 'read_only';
+export type MemberStatus = 'invited' | 'active' | 'suspended' | 'removed' | 'expired';
 export type InvitationStatus = 'pending' | 'sent' | 'accepted' | 'expired' | 'revoked' | 'superseded' | 'failed';
 
 export interface Garage {
@@ -34,11 +34,14 @@ export interface GarageMember {
   phone?: string;
   invitedAt?: string;
   joinedAt?: string;
+  temporaryAccessExpiry?: string;
+  lastRoleChangedAt?: string;
   suspendedAt?: string;
   suspendedByUserId?: string;
   suspensionReason?: string;
   removedAt?: string;
   removedByUserId?: string;
+  removedReason?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -53,6 +56,7 @@ export interface GarageMemberInvitation {
   status: InvitationStatus;
   expiresAt: string;
   createdByUserId: string;
+  sendCount: number;
   sentAt?: string;
   firstViewedAt?: string;
   acceptedAt?: string;
@@ -514,7 +518,9 @@ export const GARAGE_ROLE_LABELS: Record<GarageRole, string> = {
   manager: 'Manager',
   service_advisor: 'Service Adviser',
   technician: 'Technician',
+  reception: 'Reception',
   accountant: 'Accountant',
+  read_only: 'Read-only',
 };
 
 export const GARAGE_ROLE_SUMMARIES: Record<GarageRole, string> = {
@@ -522,8 +528,69 @@ export const GARAGE_ROLE_SUMMARIES: Record<GarageRole, string> = {
   manager: 'Operational dashboard access, can manage customers, vehicles, jobs, and invite technicians and service advisers.',
   service_advisor: 'Customer-facing access to bookings, quotes, invoices and vehicle records.',
   technician: 'Workshop access to view assigned jobs, add notes and progress updates.',
+  reception: 'Bookings, customer contact and vehicle arrival management.',
   accountant: 'Read-only access to invoices, payment summaries and financial exports.',
+  read_only: 'Can view authorised information but cannot make changes.',
 };
+
+// Permission keys for server-side enforcement
+export const PERMISSION_KEYS = {
+  TEAM_VIEW: 'team.view',
+  TEAM_INVITE: 'team.invite',
+  TEAM_CHANGE_ROLE: 'team.change_role',
+  TEAM_SUSPEND: 'team.suspend',
+  TEAM_REMOVE: 'team.remove',
+  OWNERSHIP_TRANSFER: 'ownership.transfer',
+  BILLING_VIEW: 'billing.view',
+  BILLING_MANAGE: 'billing.manage',
+  CUSTOMERS_MANAGE: 'customers.manage',
+  VEHICLES_MANAGE: 'vehicles.manage',
+  JOBS_VIEW_ALL: 'jobs.view_all',
+  JOBS_VIEW_ASSIGNED: 'jobs.view_assigned',
+  JOBS_MANAGE: 'jobs.manage',
+  PARTS_MANAGE: 'parts.manage',
+  REPORTS_OPERATIONAL: 'reports.operational',
+  REPORTS_FINANCIAL: 'reports.financial',
+  INTEGRATIONS_MANAGE: 'integrations.manage',
+  SETTINGS_MANAGE: 'settings.manage',
+  DATA_EXPORT: 'data.export',
+  GARAGE_CLOSE: 'garage.close',
+} as const;
+
+export type PermissionKey = typeof PERMISSION_KEYS[keyof typeof PERMISSION_KEYS];
+
+// Role-to-permission mapping
+export const ROLE_PERMISSIONS: Record<GarageRole, PermissionKey[]> = {
+  owner: Object.values(PERMISSION_KEYS),
+  manager: [
+    PERMISSION_KEYS.TEAM_VIEW, PERMISSION_KEYS.TEAM_INVITE,
+    PERMISSION_KEYS.TEAM_SUSPEND, PERMISSION_KEYS.CUSTOMERS_MANAGE,
+    PERMISSION_KEYS.VEHICLES_MANAGE, PERMISSION_KEYS.JOBS_VIEW_ALL,
+    PERMISSION_KEYS.JOBS_MANAGE, PERMISSION_KEYS.PARTS_MANAGE,
+    PERMISSION_KEYS.REPORTS_OPERATIONAL, PERMISSION_KEYS.SETTINGS_MANAGE,
+    PERMISSION_KEYS.DATA_EXPORT,
+  ],
+  service_advisor: [
+    PERMISSION_KEYS.CUSTOMERS_MANAGE, PERMISSION_KEYS.VEHICLES_MANAGE,
+    PERMISSION_KEYS.JOBS_VIEW_ALL,
+  ],
+  technician: [
+    PERMISSION_KEYS.JOBS_VIEW_ASSIGNED,
+  ],
+  reception: [
+    PERMISSION_KEYS.CUSTOMERS_MANAGE, PERMISSION_KEYS.VEHICLES_MANAGE,
+    PERMISSION_KEYS.JOBS_VIEW_ALL,
+  ],
+  accountant: [
+    PERMISSION_KEYS.REPORTS_FINANCIAL, PERMISSION_KEYS.DATA_EXPORT,
+    PERMISSION_KEYS.BILLING_VIEW,
+  ],
+  read_only: [],
+};
+
+export function hasPermission(role: GarageRole, permission: PermissionKey): boolean {
+  return ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
+}
 
 // ---- Quote and Approval Types ----
 
@@ -1285,13 +1352,15 @@ export interface CustomerPortalInvitation {
 }
 
 export interface PortalData {
-  garages: Array<{ id: string; name: string; phone?: string; address?: string }>;
+  garages: Array<{ id: string; name: string; phone?: string; address?: string; email?: string }>;
   vehicles: Vehicle[];
   bookings: any[];
   quotes: any[];
   invoices: any[];
   preferences: CustomerCommunicationPreference[];
   documents: any[];
+  unreadMessages?: number;
+  activeJobs?: any[];
 }
 
 export interface PortalInviteResult {
@@ -1803,11 +1872,11 @@ export const ACCESS_STATUS_LABELS: Record<AccessStatus, string> = {
 };
 
 export const ACCESS_STATUS_COLORS: Record<AccessStatus, string> = {
-  trial_access: 'bg-amber-100 text-amber-800',
-  full_access: 'bg-green-100 text-green-800',
-  payment_attention: 'bg-red-100 text-red-800',
-  restricted_read_only: 'bg-orange-100 text-orange-800',
-  suspended: 'bg-red-100 text-red-800',
+  trial_access: 'bg-secondary-100 text-secondary-800',
+  full_access: 'bg-primary-100 text-primary-800',
+  payment_attention: 'bg-accent-100 text-accent-800',
+  restricted_read_only: 'bg-secondary-200 text-secondary-900',
+  suspended: 'bg-accent-100 text-accent-800',
   ended: 'bg-background-200 text-foreground-600',
 };
 
@@ -2002,6 +2071,9 @@ export interface GarageBillingData {
   } | null;
   aiReceptionist: { status: string; trialEndsAt?: string; endsAt?: string } | null;
   features: Array<{ key: string; enabled: boolean; limit?: number }>;
+  founding: { status: string } | null;
+  entitlements?: { status: string; trialEndsAt?: string } | null;
+  overrides?: Array<{ id: string; feature_key: string; enabled: boolean; limit_value?: number; reason: string; expires_at?: string }>;
 }
 
 export interface AdminBillingDashboard {
@@ -2015,6 +2087,8 @@ export interface AdminBillingDashboard {
     pastDue: number;
     cancelled: number;
     aiReceptionistAddons: number;
+    failedWebhooks: number;
+    webhookLastSuccess: string | null;
   };
 }
 
@@ -2025,4 +2099,5 @@ export interface GarageBillingDetail {
   stripeCustomer: GarageBillingCustomer | null;
   entitlements: GarageEntitlement[];
   checkoutSessions: BillingCheckoutSession[];
+  overrides?: Array<{ id: string; garage_id: string; feature_key: string; enabled: boolean; limit_value?: number; reason: string; approved_by_user_id?: string; starts_at?: string; expires_at?: string; created_at: string }>;
 }

@@ -35,7 +35,7 @@ export default function OperationsDashboardPage() {
 
   const d = data || mockOperationsDashboard;
 
-  const overallDot = d.overallStatus === 'operational' ? 'bg-green-500' : d.overallStatus === 'degraded' ? 'bg-amber-500' : d.overallStatus === 'partial_outage' ? 'bg-orange-500' : 'bg-red-500';
+  const overallDot = d.overallStatus === 'operational' ? 'bg-primary-500' : d.overallStatus === 'degraded' ? 'bg-secondary-400' : d.overallStatus === 'partial_outage' ? 'bg-secondary-500' : 'bg-accent-500';
   const s = d.summary;
 
   return (
@@ -56,12 +56,12 @@ export default function OperationsDashboardPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
-        <QuickCard label="Active Incidents" value={s.activeIncidents} color={s.activeIncidents > 0 ? 'text-red-700' : 'text-green-700'} />
-        <QuickCard label="Degraded" value={s.degradedServices} color={s.degradedServices > 0 ? 'text-amber-700' : 'text-green-700'} />
-        <QuickCard label="Failed Jobs" value={s.failedJobs} color={s.failedJobs > 0 ? 'text-red-700' : 'text-green-700'} />
-        <QuickCard label="Webhook Failures" value={s.webhookFailures} color={s.webhookFailures > 0 ? 'text-red-700' : 'text-green-700'} />
-        <QuickCard label="Stale Checks" value={s.staleHealthChecks} color={s.staleHealthChecks > 3 ? 'text-amber-700' : 'text-green-700'} />
-        <QuickCard label="Disabled Providers" value={s.disabledProviders} color={s.disabledProviders > 0 ? 'text-orange-700' : 'text-foreground-700'} />
+        <QuickCard label="Active Incidents" value={s.activeIncidents} color={s.activeIncidents > 0 ? 'text-accent-700' : 'text-primary-700'} />
+        <QuickCard label="Degraded" value={s.degradedServices} color={s.degradedServices > 0 ? 'text-secondary-700' : 'text-primary-700'} />
+        <QuickCard label="Failed Jobs" value={s.failedJobs} color={s.failedJobs > 0 ? 'text-accent-700' : 'text-primary-700'} />
+        <QuickCard label="Webhook Failures" value={s.webhookFailures} color={s.webhookFailures > 0 ? 'text-accent-700' : 'text-primary-700'} />
+        <QuickCard label="Stale Checks" value={s.staleHealthChecks} color={s.staleHealthChecks > 3 ? 'text-secondary-700' : 'text-primary-700'} />
+        <QuickCard label="Disabled Providers" value={s.disabledProviders} color={s.disabledProviders > 0 ? 'text-secondary-700' : 'text-foreground-700'} />
       </div>
 
       {/* Main Grid */}
@@ -105,7 +105,7 @@ export default function OperationsDashboardPage() {
                       <p className="text-sm font-medium text-foreground-900 truncate">{inc.title}</p>
                       <p className="text-xs text-foreground-500 mt-0.5">{inc.incidentReference}</p>
                     </div>
-                    <span className={`flex-shrink-0 px-2 py-0.5 text-xs rounded-full ${inc.severity === 'sev1_critical' || inc.severity === 'sev2_high' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+                    <span className={`flex-shrink-0 px-2 py-0.5 text-xs rounded-full ${inc.severity === 'sev1_critical' || inc.severity === 'sev2_high' ? 'bg-accent-100 text-accent-700' : 'bg-secondary-100 text-secondary-700'}`}>
                       {INCIDENT_SEVERITY_LABELS[inc.severity].split(' — ')[0]}
                     </span>
                   </div>
@@ -127,10 +127,10 @@ export default function OperationsDashboardPage() {
               <p className="text-lg font-bold text-foreground-950">{d.latestRestoreDrill.drillReference}</p>
               <p className="text-xs text-foreground-500 mt-1">{new Date(d.latestRestoreDrill.completedAt || d.latestRestoreDrill.plannedAt).toLocaleDateString('en-GB')}</p>
               <div className="flex gap-2 mt-2">
-                <span className={`px-2 py-0.5 text-xs rounded-full ${d.latestRestoreDrill.databaseResult === 'pass' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                <span className={`px-2 py-0.5 text-xs rounded-full ${d.latestRestoreDrill.databaseResult === 'pass' ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>
                   DB: {d.latestRestoreDrill.databaseResult || 'N/A'}
                 </span>
-                <span className={`px-2 py-0.5 text-xs rounded-full ${d.latestRestoreDrill.storageResult === 'pass' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                <span className={`px-2 py-0.5 text-xs rounded-full ${d.latestRestoreDrill.storageResult === 'pass' ? 'bg-primary-100 text-primary-700' : 'bg-accent-100 text-accent-700'}`}>
                   Storage: {d.latestRestoreDrill.storageResult || 'N/A'}
                 </span>
               </div>
@@ -174,6 +174,12 @@ export default function OperationsDashboardPage() {
             <Link to="/admin/operations/providers" className="flex items-center gap-2 px-3 py-2 rounded-md bg-background-100 text-sm text-foreground-700 hover:bg-background-200 transition-colors whitespace-nowrap">
               <i className="ri-toggle-line"></i> Kill Switches
             </Link>
+            <Link to="/admin/operations/monitoring" className="flex items-center gap-2 px-3 py-2 rounded-md bg-background-100 text-sm text-foreground-700 hover:bg-background-200 transition-colors whitespace-nowrap">
+              <i className="ri-bar-chart-line"></i> Monitoring
+            </Link>
+            <Link to="/admin/release/recovery" className="flex items-center gap-2 px-3 py-2 rounded-md bg-background-100 text-sm text-foreground-700 hover:bg-background-200 transition-colors whitespace-nowrap">
+              <i className="ri-shield-flash-line"></i> Recovery
+            </Link>
             <Link to="/status" className="flex items-center gap-2 px-3 py-2 rounded-md bg-background-100 text-sm text-foreground-700 hover:bg-background-200 transition-colors whitespace-nowrap">
               <i className="ri-global-line"></i> Public Status
             </Link>
@@ -199,7 +205,7 @@ function BackupCard({ label, backup, isStorage }: { label: string; backup: any; 
       <h3 className="text-sm font-medium text-foreground-700 mb-3">{label}</h3>
       {backup ? (
         <div>
-          <p className={`text-lg font-bold ${backup.status === 'successful' ? 'text-green-700' : 'text-red-700'}`}>
+          <p className={`text-lg font-bold ${backup.status === 'successful' ? 'text-primary-700' : 'text-accent-700'}`}>
             {BACKUP_STATUS_LABELS[backup.status as keyof typeof BACKUP_STATUS_LABELS]}
           </p>
           <p className="text-xs text-foreground-500 mt-1">
@@ -209,20 +215,20 @@ function BackupCard({ label, backup, isStorage }: { label: string; backup: any; 
             Scope: {BACKUP_SCOPE_LABELS[backup.backupScope as keyof typeof BACKUP_SCOPE_LABELS] || backup.backupScope}
           </p>
           {isStorage && (
-            <div className="mt-2 p-2 rounded bg-amber-50 border border-amber-200">
-              <p className="text-xs text-amber-800">A database backup does not include Storage files. Storage protection must be verified separately.</p>
+            <div className="mt-2 p-2 rounded bg-secondary-50 border border-secondary-200">
+              <p className="text-xs text-secondary-800">A database backup does not include Storage files. Storage protection must be verified separately.</p>
             </div>
           )}
           {backup.evidenceSource === 'manual_verification' && (
             <p className="text-xs text-foreground-500 mt-1 italic">Manually verified</p>
           )}
           {!backup.lastVerifiedAt && (
-            <p className="text-xs text-red-600 mt-1 font-medium">Not verified</p>
+            <p className="text-xs text-accent-600 mt-1 font-medium">Not verified</p>
           )}
         </div>
       ) : (
         <div>
-          <p className="text-lg font-bold text-red-700">No backup found</p>
+          <p className="text-lg font-bold text-accent-700">No backup found</p>
           <p className="text-xs text-foreground-500 mt-1">No verified backup record exists</p>
         </div>
       )}

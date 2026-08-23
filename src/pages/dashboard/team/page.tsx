@@ -62,11 +62,14 @@ export default function TeamPage() {
         phone: m.phone,
         invitedAt: m.invited_at,
         joinedAt: m.joined_at,
+        temporaryAccessExpiry: m.temporary_access_expiry,
+        lastRoleChangedAt: m.last_role_changed_at,
         suspendedAt: m.suspended_at,
         suspendedByUserId: m.suspended_by_user_id,
         suspensionReason: m.suspension_reason,
         removedAt: m.removed_at,
         removedByUserId: m.removed_by_user_id,
+        removedReason: m.removed_reason,
         createdAt: m.created_at,
         updatedAt: m.updated_at,
       }));
@@ -82,6 +85,7 @@ export default function TeamPage() {
         status: inv.status,
         expiresAt: inv.expires_at,
         createdByUserId: inv.created_by_user_id,
+        sendCount: inv.send_count ?? 1,
         sentAt: inv.sent_at,
         firstViewedAt: inv.first_viewed_at,
         acceptedAt: inv.accepted_at,
@@ -251,6 +255,11 @@ export default function TeamPage() {
                 <tr key={m.id} className="border-b border-background-100 last:border-0 hover:bg-background-50 transition-colors">
                   <td className="px-4 py-3">
                     <p className="text-sm font-medium text-foreground-900">{m.displayName}</p>
+                    {m.temporaryAccessExpiry && (
+                      <span className="inline-block mt-0.5 px-1.5 py-0.5 text-xs font-medium rounded bg-amber-50 text-amber-700">
+                        Temporary
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-block px-2 py-0.5 text-xs font-medium rounded-full ${
@@ -286,7 +295,7 @@ export default function TeamPage() {
                   {canManage && (
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1">
-                        {m.role !== 'owner' && (
+                        {(m.role !== 'owner' || (isOwner && m.id !== manageTarget?.id)) && (
                           <button
                             onClick={() => setManageTarget(m)}
                             className="w-8 h-8 flex items-center justify-center rounded-md text-foreground-500 hover:text-foreground-800 hover:bg-background-100 transition-colors"
@@ -447,6 +456,7 @@ export default function TeamPage() {
         onClose={() => setInviteOpen(false)}
         onDone={loadData}
         isOwner={isOwner}
+        isManager={isManager}
       />
 
       {manageTarget && (
@@ -456,6 +466,7 @@ export default function TeamPage() {
           onClose={() => setManageTarget(null)}
           onDone={loadData}
           actorRole={user?.garageRole || 'manager'}
+          actorMemberId={''}
         />
       )}
     </div>

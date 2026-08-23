@@ -5,7 +5,8 @@ import AutoImport from "unplugin-auto-import/vite";
 // import { readdyJsxRuntimeProxyPlugin } from "./vite.jsx-runtime-proxy";
 
 const base = process.env.BASE_PATH || "/";
-const isPreview = process.env.IS_PREVIEW ? true : false;
+const isProd = process.env.NODE_ENV === "production";
+const isPreview = !isProd;
 //const proxyPlugins = isPreview ? [readdyJsxRuntimeProxyPlugin()] : [];
 // https://vite.dev/config/
 export default defineConfig({
@@ -71,7 +72,11 @@ export default defineConfig({
   ],
   base,
   build: {
-    sourcemap: true,
+    // Production builds must not expose source code via public source maps.
+    // Keep source maps enabled only for non-production environments where
+    // they genuinely aid debugging. If private upload to a monitoring service
+    // is needed, enable conditionally and never publish as public assets.
+    sourcemap: isProd ? false : true,
     outDir: 'out',
   },
   resolve: {

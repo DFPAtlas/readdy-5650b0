@@ -13,9 +13,9 @@ interface StatusBadgeProps {
 
 const variantClasses: Record<StatusVariant, string> = {
   info: 'bg-primary-50 text-primary-700',
-  positive: 'bg-accent-50 text-accent-700',
+  positive: 'bg-primary-50 text-primary-700',
   warning: 'bg-secondary-50 text-secondary-800',
-  urgent: 'bg-red-50 text-red-700',
+  urgent: 'bg-accent-50 text-accent-700',
   neutral: 'bg-background-100 text-foreground-600',
 };
 

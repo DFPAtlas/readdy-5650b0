@@ -182,9 +182,9 @@ export default function TestRunDetailPage() {
       </div>
 
       <div className="grid grid-cols-4 gap-3 mb-4">
-        <div className="rounded-lg border border-background-200 bg-background-50 p-3 text-center"><p className="text-xs text-foreground-500">Passed</p><p className="text-lg font-bold text-green-700">{passedCount}</p></div>
-        <div className="rounded-lg border border-background-200 bg-background-50 p-3 text-center"><p className="text-xs text-foreground-500">Failed</p><p className="text-lg font-bold text-red-700">{failCount}</p></div>
-        <div className="rounded-lg border border-background-200 bg-background-50 p-3 text-center"><p className="text-xs text-foreground-500">Blocked</p><p className="text-lg font-bold text-orange-700">{blockedCount}</p></div>
+        <div className="rounded-lg border border-background-200 bg-background-50 p-3 text-center"><p className="text-xs text-foreground-500">Passed</p><p className="text-lg font-bold text-primary-700">{passedCount}</p></div>
+        <div className="rounded-lg border border-background-200 bg-background-50 p-3 text-center"><p className="text-xs text-foreground-500">Failed</p><p className="text-lg font-bold text-accent-700">{failCount}</p></div>
+        <div className="rounded-lg border border-background-200 bg-background-50 p-3 text-center"><p className="text-xs text-foreground-500">Blocked</p><p className="text-lg font-bold text-secondary-700">{blockedCount}</p></div>
         <div className="rounded-lg border border-background-200 bg-background-50 p-3 text-center"><p className="text-xs text-foreground-500">Completion</p><p className="text-lg font-bold text-foreground-950">{pct}%</p></div>
       </div>
 
@@ -240,11 +240,6 @@ export default function TestRunDetailPage() {
                 <i className={`ri-${evidenceForResultId === r.id ? 'eye-off-' : 'attachment-'}line mr-0.5`}></i>
                 {evidenceForResultId === r.id ? 'Hide evidence' : 'Evidence'}
               </button>
-              {r.status === 'failed' && (
-                <Link to={`/admin/release/issues/new?resultId=${r.id}`} className="text-xs text-red-600 hover:text-red-800 font-medium whitespace-nowrap">
-                  <i className="ri-bug-line mr-0.5"></i>Create Issue
-                </Link>
-              )}
             </div>
 
             {/* Evidence Panel */}
@@ -275,7 +270,7 @@ export default function TestRunDetailPage() {
                 </div>
 
                 {uploadMsg && (
-                  <div className={`mt-2 p-2 rounded text-xs ${uploadMsg.startsWith('Upload failed') ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>
+                  <div className={`mt-2 p-2 rounded text-xs ${uploadMsg.startsWith('Upload failed') ? 'bg-accent-50 text-accent-700' : 'bg-primary-50 text-primary-700'}`}>
                     {uploadMsg}
                   </div>
                 )}
@@ -284,7 +279,7 @@ export default function TestRunDetailPage() {
                 {evidenceLoading ? (
                   <div className="mt-3 text-center text-xs text-foreground-400 py-3">Loading evidence files...</div>
                 ) : evidenceError ? (
-                  <div className="mt-3 p-2 rounded bg-red-50 text-red-700 text-xs">{evidenceError}</div>
+                  <div className="mt-3 p-2 rounded bg-accent-50 text-accent-700 text-xs">{evidenceError}</div>
                 ) : evidenceFiles.length === 0 ? (
                   <div className="mt-3 text-center text-xs text-foreground-400 py-3">No evidence files uploaded yet</div>
                 ) : (
@@ -300,7 +295,7 @@ export default function TestRunDetailPage() {
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0 ml-2">
                           <button onClick={() => handleDownloadEvidence(file.id)} className="w-7 h-7 flex items-center justify-center rounded hover:bg-background-200 text-foreground-500 hover:text-foreground-700 cursor-pointer" title="Download"><i className="ri-download-line text-sm"></i></button>
-                          <button onClick={() => handleDeleteEvidence(file.id)} className="w-7 h-7 flex items-center justify-center rounded hover:bg-red-100 text-foreground-400 hover:text-red-600 cursor-pointer" title="Delete"><i className="ri-delete-bin-line text-sm"></i></button>
+                          <button onClick={() => handleDeleteEvidence(file.id)} className="w-7 h-7 flex items-center justify-center rounded hover:bg-accent-100 text-foreground-400 hover:text-accent-600 cursor-pointer" title="Delete"><i className="ri-delete-bin-line text-sm"></i></button>
                         </div>
                       </div>
                     ))}
