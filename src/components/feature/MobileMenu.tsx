@@ -245,7 +245,7 @@ export default function MobileMenu({ open, onClose, navEntries }: MobileMenuProp
             <Link
               to="/demo"
               onClick={handleNavClick}
-              className="flex items-center justify-center w-full px-4 py-3.5 text-sm font-semibold text-background-50 bg-primary-500 hover:bg-primary-600 rounded-lg transition-colors duration-200"
+              className="flex items-center justify-center w-full px-4 py-3.5 text-sm font-semibold text-white bg-primary-500 hover:bg-primary-600 rounded-lg transition-colors duration-200"
               style={{ minHeight: '48px' }}
             >
               Book a Demo

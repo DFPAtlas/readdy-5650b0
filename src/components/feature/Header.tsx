@@ -151,8 +151,8 @@ export default function Header() {
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'translate-y-0 bg-background-50/90 backdrop-blur-md border-b border-background-200 shadow-sm'
-            : '-translate-y-full bg-transparent'
+            ? 'translate-y-0 bg-background-50/90 backdrop-blur-md border-b border-background-200'
+            : 'translate-y-0 bg-transparent'
         }`}
       >
         <div
@@ -262,7 +262,7 @@ export default function Header() {
             </Link>
             <Link
               to="/demo"
-              className="px-5 py-2.5 text-sm font-semibold text-background-50 bg-primary-500 hover:bg-primary-600 rounded-lg transition-colors duration-200 whitespace-nowrap"
+              className="px-5 py-2.5 text-sm font-semibold text-white bg-primary-500 hover:bg-primary-600 rounded-lg transition-colors duration-200 whitespace-nowrap"
             >
               Book a Demo
             </Link>
