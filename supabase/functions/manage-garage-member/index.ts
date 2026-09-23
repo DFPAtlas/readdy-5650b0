@@ -96,10 +96,11 @@ Deno.serve(async (req: Request) => {
     }
 
     await supabase.from("garage_members").update({ status: "removed", removed_at: new Date().toISOString(), removed_by_user_id: actor.id, updated_at: new Date().toISOString() }).eq("id", target.id);
-    // Revoke any pending invitations for this email
-    const { data: profile } = await supabase.from("profiles").select("email").eq("id", target.user_id).limit(1);
-    if (profile && profile.length > 0) {
-      await supabase.from("garage_member_invitations").update({ status: "revoked", revoked_at: new Date().toISOString(), revoked_by_user_id: actor.id }).eq("garage_id", a.garage_id).eq("email_normalized", profile[0].email?.toLowerCase()).in("status", ["pending", "sent"]);
+    // Revoke pending invitations using the canonical auth.users email.
+    const { data: targetAuth } = await supabase.auth.admin.getUserById(target.user_id);
+    const targetEmail = targetAuth.user?.email?.trim().toLowerCase();
+    if (targetEmail) {
+      await supabase.from("garage_member_invitations").update({ status: "revoked", revoked_at: new Date().toISOString(), revoked_by_user_id: actor.id }).eq("garage_id", a.garage_id).eq("email_normalized", targetEmail).in("status", ["pending", "sent"]);
     }
     await supabase.from("garage_audit_events").insert({ garage_id: a.garage_id, actor_user_id: actor.id, target_user_id: target.user_id, event_type: "member_removed", safe_metadata: { member_id: target.id, reason: reason || null } });
 
