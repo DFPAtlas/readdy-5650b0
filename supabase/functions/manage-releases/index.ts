@@ -488,10 +488,10 @@ serve(async (req: Request) => {
 
     // ---- Decision ----
     if (action === "get_decision") {
-      const { data, error } = await db.from("release_decisions").select("*, decider:users!release_decisions_decided_by_fkey(name)").eq("release_version_id", body.releaseVersionId).order("decided_at", { ascending: false }).limit(1);
+      const { data, error } = await db.from("release_decisions").select("*").eq("release_version_id", body.releaseVersionId).order("decided_at", { ascending: false }).limit(1);
       if (error) throw new Error(error.message);
       const d = data?.[0] || null;
-      return new Response(JSON.stringify({ code: "OK", data: d ? { ...d, decidedByName: d.decider?.name } : null }), { headers: corsHeaders });
+      return new Response(JSON.stringify({ code: "OK", data: d ? { ...d, decidedByName: await userLabel(d.decided_by) } : null }), { headers: corsHeaders });
     }
     if (action === "make_decision") {
       if (!isOwner) throw new Error("Only platform admins");
