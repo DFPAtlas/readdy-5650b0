@@ -76,13 +76,27 @@ serve(async (req: Request) => {
     const { data: { user }, error: authErr } = await supabaseClient.auth.getUser();
     if (authErr || !user) return new Response(JSON.stringify({ code: "Unauthorized", message: "Not authenticated" }), { status: 401, headers: corsHeaders });
 
-    const { data: userRow } = await supabaseClient.from("users").select("role").eq("id", user.id).single();
-    const isOwner = userRow?.role === "owner";
+    const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
+    const { data: internalRole, error: internalRoleErr } = await admin
+      .from("internal_user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .in("role", ["platform_admin", "platform_owner"])
+      .maybeSingle();
+    if (internalRoleErr) throw new Error(internalRoleErr.message);
+    const isOwner = Boolean(internalRole);
 
     const body = await req.json();
     const { action } = body;
     const db = supabaseClient;
     const now = new Date().toISOString();
+
+    async function userLabel(userId: string | null | undefined) {
+      if (!userId) return null;
+      const { data, error } = await admin.auth.admin.getUserById(userId);
+      if (error || !data.user) return null;
+      return data.user.user_metadata?.full_name || data.user.user_metadata?.name || data.user.email || null;
+    }
 
     // ---- Helper: record audit event ----
     async function auditEvent(eventType: string, safeMetadata: Record<string, unknown>) {
@@ -383,7 +397,7 @@ serve(async (req: Request) => {
 
     // ---- Issues ----
     if (action === "list_issues") {
-      let q = db.from("release_issues").select("*, assigned:users!release_issues_assigned_to_fkey(name), reporter:users!release_issues_reported_by_fkey(name), test_case:release_test_cases(reference,title)").order("created_at", { ascending: false });
+      let q = db.from("release_issues").select("*, test_case:release_test_cases(reference,title)").order("created_at", { ascending: false });
       if (!isOwner) {
         q = q.or(`assigned_to.eq.${user.id},reported_by.eq.${user.id}`);
       }
@@ -395,7 +409,7 @@ serve(async (req: Request) => {
     }
 
     if (action === "get_issue") {
-      const { data: issue, error } = await db.from("release_issues").select("*, assigned:users!release_issues_assigned_to_fkey(name), reporter:users!release_issues_reported_by_fkey(name), test_case:release_test_cases(reference,title)").eq("id", body.issueId).single();
+      const { data: issue, error } = await db.from("release_issues").select("*, test_case:release_test_cases(reference,title)").eq("id", body.issueId).single();
       if (error) throw new Error(error.message);
       if (!isOwner && issue.assigned_to !== user.id && issue.reported_by !== user.id) throw new Error("Access denied");
       return new Response(JSON.stringify({ code: "OK", data: { ...issue, assignedToName: issue.assigned?.name, reportedByName: issue.reporter?.name, testCaseReference: issue.test_case?.reference, testCaseTitle: issue.test_case?.title } }), { headers: corsHeaders });
@@ -497,7 +511,7 @@ serve(async (req: Request) => {
       // Access control: owner or assigned tester
       if (!isOwner && result.tester_user_id !== user.id) throw new Error("Access denied");
 
-      let q = db.from("release_evidence_files").select("*, uploader:users!release_evidence_files_uploaded_by_fkey(name)").eq("test_result_id", body.testResultId).order("created_at", { ascending: false });
+      let q = db.from("release_evidence_files").select("*").eq("test_result_id", body.testResultId).order("created_at", { ascending: false });
       if (body.issueId) q = q.eq("issue_id", body.issueId);
       const { data, error } = await q;
       if (error) throw new Error(error.message);
