@@ -33,15 +33,21 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
   expired: [],
 };
 
-function requireOwner(auth: ReturnType<typeof createClient>, userId: string) {
-  return auth
-    .from("users")
+async function requirePlatformAdmin(admin: ReturnType<typeof createClient>, userId: string) {
+  const { data, error } = await admin
+    .from("internal_user_roles")
     .select("role")
-    .eq("id", userId)
-    .single()
-    .then(({ data }) => {
-      if (!data || data.role !== "owner") throw new Error("Only owners can manage founding applications");
-    });
+    .eq("user_id", userId)
+    .in("role", ["platform_admin", "platform_owner"])
+    .maybeSingle();
+  if (error || !data) throw new Error("Platform admin access required");
+}
+
+async function authUserLabel(admin: ReturnType<typeof createClient>, userId: string | null | undefined) {
+  if (!userId) return null;
+  const { data, error } = await admin.auth.admin.getUserById(userId);
+  if (error || !data.user) return null;
+  return data.user.user_metadata?.full_name || data.user.user_metadata?.name || data.user.email || null;
 }
 
 async function createApplicationEvent(
@@ -108,12 +114,6 @@ serve(async (req: Request) => {
 
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
-  try {
-    await requireOwner(userClient, user.id);
-  } catch {
-    return new Response(JSON.stringify({ code: "Forbidden", message: "Owner access required" }), { status: 403, headers });
-  }
-
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -126,13 +126,22 @@ serve(async (req: Request) => {
     return new Response(JSON.stringify({ code: "InvalidAction", message: `Unknown action: ${action}` }), { status: 400, headers });
   }
 
+  const selfServiceActions = new Set<Action>(["validate_invitation", "accept_invitation"]);
+  if (!selfServiceActions.has(action as Action)) {
+    try {
+      await requirePlatformAdmin(admin, user.id);
+    } catch {
+      return new Response(JSON.stringify({ code: "Forbidden", message: "Platform admin access required" }), { status: 403, headers });
+    }
+  }
+
   try {
     switch (action) {
       // ---- LIST / GET ----
       case "list_applications": {
         const { data, error } = await admin
           .from("founding_garage_applications")
-          .select("*, assigned_admin:users!founding_garage_applications_assigned_admin_user_id_fkey(name), converted_garage:garages!founding_garage_applications_converted_garage_id_fkey(name)")
+          .select("*, converted_garage:garages!founding_garage_applications_converted_garage_id_fkey(name)")
           .order("submitted_at", { ascending: false });
 
         if (error) throw new Error(error.message);
@@ -153,7 +162,13 @@ serve(async (req: Request) => {
           remainingPlaces: 20 - all.filter((a: any) => ["activated","onboarding","active"].includes(a.status)).length,
         };
 
-        return new Response(JSON.stringify({ code: "OK", data: { applications: data ?? [], summary } }), { headers });
+        const applications = await Promise.all((data ?? []).map(async (app: any) => ({
+          ...app,
+          assigned_admin_name: await authUserLabel(admin, app.assigned_admin_user_id),
+          converted_garage_name: app.converted_garage?.name ?? null,
+        })));
+
+        return new Response(JSON.stringify({ code: "OK", data: { applications, summary } }), { headers });
       }
 
       case "get_application": {
@@ -162,7 +177,7 @@ serve(async (req: Request) => {
 
         const { data: app, error: appErr } = await admin
           .from("founding_garage_applications")
-          .select("*, assigned_admin:users!founding_garage_applications_assigned_admin_user_id_fkey(name), converted_garage:garages!founding_garage_applications_converted_garage_id_fkey(id,name)")
+          .select("*, converted_garage:garages!founding_garage_applications_converted_garage_id_fkey(id,name)")
           .eq("id", applicationId)
           .single();
 
@@ -178,7 +193,11 @@ serve(async (req: Request) => {
         return new Response(JSON.stringify({
           code: "OK",
           data: {
-            application: app,
+            application: {
+              ...app,
+              assigned_admin_name: await authUserLabel(admin, app.assigned_admin_user_id),
+              converted_garage_name: app.converted_garage?.name ?? null,
+            },
             events: eventsR.data ?? [],
             notes: notesR.data ?? [],
             tasks: tasksR.data ?? [],
@@ -699,14 +718,11 @@ serve(async (req: Request) => {
 
         const app = invitation.application as any;
 
-        // Verify email ownership
-        const { data: authUser } = await admin
-          .from("users")
-          .select("email")
-          .eq("id", authUserId)
-          .single();
-
-        if (!authUser) throw new Error("User not found");
+        // Verify the invitation is being accepted by the authenticated canonical auth.users identity.
+        if (authUserId !== user.id) throw new Error("Authenticated user mismatch");
+        const { data: authUserData, error: authUserErr } = await admin.auth.admin.getUserById(authUserId);
+        const authUser = authUserData.user;
+        if (authUserErr || !authUser) throw new Error("User not found");
         if (authUser.email?.toLowerCase() !== invitation.email_normalised) {
           throw new Error("Email does not match the approved application");
         }
@@ -767,14 +783,12 @@ serve(async (req: Request) => {
               user_id: authUserId,
               role: "owner",
               status: "active",
-              display_name: authUser.email || "Garage Owner",
+              display_name: authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email || "Garage Owner",
               joined_at: now,
             });
 
           if (memberErr) throw new Error(memberErr.message);
 
-          // Link user to garage
-          await admin.from("users").update({ garage_id: garageId }).eq("id", authUserId);
         }
 
         // Mark invitation as accepted
