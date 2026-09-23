@@ -12,9 +12,14 @@ serve(async (req: Request) => {
     const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
     if (authErr || !user) throw new Error('Unauthorised');
 
-    // Verify platform admin
-    const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).maybeSingle();
-    if (!profile || profile.role !== 'owner') throw new Error('Forbidden — platform admin required');
+    // Verify platform admin using the canonical internal authority table.
+    const { data: internalRole } = await supabase
+      .from('internal_user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .in('role', ['platform_admin', 'platform_owner'])
+      .maybeSingle();
+    if (!internalRole) throw new Error('Forbidden — platform admin required');
 
     const body = await req.json();
     const { action, ...params } = body;
