@@ -404,7 +404,13 @@ serve(async (req: Request) => {
       if (body.releaseVersionId) q = q.eq("release_version_id", body.releaseVersionId);
       const { data, error } = await q;
       if (error) throw new Error(error.message);
-      const enriched = (data || []).map((r: any) => ({ ...r, assignedToName: r.assigned?.name, reportedByName: r.reporter?.name, testCaseReference: r.test_case?.reference, testCaseTitle: r.test_case?.title }));
+      const enriched = await Promise.all((data || []).map(async (r: any) => ({
+        ...r,
+        assignedToName: await userLabel(r.assigned_to),
+        reportedByName: await userLabel(r.reported_by),
+        testCaseReference: r.test_case?.reference,
+        testCaseTitle: r.test_case?.title,
+      })));
       return new Response(JSON.stringify({ code: "OK", data: enriched }), { headers: corsHeaders });
     }
 
@@ -412,7 +418,13 @@ serve(async (req: Request) => {
       const { data: issue, error } = await db.from("release_issues").select("*, test_case:release_test_cases(reference,title)").eq("id", body.issueId).single();
       if (error) throw new Error(error.message);
       if (!isOwner && issue.assigned_to !== user.id && issue.reported_by !== user.id) throw new Error("Access denied");
-      return new Response(JSON.stringify({ code: "OK", data: { ...issue, assignedToName: issue.assigned?.name, reportedByName: issue.reporter?.name, testCaseReference: issue.test_case?.reference, testCaseTitle: issue.test_case?.title } }), { headers: corsHeaders });
+      return new Response(JSON.stringify({ code: "OK", data: {
+        ...issue,
+        assignedToName: await userLabel(issue.assigned_to),
+        reportedByName: await userLabel(issue.reported_by),
+        testCaseReference: issue.test_case?.reference,
+        testCaseTitle: issue.test_case?.title,
+      } }), { headers: corsHeaders });
     }
 
     if (action === "create_issue") { if (!isOwner) throw new Error("Only platform admins"); const ref = `ISS-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 99999)).padStart(5, "0")}`; const { data, error } = await db.from("release_issues").insert({ issue_reference: ref, release_version_id: body.releaseVersionId, test_result_id: body.testResultId, title: body.title, description: body.description, module: body.module, severity: body.severity, priority: body.priority, assigned_to: body.assignedTo, reported_by: user.id, reproduction_steps: body.reproductionSteps, expected_result: body.expectedResult, actual_result: body.actualResult }).select().single(); if (error) throw new Error(error.message); await auditEvent("create_issue", { issueId: data.id, issueReference: ref, severity: body.severity }); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
@@ -515,7 +527,11 @@ serve(async (req: Request) => {
       if (body.issueId) q = q.eq("issue_id", body.issueId);
       const { data, error } = await q;
       if (error) throw new Error(error.message);
-      return new Response(JSON.stringify({ code: "OK", data: (data || []).map((f: any) => ({ ...f, uploaderName: f.uploader?.name })) }), { headers: corsHeaders });
+      const files = await Promise.all((data || []).map(async (file: any) => ({
+        ...file,
+        uploaderName: await userLabel(file.uploaded_by),
+      })));
+      return new Response(JSON.stringify({ code: "OK", data: files }), { headers: corsHeaders });
     }
 
     if (action === "get_evidence_download_url") {
