@@ -1,7 +1,7 @@
 import { useState, useRef, useMemo, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 
-const SUPABASE_FUNCTION_URL = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/submit-public-enquiry';
+const SUPABASE_FUNCTION_URL = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/submit-public-enquiry`;
 
 const enquiryTypes = [
   'Product question',
