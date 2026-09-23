@@ -19,12 +19,13 @@ type AnalyticsEvent =
 
 function getConsentState(): { analytics?: boolean; marketing?: boolean } {
   try {
-    const raw = localStorage.getItem('garageflow_consent');
+    const raw = localStorage.getItem('garageflow_consent_v1');
     if (!raw) return {};
     const parsed = JSON.parse(raw);
+    const categories = parsed?.categories;
     return {
-      analytics: parsed.analytics === true,
-      marketing: parsed.marketing === true,
+      analytics: categories?.analytics === true,
+      marketing: categories?.marketing === true,
     };
   } catch {
     return {};

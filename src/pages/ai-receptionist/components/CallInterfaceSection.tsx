@@ -69,12 +69,12 @@ export function CallInterfaceSection() {
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
           <div className="flex-1 max-w-2xl lg:max-w-none">
             <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="bg-foreground-900 px-4 py-3 flex items-center justify-between">
+              <div className="bg-background-200 px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-secondary-500" />
-                  <span className="text-xs font-medium text-background-50">Call summary ready</span>
+                  <span className="text-xs font-medium text-foreground-950">Call summary ready</span>
                 </div>
-                <span className="text-xs text-background-400">02:14</span>
+                <span className="text-xs text-foreground-500">02:14</span>
               </div>
 
               <div className="p-4 space-y-3">

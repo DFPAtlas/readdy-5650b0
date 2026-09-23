@@ -39,4 +39,4 @@ Disallow: /quote/
 Disallow: /preferences/
 Disallow: /founding/accept
 Disallow: /founding-application/success
-Sitemap: https://example.com/sitemap.xml
+Sitemap: https://garageflow.uk/sitemap.xml

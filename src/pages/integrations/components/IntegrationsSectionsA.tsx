@@ -179,7 +179,7 @@ export function IntegrationDirectorySection() {
               onClick={() => setActiveCategory(cat)}
               className={`px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 whitespace-nowrap cursor-pointer ${
                 activeCategory === cat
-                  ? 'bg-foreground-900 text-background-50'
+                  ? 'bg-primary-500 text-background-50'
                   : 'text-foreground-600 hover:text-foreground-900 hover:bg-background-100'
               }`}
             >

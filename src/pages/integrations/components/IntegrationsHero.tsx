@@ -45,14 +45,14 @@ export default function IntegrationsHero() {
 
           <div className="flex-1 w-full max-w-lg">
             <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden">
-              <div className="bg-foreground-900 px-4 py-3 flex items-center justify-between">
+              <div className="bg-background-200 px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <i className="ri-node-tree text-accent-400" aria-hidden="true"></i>
-                  <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">
+                  <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">
                     Integration overview
                   </span>
                 </div>
-                <span className="text-[10px] text-background-400 bg-background-700 px-1.5 py-0.5 rounded">
+                <span className="text-[10px] text-foreground-500 bg-background-300 px-1.5 py-0.5 rounded">
                   Product illustration
                 </span>
               </div>

@@ -167,6 +167,18 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
+  // Propagate consent changes across tabs. When another tab updates or clears
+  // the consent record, this tab re-reads it so optional technologies (such as
+  // anonymous visitor presence) stop or start in lock-step.
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== CONSENT_STORAGE_KEY) return;
+      setConsent(loadConsent());
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   const hasConsented = consent !== null;
 
   const isAllowed = useCallback(

@@ -179,6 +179,26 @@ const cookieRegistry: CookieEntry[] = [
     source: 'Referenced by fonts.googleapis.com stylesheet → loaded from fonts.gstatic.com',
     policyDescription: 'The actual font files (Inter and Outfit) are served from Google\'s font-delivery network (fonts.gstatic.com). These requests occur after your browser processes the Google Fonts stylesheet. The same privacy considerations apply as for the stylesheet request.',
   },
+
+  // ===========================================================================
+  // ANALYTICS
+  // ===========================================================================
+  {
+    id: 'presence-session',
+    name: 'garageflow_presence_session_v1',
+    provider: 'GarageFlow',
+    purpose: 'Stores a randomly generated, anonymous session identifier used only to count distinct online visitors on the GarageFlow wallboard. It contains no personal data and cannot identify you.',
+    technologyType: 'localStorage',
+    partyType: 'first',
+    category: 'analytics',
+    duration: '30 minutes of inactivity',
+    dataAccessed: 'A random anonymous session identifier. No names, emails, IP addresses, device details or fingerprints are collected.',
+    essential: false,
+    consentRequired: true,
+    exceptionApplied: null,
+    source: 'src/lib/presence.ts → garageflow-presence-relay edge function',
+    policyDescription: 'When you give analytics consent, GarageFlow creates a random anonymous identifier in your browser to count how many distinct visitors are currently using the site (shown on a wallboard). We send only this identifier and the type of signal (a page view, or a heartbeat about once a minute while you are on the site) — never your name, email, IP address or any other personal data. The identifier is deleted when you withdraw consent and expires automatically after 30 minutes of inactivity.',
+  },
 ];
 
 // =============================================================================
@@ -248,7 +268,7 @@ export const CATEGORY_META: Record<TechnologyCategory, CategoryMeta> = {
   analytics: {
     key: 'analytics',
     label: 'Analytics',
-    description: 'Used to understand how visitors and users interact with GarageFlow so we can improve the service. GarageFlow does not currently use analytics technologies.',
+    description: 'With your consent, GarageFlow counts how many distinct visitors are currently using the website (shown on a wallboard). A random anonymous session identifier is stored locally and used only for this purpose. No personal data is collected.',
     alwaysActive: false,
     filterLabel: 'Analytics',
   },

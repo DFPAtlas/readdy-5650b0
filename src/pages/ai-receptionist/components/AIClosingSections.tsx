@@ -126,12 +126,12 @@ export function FAQSection() {
 
 export function FinalCTA() {
   return (
-    <section className="py-16 md:py-20 lg:py-24 bg-foreground-900">
+    <section className="py-16 md:py-20 lg:py-24 bg-background-100">
       <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8 text-center">
-        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-background-50 font-heading tracking-tight">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-foreground-950 font-heading tracking-tight">
           Make every customer call easier to manage
         </h2>
-        <p className="mt-4 text-base text-background-300 leading-relaxed max-w-2xl mx-auto">
+        <p className="mt-4 text-base text-foreground-500 leading-relaxed max-w-2xl mx-auto">
           Give customers a helpful first response and give your team the information they need before taking over.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -139,12 +139,12 @@ export function FinalCTA() {
             <Button variant="primary" size="lg">Book a Demo</Button>
           </Link>
           <Link to="/founding-application">
-            <Button variant="outline" size="lg" className="border-background-400 text-background-200 hover:bg-background-800 hover:text-background-50">
+            <Button variant="outline" size="lg" className="border-background-300 text-foreground-300 hover:bg-background-200/50 hover:text-foreground-950">
               Join Founding Programme
             </Button>
           </Link>
         </div>
-        <p className="mt-5 text-xs text-background-500">
+        <p className="mt-5 text-xs text-foreground-600">
           AI call features will depend on the garage&apos;s selected phone and VoIP setup.
         </p>
       </div>

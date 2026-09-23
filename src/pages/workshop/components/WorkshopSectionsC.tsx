@@ -58,8 +58,8 @@ export function PartsJobsSection() {
 
         <div className="max-w-5xl mx-auto">
           <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-            <div className="bg-foreground-900 px-4 py-3">
-              <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">Parts Allocated to Today&apos;s Jobs</span>
+            <div className="bg-background-200 px-4 py-3">
+              <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">Parts Allocated to Today&apos;s Jobs</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
@@ -128,11 +128,11 @@ export function ManagerVisibilitySection() {
         <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
           <div className="flex-1 w-full max-w-lg order-2 lg:order-1">
             <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="bg-foreground-900 px-4 py-3 flex items-center justify-between">
-                <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">
+              <div className="bg-background-200 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">
                   Workshop Manager — Thu 8 Aug
                 </span>
-                <span className="text-[10px] text-background-400">16 jobs active</span>
+                <span className="text-[10px] text-foreground-500">16 jobs active</span>
               </div>
               <div className="p-4">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-4">

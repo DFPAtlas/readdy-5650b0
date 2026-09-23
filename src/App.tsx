@@ -8,6 +8,7 @@ import { BranchProvider } from "@/contexts/BranchContext";
 import { ConsentProvider } from "@/hooks/useConsent";
 import CookieBanner from "@/components/feature/CookieBanner";
 import CookiePreferencesModal from "@/components/feature/CookiePreferencesModal";
+import VisitorPresence from "@/components/feature/VisitorPresence";
 import SeoSchema from "@/components/feature/SeoSchema";
 import ErrorBoundary from "@/components/feature/ErrorBoundary";
 import SkipToContent from "@/components/feature/SkipToContent";
@@ -30,6 +31,7 @@ function App() {
                 </ErrorBoundary>
                 <CookieBanner />
                 <CookiePreferencesModal />
+                <VisitorPresence />
               </ToastProvider>
             </ConsentProvider>
           </BranchProvider>

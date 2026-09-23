@@ -551,15 +551,39 @@ export default function CookiesPage() {
                 <section>
                   <SectionHeading id="analytics" number="5" label="Analytics technologies" />
                   <p className="mb-4">
-                    Analytics technologies help us understand how visitors and users interact with
-                    GarageFlow so we can improve the service. They might tell us which pages are
-                    visited most often or where people encounter problems.
+                    With your consent, GarageFlow uses one optional analytics technology to count
+                    how many distinct visitors are currently using the website. This powers a
+                    wallboard that shows whether people are online right now.
                   </p>
-                  <p className="text-sm text-foreground-500 italic">
-                    GarageFlow does not currently use analytics technologies. If that changes, this
-                    policy will be updated and you will be asked to make a new choice before any
-                    analytics technologies are activated.
+                  <p className="mb-4">
+                    This technology is anonymous by design. It sends only a randomly generated
+                    session identifier and the type of signal (a page view, or a heartbeat sent
+                    about once a minute while you are on the site). It never collects your name,
+                    email, IP address, device details, page addresses or any other personal data,
+                    and it does not use fingerprints.
                   </p>
+
+                  {getEntriesByCategory('analytics').length > 0 ? (
+                    getEntriesByCategory('analytics').map((entry) => (
+                      <div key={entry.id} className="mb-3 p-4 bg-background-50 border border-background-200 rounded-lg">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-2">
+                          <span className="font-semibold text-foreground-900 text-sm">{entry.name}</span>
+                          <span className="text-xs text-foreground-500">— {entry.provider}</span>
+                          <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-foreground-100 text-foreground-600">
+                            Optional
+                          </span>
+                        </div>
+                        <p className="text-xs text-foreground-600 leading-relaxed mb-1.5">{entry.policyDescription}</p>
+                        <p className="text-xs text-foreground-400">
+                          Type: {entry.technologyType} · Duration: {entry.duration} · {entry.partyType === 'first' ? 'First-party' : 'Third-party'}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-foreground-500 italic">
+                      GarageFlow does not currently use technologies in this category.
+                    </p>
+                  )}
                 </section>
 
                 {/* ============================================================ */}
@@ -806,8 +830,9 @@ export default function CookiesPage() {
                       The technology registry on which this policy is based was compiled through a
                       frontend codebase audit conducted on {EFFECTIVE_DATE}. The policy text,
                       consent flow and runtime enforcement have been drafted to reflect verified
-                      technologies only — no analytics, advertising or tracking services have been
-                      invented. However, the implementation should be reviewed by a UK privacy
+                      technologies only — a single optional, consent-gated anonymous
+                      visitor-presence signal, with no advertising, profiling or personal-data
+                      tracking. However, the implementation should be reviewed by a UK privacy
                       specialist before publication to confirm that the categorisations, lawful
                       bases and consent mechanisms are appropriate.
                     </p>

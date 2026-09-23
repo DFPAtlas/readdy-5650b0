@@ -27,24 +27,24 @@ export function StaffTransferSection() {
 
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
           <div className="flex-1 max-w-xl lg:max-w-none">
-            <div className="bg-foreground-900 rounded-xl p-5 text-background-50">
+            <div className="bg-background-200 rounded-xl p-5 text-foreground-950">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-accent-500">
                   <i className="ri-phone-line text-background-50 text-sm"></i>
                 </div>
                 <p className="text-sm font-medium">Garage staff phone notification</p>
               </div>
-              <p className="text-sm leading-relaxed text-background-300">
-                &ldquo;You have a customer calling about a <span className="text-background-50 font-medium">Ford Focus, registration AB18 XYZ</span>. They report a grinding noise when braking.
+              <p className="text-sm leading-relaxed text-foreground-400">
+                &ldquo;You have a customer calling about a <span className="text-foreground-950 font-medium">Ford Focus, registration AB18 XYZ</span>. They report a grinding noise when braking.
                 Press 1 to speak to the customer, or press 2 to create a callback.&rdquo;
               </p>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 {transferOptions.map((opt) => (
-                  <div key={opt.key} className="bg-foreground-800 rounded-lg p-2.5 flex items-start gap-2">
-                    <span className="w-6 h-6 flex items-center justify-center rounded bg-accent-500 text-foreground-950 text-xs font-bold flex-shrink-0">{opt.key}</span>
+                  <div key={opt.key} className="bg-background-300 rounded-lg p-2.5 flex items-start gap-2">
+                    <span className="w-6 h-6 flex items-center justify-center rounded bg-accent-500 text-background-50 text-xs font-bold flex-shrink-0">{opt.key}</span>
                     <div>
-                      <p className="text-xs font-semibold text-background-50">{opt.label}</p>
-                      <p className="text-[11px] text-background-400 mt-0.5">{opt.desc}</p>
+                      <p className="text-xs font-semibold text-foreground-950">{opt.label}</p>
+                      <p className="text-[11px] text-foreground-500 mt-0.5">{opt.desc}</p>
                     </div>
                   </div>
                 ))}

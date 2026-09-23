@@ -143,9 +143,9 @@ export function WorkshopBoardSection() {
         <div className="max-w-5xl mx-auto">
           {activeTab === 'board' && (
             <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="bg-foreground-900 px-4 py-3 flex items-center justify-between">
-                <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">Workshop Board</span>
-                <span className="text-xs text-background-400">Thu 8 Aug · 10:42</span>
+              <div className="bg-background-200 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">Workshop Board</span>
+                <span className="text-xs text-foreground-500">Thu 8 Aug · 10:42</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
@@ -195,18 +195,18 @@ export function WorkshopBoardSection() {
 
           {activeTab === 'diary' && (
             <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="bg-foreground-900 px-4 py-3 flex items-center justify-between">
+              <div className="bg-background-200 px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <button type="button" className="text-background-400 hover:text-background-50 transition-colors cursor-pointer" aria-label="Previous day">
+                  <button type="button" className="text-foreground-500 hover:text-foreground-950 transition-colors cursor-pointer" aria-label="Previous day">
                     <i className="ri-arrow-left-s-line"></i>
                   </button>
-                  <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">Thu 8 Aug 2026</span>
-                  <button type="button" className="text-background-400 hover:text-background-50 transition-colors cursor-pointer" aria-label="Next day">
+                  <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">Thu 8 Aug 2026</span>
+                  <button type="button" className="text-foreground-500 hover:text-foreground-950 transition-colors cursor-pointer" aria-label="Next day">
                     <i className="ri-arrow-right-s-line"></i>
                   </button>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" className="text-[10px] text-background-400 bg-background-700 px-2 py-1 rounded cursor-pointer hover:text-background-50 transition-colors">Day</button>
+                  <button type="button" className="text-[10px] text-foreground-500 bg-background-300 px-2 py-1 rounded cursor-pointer hover:text-foreground-950 transition-colors">Day</button>
                   <button type="button" className="text-[10px] text-background-50 bg-primary-600 px-2 py-1 rounded cursor-pointer">Week</button>
                 </div>
               </div>
@@ -257,8 +257,8 @@ export function WorkshopBoardSection() {
 
           {activeTab === 'workload' && (
             <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="bg-foreground-900 px-4 py-3">
-                <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">Technician Workload — Thu 8 Aug</span>
+              <div className="bg-background-200 px-4 py-3">
+                <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">Technician Workload — Thu 8 Aug</span>
               </div>
               <div className="p-4">
                 <div className="space-y-3">
@@ -303,9 +303,9 @@ export function WorkshopBoardSection() {
 
           {activeTab === 'attention' && (
             <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="bg-foreground-900 px-4 py-3 flex items-center gap-2">
+              <div className="bg-background-200 px-4 py-3 flex items-center gap-2">
                 <i className="ri-alert-line text-secondary-400" aria-hidden="true"></i>
-                <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">Jobs Requiring Attention</span>
+                <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">Jobs Requiring Attention</span>
               </div>
               <div className="p-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -317,7 +317,7 @@ export function WorkshopBoardSection() {
                       <div>
                         <div className="flex items-center gap-2 mb-0.5">
                           <p className="text-sm font-semibold text-foreground-900">{item.label}</p>
-                          <span className="text-[10px] font-bold text-background-50 bg-foreground-800 rounded-full w-5 h-5 flex items-center justify-center">
+                          <span className="text-[10px] font-bold text-foreground-950 bg-background-300 rounded-full w-5 h-5 flex items-center justify-center">
                             {item.count}
                           </span>
                         </div>
@@ -434,9 +434,9 @@ export function DigitalJobCardsSection() {
 
           <div className="flex-1 w-full max-w-xl">
             <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="bg-foreground-900 px-4 py-3 flex items-center justify-between">
+              <div className="bg-background-200 px-4 py-3 flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">
+                  <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">
                     Job Card — J-1033
                   </span>
                 </div>

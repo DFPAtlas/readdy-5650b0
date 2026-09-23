@@ -51,12 +51,12 @@ export default function AIHeroSection() {
 
             <div className="flex-1 w-full max-w-lg">
               <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-                <div className="bg-foreground-900 px-4 py-3 flex items-center justify-between">
+                <div className="bg-background-200 px-4 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-2.5 h-2.5 rounded-full bg-accent-500 animate-pulse" />
-                    <span className="text-xs font-medium text-background-50">Incoming call</span>
+                    <span className="text-xs font-medium text-foreground-950">Incoming call</span>
                   </div>
-                  <span className="text-xs text-background-400">00:38</span>
+                  <span className="text-xs text-foreground-500">00:38</span>
                 </div>
 
                 <div className="p-4 space-y-3">

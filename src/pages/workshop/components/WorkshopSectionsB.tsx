@@ -91,29 +91,29 @@ export function TechnicianMobileSection() {
 
           <div className="flex-1 w-full max-w-sm">
             <div className="mx-auto w-[320px] bg-background-50 border-2 border-background-200 rounded-[2.5rem] p-2 shadow-sm">
-              <div className="bg-foreground-900 rounded-[2rem] overflow-hidden">
+              <div className="bg-background-200 rounded-[2rem] overflow-hidden">
                 <div className="pt-8 pb-2 px-4">
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <p className="text-[11px] font-semibold text-background-50">Dave Mitchell</p>
-                      <p className="text-[9px] text-background-400">3 jobs assigned today</p>
+                      <p className="text-[11px] font-semibold text-foreground-950">Dave Mitchell</p>
+                      <p className="text-[9px] text-foreground-500">3 jobs assigned today</p>
                     </div>
                     <span className="text-[10px] text-background-50 bg-accent-600 rounded-full px-2 py-0.5">Active</span>
                   </div>
 
                   <div className="space-y-2 max-h-[480px] overflow-y-auto">
                     {todayJobs.map((job, i) => (
-                      <div key={i} className="bg-background-700 rounded-xl p-3">
+                      <div key={i} className="bg-background-300 rounded-xl p-3">
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="font-mono text-xs font-bold text-background-50">{job.reg}</span>
-                          <span className="text-[10px] text-background-400">{job.time}</span>
+                          <span className="font-mono text-xs font-bold text-foreground-950">{job.reg}</span>
+                          <span className="text-[10px] text-foreground-500">{job.time}</span>
                         </div>
-                        <p className="text-[11px] text-background-300 mb-1.5">{job.fault}</p>
-                        <p className="text-[11px] text-background-400 leading-tight mb-2">{job.work}</p>
+                        <p className="text-[11px] text-foreground-400 mb-1.5">{job.fault}</p>
+                        <p className="text-[11px] text-foreground-500 leading-tight mb-2">{job.work}</p>
 
                         <div className="grid grid-cols-3 gap-1 mb-2">
                           {['Start', 'Pause', 'Finish'].map((action) => (
-                            <button key={action} type="button" className="text-[9px] font-semibold bg-background-600 text-background-200 rounded py-1.5 text-center cursor-pointer hover:bg-background-500 transition-colors">
+                            <button key={action} type="button" className="text-[9px] font-semibold bg-background-400 text-foreground-400 rounded py-1.5 text-center cursor-pointer hover:bg-background-300 transition-colors">
                               {action}
                             </button>
                           ))}
@@ -130,7 +130,7 @@ export function TechnicianMobileSection() {
                             { icon: 'ri-tools-line', label: 'Part' },
                             { icon: 'ri-alert-line', label: 'Finding' },
                           ].map((btn) => (
-                            <button key={btn.label} type="button" className="inline-flex items-center gap-1 text-[9px] font-medium bg-background-600 text-background-200 rounded-full px-2 py-1 cursor-pointer hover:bg-background-500 transition-colors">
+                            <button key={btn.label} type="button" className="inline-flex items-center gap-1 text-[9px] font-medium bg-background-400 text-foreground-400 rounded-full px-2 py-1 cursor-pointer hover:bg-background-300 transition-colors">
                               <i className={`${btn.icon} text-[10px]`} aria-hidden="true"></i>
                               {btn.label}
                             </button>
@@ -141,7 +141,7 @@ export function TechnicianMobileSection() {
                   </div>
                 </div>
 
-                <div className="px-4 pb-3 pt-2 border-t border-background-700">
+                <div className="px-4 pb-3 pt-2 border-t border-background-300">
                   <div className="flex items-center justify-around">
                     {[
                       { icon: 'ri-tools-line', label: 'Jobs', active: true },
@@ -150,8 +150,8 @@ export function TechnicianMobileSection() {
                       { icon: 'ri-user-line', label: 'Profile', active: false },
                     ].map((nav) => (
                       <div key={nav.label} className="flex flex-col items-center gap-0.5 cursor-pointer">
-                        <i className={`${nav.icon} text-sm ${nav.active ? 'text-primary-400' : 'text-background-500'}`} aria-hidden="true"></i>
-                        <span className={`text-[8px] ${nav.active ? 'text-primary-400' : 'text-background-500'}`}>{nav.label}</span>
+                        <i className={`${nav.icon} text-sm ${nav.active ? 'text-primary-400' : 'text-foreground-600'}`} aria-hidden="true"></i>
+                        <span className={`text-[8px] ${nav.active ? 'text-primary-400' : 'text-foreground-600'}`}>{nav.label}</span>
                       </div>
                     ))}
                   </div>
@@ -189,13 +189,13 @@ export function InspectionsFindingsSection() {
 
         <div className="max-w-4xl mx-auto">
           <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-            <div className="bg-foreground-900 px-4 py-3 flex items-center justify-between">
+            <div className="bg-background-200 px-4 py-3 flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">
+                <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">
                   Vehicle Inspection — J-1033
                 </span>
               </div>
-              <span className="text-[10px] text-background-400">AB20 CDE · 84,230 mi</span>
+              <span className="text-[10px] text-foreground-500">AB20 CDE · 84,230 mi</span>
             </div>
 
             <div className="p-4 space-y-4">
@@ -342,8 +342,8 @@ export function CustomerApprovalsSection() {
 
           <div className="flex-1 w-full max-w-lg">
             <div className="bg-background-50 border border-background-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="bg-foreground-900 px-4 py-3">
-                <span className="text-xs font-semibold text-background-50 font-heading tracking-tight">Customer Approval — J-1033</span>
+              <div className="bg-background-200 px-4 py-3">
+                <span className="text-xs font-semibold text-foreground-950 font-heading tracking-tight">Customer Approval — J-1033</span>
               </div>
 
               <div className="p-4 space-y-3">
