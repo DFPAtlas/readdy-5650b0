@@ -1,6 +1,9 @@
 name: GarageFlow identity cutover validation
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - repair/garageflow-identity-cutover
