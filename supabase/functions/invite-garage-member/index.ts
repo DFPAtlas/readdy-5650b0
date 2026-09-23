@@ -56,10 +56,12 @@ Deno.serve(async (req: Request) => {
   const { data: dup } = await supabase.from("garage_member_invitations").select("id").eq("garage_id", gid).eq("email_normalized", em).in("status", ["pending", "sent"]).limit(1);
   if (dup && dup.length > 0) return new Response(JSON.stringify({ error: "Pending invitation already exists" }), { status: 409 });
 
-  // Check existing member by profile email
-  const { data: pf } = await supabase.from("profiles").select("id").eq("email", em).limit(1);
-  if (pf && pf.length > 0) {
-    const { data: ex } = await supabase.from("garage_members").select("id").eq("garage_id", gid).eq("user_id", pf[0].id).in("status", ["active","invited","suspended"]).limit(1);
+  // Check existing membership against canonical auth.users identity.
+  const { data: authUsers, error: authLookupErr } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (authLookupErr) return new Response(JSON.stringify({ error: "Unable to verify existing account" }), { status: 500 });
+  const existingAuthUser = authUsers.users.find(u => u.email?.trim().toLowerCase() === em);
+  if (existingAuthUser) {
+    const { data: ex } = await supabase.from("garage_members").select("id").eq("garage_id", gid).eq("user_id", existingAuthUser.id).in("status", ["active","invited","suspended"]).limit(1);
     if (ex && ex.length > 0) return new Response(JSON.stringify({ error: "Already a member or invited" }), { status: 409 });
   }
 
