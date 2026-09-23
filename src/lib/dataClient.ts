@@ -135,13 +135,19 @@ function toCamelWorkshopBooking(row: Record<string, any>): WorkshopBooking {
 
 export async function listStaff(garageId: string): Promise<User[]> {
   const { data, error } = await supabase
-    .from('users')
-    .select('*')
+    .from('garage_members')
+    .select('user_id, garage_id, role, display_name')
     .eq('garage_id', garageId)
-    .neq('role', 'customer');
+    .eq('status', 'active');
 
   if (error) throw new Error('Failed to list staff: ' + error.message);
-  return (data ?? []).map(toCamelUser);
+  return (data ?? []).map((row: any) => ({
+    id: row.user_id,
+    email: '',
+    name: row.display_name || '',
+    role: row.role === 'owner' ? 'owner' : row.role === 'manager' ? 'manager' : 'staff',
+    garageId: row.garage_id,
+  }));
 }
 
 export async function listVehicles(garageId: string): Promise<Vehicle[]> {
