@@ -145,12 +145,13 @@ Deno.serve(async (req: Request) => {
       removed_reason: reason || null, updated_at: now,
     }).eq("id", target.id);
 
-    // Revoke pending invitations for this email
-    const { data: profile } = await supabase.from("profiles").select("email").eq("id", target.user_id).limit(1);
-    if (profile && profile.length > 0) {
+    // Revoke pending invitations using the canonical auth.users email.
+    const { data: targetAuth } = await supabase.auth.admin.getUserById(target.user_id);
+    const targetEmail = targetAuth.user?.email?.trim().toLowerCase();
+    if (targetEmail) {
       await supabase.from("garage_member_invitations").update({
         status: "revoked", revoked_at: now, revoked_by_user_id: actor.id,
-      }).eq("garage_id", a.garage_id).eq("email_normalized", profile[0].email?.toLowerCase()).in("status", ["pending", "sent"]);
+      }).eq("garage_id", a.garage_id).eq("email_normalized", targetEmail).in("status", ["pending", "sent"]);
     }
 
     await supabase.from("garage_audit_events").insert({
