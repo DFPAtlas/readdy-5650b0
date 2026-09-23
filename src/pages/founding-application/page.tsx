@@ -8,7 +8,7 @@ import Step3CurrentWorkflow from './components/Step3CurrentWorkflow';
 import Step4GarageFlowNeeds from './components/Step4GarageFlowNeeds';
 import Step5ReviewSubmit from './components/Step5ReviewSubmit';
 
-const SUPABASE_FUNCTION_URL = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/submit-public-enquiry';
+const SUPABASE_FUNCTION_URL = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/submit-public-enquiry`;
 
 function generateIdempotencyKey(): string {
   return `${Date.now()}-${crypto.randomUUID()}`;
