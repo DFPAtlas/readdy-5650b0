@@ -3,8 +3,8 @@
 // DFP Command wallboard receiver. The upstream credential is held server-side
 // only and is never exposed to the browser or written to source control.
 
-// Fixed server-side upstream receiver (never client-selectable).
-const UPSTREAM_URL = "https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/garageflow-presence-receiver";
+// Server-side upstream receiver. No legacy/shared-project default is permitted.
+const UPSTREAM_URL = Deno.env.get("GARAGEFLOW_PRESENCE_RECEIVER_URL") || "";
 
 // Backend secret holding the upstream credential (provisioned manually by the
 // owner in Supabase Dashboard → Edge Functions → Secrets).
