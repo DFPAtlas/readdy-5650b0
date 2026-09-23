@@ -8,7 +8,7 @@ import type { FoundingApplication, FoundingDashboardData, ApplicationStatus } fr
 import { APPLICATION_STATUS_LABELS, APPLICATION_STATUS_COLORS, PRIORITY_LABELS, PRIORITY_COLORS } from '@/types/founding';
 import { supabase } from '@/lib/supabase';
 
-const SUPABASE_FN = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/manage-founding-applications';
+const SUPABASE_FN = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/manage-founding-applications`;
 
 function useFoundingData() {
   const [data, setData] = useState<FoundingDashboardData | null>(null);
@@ -67,7 +67,7 @@ export default function FoundingApplicationsBoard() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
-      const res = await fetch('https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/manage-onboarding', {
+      const res = await fetch(`${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/manage-onboarding`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ action: 'get_onboarding_state' }),
