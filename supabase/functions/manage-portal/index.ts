@@ -199,11 +199,10 @@ async function handleSendMessage(supabase: any, user: any, body: any) {
     });
     if (error) throw new Error("Failed to send message: " + error.message);
   } else if (senderType === "garage_staff") {
-    const { data: member } = await supabase.from("garage_members").select("role,user_id").eq("garage_id", garageId).eq("user_id", user.id).eq("status", "active").maybeSingle();
+    const { data: member } = await supabase.from("garage_members").select("role,user_id,display_name").eq("garage_id", garageId).eq("user_id", user.id).eq("status", "active").maybeSingle();
     if (!member) throw new Error("Not an active garage member");
 
-    const { data: profile } = await supabase.from("profiles").select("name").eq("id", user.id).maybeSingle();
-    const displayName = profile?.name || "Garage staff";
+    const displayName = member.display_name || user.email || "Garage staff";
 
     if (!messageBody || messageBody.length > 5000) throw new Error("Message body required (max 5000 characters)");
 
