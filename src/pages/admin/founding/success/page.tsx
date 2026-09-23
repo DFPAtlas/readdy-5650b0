@@ -30,7 +30,7 @@ export default function AdminFoundingSuccess() {
         // Get all garages
         const { data: allGarages, error: gErr } = await supabase
           .from('garages')
-          .select('id, garage_name');
+          .select('id, name');
         if (gErr) throw gErr;
 
         // Get onboarding status
@@ -58,7 +58,7 @@ export default function AdminFoundingSuccess() {
 
           return {
             garage_id: g.id,
-            garage_name: g.garage_name || 'Unnamed Garage',
+            garage_name: g.name || 'Unnamed Garage',
             onboarding_status: onb?.status || 'unknown',
             milestones_achieved: achieved,
             total_milestones: MILESTONE_DEFINITIONS.length,

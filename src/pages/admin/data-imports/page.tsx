@@ -15,7 +15,7 @@ interface AdminBatch extends ImportBatch {
   garage_name: string;
 }
 
-const SUPABASE_FN = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/manage-data-imports';
+const SUPABASE_FN = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/manage-data-imports`;
 
 export default function AdminDataImportsPage() {
   const navigate = useNavigate();

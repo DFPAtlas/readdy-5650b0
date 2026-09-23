@@ -94,3 +94,12 @@ during manual verification.
 Browser tracking is now implemented in `src/lib/presence.ts` and
 `src/components/feature/VisitorPresence.tsx` — see
 `docs/visitor-presence-browser.md`.
+
+## Required Edge Function secrets
+
+The relay requires both values below in the dedicated GarageFlow Supabase project:
+
+- `GARAGEFLOW_PRESENCE_RECEIVER_URL` — upstream receiver endpoint.
+- `GARAGEFLOW_PRESENCE_AUTH_TOKEN` — bearer credential used only by the relay.
+
+The relay fails closed with HTTP 503 when either value is missing. Do not hard-code either value into frontend or repository source.

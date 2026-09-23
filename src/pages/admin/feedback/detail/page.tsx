@@ -82,7 +82,7 @@ export default function AdminFeedbackDetailPage() {
 
         const { data: garage } = await supabase
           .from('garages')
-          .select('garage_name')
+          .select('name')
           .eq('id', fb.garage_id)
           .single();
 
@@ -92,7 +92,7 @@ export default function AdminFeedbackDetailPage() {
           .eq('feedback_id', id)
           .order('created_at', { ascending: true });
 
-        setFeedback({ ...fb, garage_name: garage?.garage_name || 'Unknown' } as AdminFeedbackDetail);
+        setFeedback({ ...fb, garage_name: garage?.name || 'Unknown' } as AdminFeedbackDetail);
         setComments(cmts || []);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load');

@@ -83,23 +83,6 @@ async function loadProfile(authUserId: string): Promise<GFUser | null> {
       };
     }
 
-    // Try profiles table (fallback)
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('garage_id, role, name')
-      .eq('id', authUserId)
-      .maybeSingle();
-
-    if (profile) {
-      return {
-        id: authUserId,
-        email: '',
-        name: profile.name || '',
-        role: profile.role as GFUser['role'] || 'staff',
-        garageId: profile.garage_id || null,
-      };
-    }
-
   } catch {
     // Profile fetch failed
   }

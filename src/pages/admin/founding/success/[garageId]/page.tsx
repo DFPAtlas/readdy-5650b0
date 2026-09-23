@@ -44,7 +44,7 @@ export default function AdminGarageSuccessDetail() {
       try {
         const { data: g, error: gErr } = await supabase
           .from('garages')
-          .select('id, garage_name')
+          .select('id, name')
           .eq('id', garageId)
           .single();
         if (gErr) throw gErr;
@@ -57,7 +57,7 @@ export default function AdminGarageSuccessDetail() {
 
         setGarage({
           id: g.id,
-          garage_name: g.garage_name || 'Unnamed Garage',
+          garage_name: g.name || 'Unnamed Garage',
           onboarding_status: onb?.status || 'unknown',
           onboarding_completed_at: onb?.completed_at || null,
         });

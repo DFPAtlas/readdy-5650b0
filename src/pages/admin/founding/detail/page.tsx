@@ -15,7 +15,7 @@ import {
   VALID_TRANSITIONS,
 } from '@/types/founding';
 
-const SUPABASE_FN = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/manage-founding-applications';
+const SUPABASE_FN = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/manage-founding-applications`;
 
 function useAppDetail(applicationId: string) {
   const [data, setData] = useState<ApplicationDetailData | null>(null);

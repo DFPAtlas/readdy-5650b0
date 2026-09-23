@@ -3,8 +3,8 @@
 // DFP Command wallboard receiver. The upstream credential is held server-side
 // only and is never exposed to the browser or written to source control.
 
-// Fixed server-side upstream receiver (never client-selectable).
-const UPSTREAM_URL = "https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/garageflow-presence-receiver";
+// Server-side upstream receiver. No legacy/shared-project default is permitted.
+const UPSTREAM_URL = Deno.env.get("GARAGEFLOW_PRESENCE_RECEIVER_URL") || "";
 
 // Backend secret holding the upstream credential (provisioned manually by the
 // owner in Supabase Dashboard → Edge Functions → Secrets).
@@ -135,14 +135,14 @@ Deno.serve(async (req: Request) => {
     entry.count++;
   }
 
-  // Fail closed if the upstream credential is absent.
+  // Fail closed unless both upstream destination and credential are configured.
   const token = Deno.env.get(SECRET_NAME);
-  if (!token) {
-    // Never log the secret or the session identifier.
+  if (!UPSTREAM_URL || !token) {
+    // Never log the secret, upstream URL or session identifier.
     return json(503, { error: "Presence relay not configured" }, origin);
   }
 
-  // Forward to the fixed upstream with a bounded timeout.
+  // Forward to the configured upstream with a bounded timeout.
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {

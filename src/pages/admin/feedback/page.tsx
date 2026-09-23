@@ -66,10 +66,10 @@ export default function AdminFeedbackPage() {
         if (garageIds.length > 0) {
           const { data: garages } = await supabase
             .from('garages')
-            .select('id, garage_name')
+            .select('id, name')
             .in('id', garageIds as string[]);
           garageNames = {};
-          (garages || []).forEach(g => { garageNames[g.id] = g.garage_name || 'Unnamed'; });
+          (garages || []).forEach(g => { garageNames[g.id] = g.name || 'Unnamed'; });
         }
 
         setItems((feedback || []).map(f => ({
