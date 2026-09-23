@@ -99,13 +99,13 @@ export default function GarageSuccessWorkspace() {
         if (!role) { setError('Admin access required.'); setLoading(false); return; }
 
         // Garage profile
-        const { data: g } = await supabase.from('garages').select('id, garage_name').eq('id', garageId).single();
+        const { data: g } = await supabase.from('garages').select('id, name').eq('id', garageId).single();
         const { data: onb } = await supabase.from('garage_onboarding').select('status, completed_at').eq('garage_id', garageId).maybeSingle();
         const { data: founding } = await supabase.from('founding_garage_applications').select('status').eq('converted_garage_id', garageId).maybeSingle();
 
         setGarage({
           id: g.id,
-          garage_name: g.garage_name || 'Unnamed',
+          garage_name: g.name || 'Unnamed',
           onboarding_status: onb?.status || 'unknown',
           onboarding_completed_at: onb?.completed_at || null,
           founding_status: founding?.status || null,
