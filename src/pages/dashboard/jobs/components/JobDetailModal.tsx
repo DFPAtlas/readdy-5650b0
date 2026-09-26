@@ -10,8 +10,13 @@ import { useToast } from '@/components/feature/Toast';
 
 const STATUS_LABEL: Record<Job['status'], string> = {
   booked: 'Booked',
+  draft: 'Draft',
+  ready_to_start: 'Ready to start',
   in_progress: 'Repairing',
+  paused: 'Paused',
+  awaiting_approval: 'Awaiting approval',
   awaiting_parts: 'Waiting for parts',
+  quality_check: 'Quality check',
   ready: 'Ready for collection',
   invoiced: 'Invoiced',
   completed: 'Completed',
