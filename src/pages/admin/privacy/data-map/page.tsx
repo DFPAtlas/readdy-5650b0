@@ -56,7 +56,7 @@ export default function PrivacyDataMapPage() {
   async function handleSeed() {
     try {
       const r = await seedPrivacyDataMap();
-      addToast('success', r.seeded ? `Seeded ${r.count} starter entries` : r.message || 'Data map already populated');
+      addToast('success', r.seeded ? `Seeded ${r.count} starter entries` : 'Data map already populated');
       load();
     } catch (e: any) { addToast('error', e.message); }
   }
