@@ -145,7 +145,7 @@ export const RECOMMENDATION_LABELS: Record<LaunchRecommendation, string> = {
   CONDITIONAL_GO: 'CONDITIONAL GO — Proceed with Conditions',
   HOLD: 'HOLD — Pending Resolution',
   ROLLBACK: 'ROLLBACK — Return to Previous Stable Version',
-  'NO-GO': 'NO-GO — Do Not Launch',
+  'NO_GO': 'NO-GO — Do Not Launch',
 };
 
 export const RECOMMENDATION_COLORS: Record<LaunchRecommendation, string> = {
@@ -153,7 +153,7 @@ export const RECOMMENDATION_COLORS: Record<LaunchRecommendation, string> = {
   CONDITIONAL_GO: 'bg-secondary-100 text-secondary-800 border-secondary-200',
   HOLD: 'bg-secondary-200 text-secondary-900 border-secondary-300',
   ROLLBACK: 'bg-accent-100 text-accent-800 border-accent-300',
-  'NO-GO': 'bg-accent-100 text-accent-800 border-accent-300',
+  'NO_GO': 'bg-accent-100 text-accent-800 border-accent-300',
 };
 
 export const BLOCKER_CATEGORY_LABELS: Record<BlockerCategory, string> = {
