@@ -9,14 +9,20 @@ serve(async (req) => {
 
   try {
     const authHeader = req.headers.get("Authorization") ?? "";
-    const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } } });
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    const token = authHeader.replace("Bearer ", "");
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { persistSession: false } },
+    );
+    const { data: { user }, error: authErr } = await admin.auth.getUser(token);
     if (authErr || !user) throw new Error("Unauthenticated");
 
     const { bookingId, customerId, vehicleId, title, customerReportedIssue, currentMileage, bayId, leadTechnicianMemberId, priority, initialTasks } = await req.json();
+    if (!customerId || !vehicleId || !title?.trim()) throw new Error("customerId, vehicleId and title are required");
 
     // Get actor's active membership
-    const { data: membership } = await supabase.from("garage_members").select("*").eq("user_id", user.id).eq("status", "active").single();
+    const { data: membership } = await admin.from("garage_members").select("*").eq("user_id", user.id).eq("status", "active").single();
     if (!membership) throw new Error("No active garage membership");
     if (!["owner", "manager", "service_advisor"].includes(membership.role)) throw new Error("Permission denied: cannot create job cards");
 
@@ -24,7 +30,7 @@ serve(async (req) => {
 
     // If from booking, check booking exists and belongs to this garage
     if (bookingId) {
-      const { data: booking } = await supabase.from("workshop_bookings").select("*").eq("id", bookingId).eq("garage_id", garageId).maybeSingle();
+      const { data: booking } = await admin.from("workshop_bookings").select("*").eq("id", bookingId).eq("garage_id", garageId).maybeSingle();
       if (!booking) throw new Error("Booking not found");
       if (booking.job_id) throw new Error("A job card already exists for this booking");
 
@@ -34,15 +40,15 @@ serve(async (req) => {
 
     // Verify customer, vehicle, bay, technician all belong to garage
     if (customerId) {
-      const { data: cust } = await supabase.from("customers").select("id").eq("id", customerId).eq("garage_id", garageId).maybeSingle();
+      const { data: cust } = await admin.from("customers").select("id").eq("id", customerId).eq("garage_id", garageId).maybeSingle();
       if (!cust) throw new Error("Customer not found in your garage");
     }
     if (vehicleId) {
-      const { data: veh } = await supabase.from("vehicles").select("id").eq("id", vehicleId).eq("garage_id", garageId).maybeSingle();
+      const { data: veh } = await admin.from("vehicles").select("id").eq("id", vehicleId).eq("garage_id", garageId).eq("customer_id", customerId).maybeSingle();
       if (!veh) throw new Error("Vehicle not found in your garage");
     }
     if (leadTechnicianMemberId) {
-      const { data: tech } = await supabase.from("garage_members").select("id").eq("id", leadTechnicianMemberId).eq("garage_id", garageId).eq("status", "active").maybeSingle();
+      const { data: tech } = await admin.from("garage_members").select("id").eq("id", leadTechnicianMemberId).eq("garage_id", garageId).eq("status", "active").maybeSingle();
       if (!tech) throw new Error("Technician not found or inactive");
     }
 
@@ -52,7 +58,7 @@ serve(async (req) => {
     const iso = now.toISOString();
 
     // Count existing jobs this year for sequential numbering
-    const { count } = await supabase.from("jobs").select("id", { count: "exact", head: true }).eq("garage_id", garageId).gte("created_at", `${year}-01-01`);
+    const { count } = await admin.from("jobs").select("id", { count: "exact", head: true }).eq("garage_id", garageId).gte("created_at", `${year}-01-01`);
     const seq = String((count ?? 0) + 1).padStart(6, "0");
     const jobNumber = `GF-${year}-${seq}`;
 
@@ -75,11 +81,20 @@ serve(async (req) => {
       updated_at: iso,
     };
 
-    const { data: job, error: jobErr } = await supabase.from("jobs").insert(jobRow).select().single();
+    const { data: job, error: jobErr } = await admin.from("jobs").insert(jobRow).select().single();
     if (jobErr) throw new Error("Failed to create job: " + jobErr.message);
 
     // Create initial tasks
     if (initialTasks && Array.isArray(initialTasks)) {
+      const assignedIds = [...new Set(initialTasks.map((t: { assignedMemberId?: string }) => t.assignedMemberId).filter(Boolean))];
+      if (assignedIds.length > 0) {
+        const { data: assignedMembers } = await admin.from("garage_members")
+          .select("id")
+          .eq("garage_id", garageId)
+          .eq("status", "active")
+          .in("id", assignedIds);
+        if ((assignedMembers ?? []).length !== assignedIds.length) throw new Error("One or more task assignees are invalid");
+      }
       const taskRows = initialTasks.map((t: { title: string; assignedMemberId?: string }, i: number) => ({
         garage_id: garageId,
         job_id: job.id,
@@ -91,17 +106,17 @@ serve(async (req) => {
         updated_at: iso,
       }));
       if (taskRows.length > 0) {
-        await supabase.from("job_tasks").insert(taskRows);
+        await admin.from("job_tasks").insert(taskRows);
       }
     }
 
     // Link booking if applicable
     if (bookingId) {
-      await supabase.from("workshop_bookings").update({ job_id: job.id, updated_at: iso }).eq("id", bookingId).eq("garage_id", garageId);
+      await admin.from("workshop_bookings").update({ job_id: job.id, updated_at: iso }).eq("id", bookingId).eq("garage_id", garageId);
     }
 
     // Audit event
-    await supabase.from("job_status_events").insert({
+    await admin.from("job_status_events").insert({
       garage_id: garageId,
       job_id: job.id,
       actor_user_id: user.id,

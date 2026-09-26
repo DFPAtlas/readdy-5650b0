@@ -22,19 +22,24 @@ serve(async (req) => {
 
   try {
     const authHeader = req.headers.get("Authorization") ?? "";
-    const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } } });
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    const token = authHeader.replace("Bearer ", "");
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { persistSession: false } },
+    );
+    const { data: { user }, error: authErr } = await admin.auth.getUser(token);
     if (authErr || !user) throw new Error("Unauthenticated");
 
     const body = await req.json();
     const { jobId, action, newStatus, reason, qualityCheckData, confirmCancelBooking } = body;
 
-    const { data: membership } = await supabase.from("garage_members").select("*").eq("user_id", user.id).eq("status", "active").single();
+    const { data: membership } = await admin.from("garage_members").select("*").eq("user_id", user.id).eq("status", "active").single();
     if (!membership) throw new Error("No active garage membership");
     const garageId = membership.garage_id;
     const iso = new Date().toISOString();
 
-    const { data: job } = await supabase.from("jobs").select("*").eq("id", jobId).eq("garage_id", garageId).maybeSingle();
+    const { data: job } = await admin.from("jobs").select("*").eq("id", jobId).eq("garage_id", garageId).maybeSingle();
     if (!job) throw new Error("Job not found");
 
     const currentStatus: string = job.status;
@@ -57,10 +62,10 @@ serve(async (req) => {
 
       // Quality check requirements
       if (newStatus === "ready") {
-        const { data: tasks } = await supabase.from("job_tasks").select("id").eq("job_id", jobId).neq("status","completed").neq("status","cancelled");
+        const { data: tasks } = await admin.from("job_tasks").select("id").eq("job_id", jobId).neq("status","completed").neq("status","cancelled");
         if (tasks && tasks.length > 0 && membership.role !== "owner" && membership.role !== "manager") throw new Error("All mandatory tasks must be completed before marking ready");
         // Stop active timers
-        await supabase.from("job_labour_entries").update({ ended_at: iso, updated_at: iso }).eq("job_id", jobId).is("ended_at", null);
+        await admin.from("job_labour_entries").update({ ended_at: iso, updated_at: iso }).eq("job_id", jobId).is("ended_at", null);
       }
 
       // If completed, check quality check
@@ -75,19 +80,19 @@ serve(async (req) => {
       if (newStatus === "completed") updates.completed_at = iso;
       if (newStatus === "cancelled") { updates.cancelled_at = iso; updates.cancellation_reason = reason; }
 
-      await supabase.from("jobs").update(updates).eq("id", jobId).eq("garage_id", garageId);
+      await admin.from("jobs").update(updates).eq("id", jobId).eq("garage_id", garageId);
 
       // Sync booking status
       const bookingSync: Record<string, string> = { in_progress: "in_progress", awaiting_parts: "awaiting_parts", ready: "ready", completed: "completed" };
       const targetBookingStatus = bookingSync[newStatus];
       if (targetBookingStatus && job.booking_id) {
-        await supabase.from("workshop_bookings").update({ status: targetBookingStatus, updated_at: iso }).eq("id", job.booking_id).eq("garage_id", garageId);
+        await admin.from("workshop_bookings").update({ status: targetBookingStatus, updated_at: iso }).eq("id", job.booking_id).eq("garage_id", garageId);
       }
       if (newStatus === "cancelled" && job.booking_id && confirmCancelBooking) {
-        await supabase.from("workshop_bookings").update({ status: "cancelled", cancelled_at: iso, cancellation_reason: `Job cancelled: ${reason}`, updated_at: iso }).eq("id", job.booking_id).eq("garage_id", garageId);
+        await admin.from("workshop_bookings").update({ status: "cancelled", cancelled_at: iso, cancellation_reason: `Job cancelled: ${reason}`, updated_at: iso }).eq("id", job.booking_id).eq("garage_id", garageId);
       }
 
-      await supabase.from("job_status_events").insert({
+      await admin.from("job_status_events").insert({
         garage_id: garageId, job_id: jobId, actor_user_id: user.id,
         event_type: "status_changed", from_status: currentStatus, to_status: newStatus,
         safe_metadata: reason ? { reason } : null, created_at: iso,
