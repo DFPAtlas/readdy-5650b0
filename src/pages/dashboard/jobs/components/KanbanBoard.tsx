@@ -9,7 +9,7 @@ const COLUMNS: { status: Job['status']; label: string }[] = [
   { status: 'invoiced', label: 'Completed' },
 ];
 
-const COLUMN_COLORS: Record<Job['status'], string> = {
+const COLUMN_COLORS: Partial<Record<Job['status'], string>> = {
   booked: 'bg-secondary-50/70',
   in_progress: 'bg-primary-50/60',
   awaiting_parts: 'bg-secondary-50/70',
@@ -19,7 +19,7 @@ const COLUMN_COLORS: Record<Job['status'], string> = {
   cancelled: 'bg-accent-50/60',
 };
 
-const COLUMN_HEADER_DOT: Record<Job['status'], string> = {
+const COLUMN_HEADER_DOT: Partial<Record<Job['status'], string>> = {
   booked: 'bg-secondary-400',
   in_progress: 'bg-primary-400',
   awaiting_parts: 'bg-secondary-400',
