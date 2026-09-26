@@ -48,8 +48,12 @@ function toCamelGarageMember(row: Record<string, any>): GarageMember {
     garageId: row.garage_id,
     userId: row.user_id,
     role: row.role,
-    invitedAt: row.invited_at,
-    joinedAt: row.joined_at ?? null,
+    status: row.status,
+    displayName: row.display_name || '',
+    invitedAt: row.invited_at ?? undefined,
+    joinedAt: row.joined_at ?? undefined,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
   };
 }
 
