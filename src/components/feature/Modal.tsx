@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef } from 'react';
 
 interface ModalProps {
-  open: boolean;
+  open?: boolean;
   onClose: () => void;
   title?: string;
   children: ReactNode;
@@ -17,7 +17,7 @@ const sizeClasses: Record<string, string> = {
 };
 
 export default function Modal({
-  open,
+  open = true,
   onClose,
   title,
   children,
