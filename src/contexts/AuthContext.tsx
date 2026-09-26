@@ -113,8 +113,6 @@ function mapMemberRole(memberRole: string): GFUser['role'] {
   switch (memberRole) {
     case 'owner': return 'owner';
     case 'manager': return 'manager';
-    case 'service_advisor':
-    case 'technician':
     case 'accountant': return 'accountant';
     case 'service_advisor':
     case 'technician':
