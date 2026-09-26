@@ -76,8 +76,13 @@ serve(async (req: Request) => {
     const { data: { user }, error: authErr } = await supabaseClient.auth.getUser();
     if (authErr || !user) return new Response(JSON.stringify({ code: "Unauthorized", message: "Not authenticated" }), { status: 401, headers: corsHeaders });
 
-    const { data: userRow } = await supabaseClient.from("users").select("role").eq("id", user.id).single();
-    const isOwner = userRow?.role === "owner";
+    // Platform release authority is separate from ordinary garage ownership.
+    const { data: internalRole } = await supabaseClient
+      .from("internal_user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    const isOwner = internalRole?.role === "platform_admin" || internalRole?.role === "platform_owner";
 
     const body = await req.json();
     const { action } = body;
