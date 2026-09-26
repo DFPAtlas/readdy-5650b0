@@ -33,14 +33,19 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
   expired: [],
 };
 
-function requireOwner(auth: ReturnType<typeof createClient>, userId: string) {
-  return auth
-    .from("users")
+function requirePlatformAdmin(admin: ReturnType<typeof createClient>, userId: string) {
+  return admin
+    .from("internal_user_roles")
     .select("role")
-    .eq("id", userId)
-    .single()
-    .then(({ data }) => {
-      if (!data || data.role !== "owner") throw new Error("Only owners can manage founding applications");
+    .eq("user_id", userId)
+    .maybeSingle()
+    .then(({ data, error }) => {
+      if (
+        error ||
+        (data?.role !== "platform_admin" && data?.role !== "platform_owner")
+      ) {
+        throw new Error("Platform administrator access required");
+      }
     });
 }
 
@@ -108,12 +113,6 @@ serve(async (req: Request) => {
 
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
-  try {
-    await requireOwner(userClient, user.id);
-  } catch {
-    return new Response(JSON.stringify({ code: "Forbidden", message: "Owner access required" }), { status: 403, headers });
-  }
-
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -124,6 +123,17 @@ serve(async (req: Request) => {
   const action = (body.action as string) || "";
   if (!VALID_ACTIONS.includes(action as Action)) {
     return new Response(JSON.stringify({ code: "InvalidAction", message: `Unknown action: ${action}` }), { status: 400, headers });
+  }
+
+  // Founding CRM actions are platform administration. Invitation validation and
+  // acceptance are the only self-service actions and still require a valid
+  // authenticated Supabase user.
+  if (action !== "validate_invitation" && action !== "accept_invitation") {
+    try {
+      await requirePlatformAdmin(admin, user.id);
+    } catch {
+      return new Response(JSON.stringify({ code: "Forbidden", message: "Platform administrator access required" }), { status: 403, headers });
+    }
   }
 
   try {
@@ -676,8 +686,13 @@ serve(async (req: Request) => {
 
       case "accept_invitation": {
         const token = body.token as string;
-        const authUserId = body.authUserId as string;
-        if (!token || !authUserId) throw new Error("token and authUserId required");
+        if (!token) throw new Error("token required");
+        const authUserId = user.id;
+
+        // Never trust a caller-supplied user id for invitation acceptance.
+        if (body.authUserId && body.authUserId !== user.id) {
+          throw new Error("Authenticated user does not match invitation acceptance request");
+        }
 
         // Validate token
         const encoder = new TextEncoder();
@@ -700,13 +715,10 @@ serve(async (req: Request) => {
         const app = invitation.application as any;
 
         // Verify email ownership
-        const { data: authUser } = await admin
-          .from("users")
-          .select("email")
-          .eq("id", authUserId)
-          .single();
+        const { data: authUserResult, error: authUserErr } = await admin.auth.admin.getUserById(authUserId);
+        const authUser = authUserResult?.user;
 
-        if (!authUser) throw new Error("User not found");
+        if (authUserErr || !authUser) throw new Error("User not found");
         if (authUser.email?.toLowerCase() !== invitation.email_normalised) {
           throw new Error("Email does not match the approved application");
         }
@@ -773,8 +785,8 @@ serve(async (req: Request) => {
 
           if (memberErr) throw new Error(memberErr.message);
 
-          // Link user to garage
-          await admin.from("users").update({ garage_id: garageId }).eq("id", authUserId);
+          // garage_members is the canonical garage/role link. Do not mirror
+          // tenant identity into legacy users/profiles tables.
         }
 
         // Mark invitation as accepted
