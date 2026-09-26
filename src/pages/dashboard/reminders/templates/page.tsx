@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { listReminderTemplates, createReminderTemplate, updateReminderTemplate } from '@/lib/dataClientReminders';
 import { listCommunicationTemplates } from '@/lib/dataClient';
-import type { CommunicationTemplate, CommunicationTemplateType } from '@/types';
+import type { CommunicationChannel, CommunicationTemplate, CommunicationTemplateType } from '@/types';
 import { COMM_TEMPLATE_TYPE_LABELS, COMM_TEMPLATE_TYPES, CHANNEL_LABELS } from '@/types';
 import Button from '@/components/base/Button';
 import Input from '@/components/base/Input';
@@ -22,7 +22,7 @@ export default function ReminderTemplates() {
   const [saving, setSaving] = useState(false);
   const [filterType, setFilterType] = useState<string>('');
 
-  const [form, setForm] = useState({ templateType: 'mot_reminder' as CommunicationTemplateType, channel: 'email' as const, name: '', subject: '', body: '', enabled: true });
+  const [form, setForm] = useState({ templateType: 'mot_reminder' as CommunicationTemplateType, channel: 'email' as CommunicationChannel, name: '', subject: '', body: '', enabled: true });
 
   const garageId = user?.garageId || '';
 
