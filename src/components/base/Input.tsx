@@ -9,6 +9,7 @@ interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'>
   trailingIcon?: string;
   trailingElement?: ReactNode;
   inputClassName?: string;
+  inputSize?: 'sm' | 'md' | 'lg';
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -23,6 +24,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       trailingElement,
       className = '',
       inputClassName = '',
+      inputSize = 'md',
       id,
       disabled,
       type = 'text',
@@ -31,6 +33,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     ref
   ) => {
     const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+    const sizeClass = inputSize === 'sm' ? 'py-1.5 text-xs' : inputSize === 'lg' ? 'py-3 text-base' : 'py-2.5 text-sm';
 
     return (
       <div className={`flex flex-col gap-1.5 ${className}`}>
@@ -62,13 +65,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-describedby={
               error ? `${inputId}-error` : helpText ? `${inputId}-help` : undefined
             }
-            className={`w-full bg-background-50 border rounded-md text-sm text-foreground-900 placeholder:text-foreground-400 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 ${
+            className={`w-full bg-background-50 border rounded-md text-foreground-900 placeholder:text-foreground-400 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 ${
               error
                 ? 'border-accent-400 focus:ring-accent-300 focus:border-accent-500'
                 : 'border-background-300 focus:ring-primary-300 focus:border-primary-400'
             } ${
               disabled ? 'opacity-50 cursor-not-allowed bg-background-100' : ''
-            } ${leadingIcon ? 'pl-10' : 'pl-3'} ${trailingIcon || trailingElement ? 'pr-10' : 'pr-3'} py-2.5 ${inputClassName}`}
+            } ${leadingIcon ? 'pl-10' : 'pl-3'} ${trailingIcon || trailingElement ? 'pr-10' : 'pr-3'} py-2.5 ${sizeClass} ${inputClassName}`}
             {...props}
           />
           {trailingIcon && !trailingElement && (
