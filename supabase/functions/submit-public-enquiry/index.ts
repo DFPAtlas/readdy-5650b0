@@ -133,10 +133,10 @@ function validateFoundingApplication(body: Record<string, unknown>): { valid: bo
   if (!d.calls_per_weekday) errors.push("Calls per weekday is required.");
 
   const services = Array.isArray(body.services_offered) ? body.services_offered : [];
-  d.services_offered = JSON.stringify(services.filter((s: unknown) => typeof s === "string" && SERVICES_OFFERED.includes(s as string)));
+  d.services_offered = services.filter((s: unknown) => typeof s === "string" && SERVICES_OFFERED.includes(s as string));
 
   const tools = Array.isArray(body.current_tools) ? body.current_tools : [];
-  d.current_tools = JSON.stringify(tools.filter((s: unknown) => typeof s === "string").map((s: string) => s.slice(0, 80)));
+  d.current_tools = tools.filter((s: unknown) => typeof s === "string").map((s: string) => s.slice(0, 80));
 
   d.current_system_name = sanitizeString(body.current_system_name, 100) || null;
   d.current_system_duration = sanitizeString(body.current_system_duration, 50) || null;
@@ -155,7 +155,7 @@ function validateFoundingApplication(body: Record<string, unknown>): { valid: bo
   if (!d.can_import_data) errors.push("Data import capability is required.");
 
   const areas = Array.isArray(body.important_areas) ? body.important_areas : [];
-  d.important_areas = JSON.stringify(areas.filter((s: unknown) => typeof s === "string").map((s: string) => s.slice(0, 80)));
+  d.important_areas = areas.filter((s: unknown) => typeof s === "string").map((s: string) => s.slice(0, 80));
 
   if (areas.length < 3) errors.push("At least 3 important areas must be selected.");
 
@@ -203,9 +203,9 @@ function validateDemoRequest(body: Record<string, unknown>): { valid: boolean; e
   const interestAreas = Array.isArray(body.interest_areas) ? body.interest_areas : [];
   if (interestAreas.length === 0) errors.push("At least one area of interest must be selected.");
 
-  d.enquiry_data = JSON.stringify({
+  d.enquiry_data = {
     interest_areas: interestAreas.filter((s: unknown) => typeof s === "string").map((s: string) => s.slice(0, 80)),
-  });
+  };
 
   return { valid: errors.length === 0, errors, data: d };
 }
@@ -236,11 +236,11 @@ function validateSupportRequest(body: Record<string, unknown>): { valid: boolean
   if (!d.message) errors.push("Message is required.");
 
   d.enquiry_type = category;
-  d.enquiry_data = JSON.stringify({
+  d.enquiry_data = {
     subject,
     existing_customer: sanitizeString(body.existing_customer, 30) || null,
     account_email: sanitizeString(body.account_email, 254) || null,
-  });
+  };
 
   return { valid: errors.length === 0, errors, data: d };
 }
@@ -357,20 +357,29 @@ ${garageName ? `<p><strong>Garage:</strong> ${garageName}</p>` : ""}
 }
 
 serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+
+  if (!isAllowedOrigin(origin)) {
+    return new Response(JSON.stringify({ success: false, error: "Origin not allowed" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json", "Vary": "Origin" },
+    });
+  }
+
   if (req.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
       headers: {
-        "Access-Control-Allow-Origin": req.headers.get("origin") || "*",
+        "Access-Control-Allow-Origin": origin || "https://garageflow.uk",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type, X-Idempotency-Key",
         "Access-Control-Max-Age": "86400",
+        "Vary": "Origin",
       },
     });
   }
 
-  const origin = req.headers.get("origin");
-  const corsOrigin = isAllowedOrigin(origin) ? origin : "https://garageflow.uk";
+  const corsOrigin = origin || "https://garageflow.uk";
 
   const headers = {
     "Access-Control-Allow-Origin": corsOrigin,
