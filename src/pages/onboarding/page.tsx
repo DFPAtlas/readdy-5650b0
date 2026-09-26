@@ -35,7 +35,7 @@ import {
   REQUIRED_STEPS as REQUIRED_STEP_KEYS,
 } from '@/types/onboarding';
 
-const SUPABASE_FN = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/manage-onboarding';
+const SUPABASE_FN = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/manage-onboarding`;
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
