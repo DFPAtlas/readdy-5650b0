@@ -25,8 +25,6 @@ Deno.serve(async (req: Request) => {
   let body: any;
   try { body = await req.json(); } catch { return error("BODY", "Invalid JSON"); }
 
-  const { garageId: _, ...safeBody } = body;
-
   // Validate required fields
   if (!body.customerId || !body.title || !body.serviceType || !body.startsAt || !body.endsAt || body.durationMinutes == null) {
     return error("VALIDATION", "Missing required fields: customerId, title, serviceType, startsAt, endsAt, durationMinutes");
@@ -34,6 +32,7 @@ Deno.serve(async (req: Request) => {
   if (!SERVICE_TYPES.includes(body.serviceType)) return error("VALIDATION", "Invalid serviceType");
   if (body.priority && !PRIORITIES.includes(body.priority)) return error("VALIDATION", "Invalid priority");
   if (body.status && !STATUSES.includes(body.status)) return error("VALIDATION", "Invalid status");
+  if (body.source && !SOURCES.includes(body.source)) return error("VALIDATION", "Invalid source");
   const startsAt = new Date(body.startsAt);
   const endsAt = new Date(body.endsAt);
   if (isNaN(startsAt.getTime()) || isNaN(endsAt.getTime())) return error("VALIDATION", "Invalid date format");
