@@ -9,6 +9,7 @@ interface AlertProps {
   dismissible?: boolean;
   className?: string;
   inline?: boolean;
+  role?: React.AriaRole;
 }
 
 const variantStyles: Record<AlertVariant, { bg: string; border: string; icon: string; iconColor: string }> = {
@@ -51,6 +52,7 @@ export default function Alert({
   dismissible = false,
   className = '',
   inline = false,
+  role = 'alert',
 }: AlertProps) {
   const [dismissed, setDismissed] = useState(false);
 
@@ -63,7 +65,7 @@ export default function Alert({
       className={`flex items-start gap-3 rounded-lg border p-3.5 md:p-4 ${
         styles.bg
       } ${styles.border} ${inline ? '' : 'w-full'} ${className}`}
-      role="alert"
+      role={role}
     >
       <span className={`${styles.iconColor} mt-0.5 flex-shrink-0`}>
         <i className={`${styles.icon} text-lg`} aria-hidden="true"></i>
