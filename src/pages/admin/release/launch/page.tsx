@@ -805,7 +805,7 @@ function ConfigStatus({ label, status, ok }: { label: string; status: string; ok
   );
 }
 
-function ControlRow({ label, value, ok, note }: { label: string; value: string; ok: boolean; note?: string }) {
+function ControlRow({ label, value, ok = true, note }: { label: string; value: string; ok?: boolean; note?: string }) {
   return (
     <div className="flex items-center justify-between py-2 border-b border-background-100 last:border-0">
       <div>
