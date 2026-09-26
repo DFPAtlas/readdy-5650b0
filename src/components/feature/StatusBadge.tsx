@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 
-type StatusVariant = 'info' | 'positive' | 'warning' | 'urgent' | 'neutral';
+type StatusVariant = 'info' | 'positive' | 'warning' | 'urgent' | 'neutral' | 'negative';
 
 interface StatusBadgeProps {
   label: string;
@@ -17,6 +17,7 @@ const variantClasses: Record<StatusVariant, string> = {
   warning: 'bg-secondary-50 text-secondary-800',
   urgent: 'bg-accent-50 text-accent-700',
   neutral: 'bg-background-100 text-foreground-600',
+  negative: 'bg-accent-50 text-accent-700',
 };
 
 const iconMap: Record<string, string> = {
