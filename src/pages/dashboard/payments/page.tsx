@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useToast } from '@/components/feature/Toast';
 import Button from '@/components/base/Button';
 import Input from '@/components/base/Input';
-import type { Payment, PaymentAllocation, Invoice, Refund, InvoiceDispute, PaymentTimelineEntry } from '@/types/payments';
+import type { Payment } from '@/types';
 
 export default function CustomerPaymentsPage() {
   const { user } = useAuth();

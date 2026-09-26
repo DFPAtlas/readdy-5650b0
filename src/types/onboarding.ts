@@ -229,6 +229,8 @@ export const ONBOARDING_STEPS: OnboardingStepConfig[] = [
   { key: 'review_activate', label: 'Review & Activate', description: 'Confirm setup', required: true, estimatedMinutes: 2 },
 ];
 
+export const REQUIRED_STEPS: OnboardingStepKey[] = ONBOARDING_STEPS.filter((step) => step.required).map((step) => step.key);
+
 export const STEP_LABELS: Record<OnboardingStepKey, string> = {
   welcome: 'Welcome',
   garage_details: 'Garage Details',

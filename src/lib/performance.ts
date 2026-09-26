@@ -75,7 +75,7 @@ function observeLCP(): void {
     const observer = new PerformanceObserver((list) => {
       const entries = list.getEntries();
       if (entries.length > 0) {
-        const lastEntry = entries[entries.length - 1] as PerformanceEntry & { startTime: number };
+        const lastEntry = entries[entries.length - 1];
         lcpValue = lastEntry.startTime;
       }
     });
@@ -168,7 +168,7 @@ function observeINP(): void {
       }
     });
 
-    observer.observe({ type: 'event', buffered: true, durationThreshold: 16 });
+    observer.observe({ type: 'event', buffered: true } as any);
 
     const reportINP = () => {
       if (inpValue > 0) {

@@ -126,7 +126,7 @@ export async function buildErasureReview(requestId: string): Promise<{ reviews: 
   return callPrivacy({ action: 'build_erasure_review', requestId });
 }
 export async function decideErasureReview(reviewId: string, action: string, reason?: string): Promise<ErasureReview> {
-  return callPrivacy({ action: 'decide_erasure_review', reviewId, action, reason });
+  return callPrivacy({ action: 'decide_erasure_review', reviewId, decision: action, reason });
 }
 export async function approveErasure(requestId: string): Promise<{ executed: number; types: string[] }> {
   return callPrivacy({ action: 'approve_erasure', requestId });

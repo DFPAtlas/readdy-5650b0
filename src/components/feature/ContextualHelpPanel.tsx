@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { getSuggestedArticlesForRoute, HELP_CATEGORIES } from '@/data/helpArticles';
+import { getSuggestedArticlesForRoute } from '@/data/helpArticles';
+import { HELP_CATEGORIES } from '@/types/help';
 import GuidedTour from '@/components/feature/GuidedTour';
 import type { TourStep, HelpArticle } from '@/types/help';
 

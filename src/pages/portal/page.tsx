@@ -376,7 +376,7 @@ function PreferencesTab({ garage, portalData, onUpdate }: { garage: any; portalD
 
   async function handleSave() {
     if (!garage || !portalData.vehicles?.length) return;
-    const customerId = portalData.vehicles[0]?.customer_id;
+    const customerId = portalData.vehicles[0]?.customerId;
     if (!customerId) return;
     setSaving(true);
     try { await updateCommunicationPreferences(customerId, garage.id, form); await onUpdate(); }

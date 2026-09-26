@@ -109,6 +109,19 @@ export interface FinancialReportData {
   averageInvoiceValue: number;
   paidInvoices: number;
   unpaidInvoices: number;
+  invoices?: Array<{
+    id: string;
+    invoiceNumber: string;
+    customerName: string;
+    issueDate: string;
+    dueDate: string;
+    netTotalMinor: number;
+    vatTotalMinor: number;
+    grossTotalMinor: number;
+    amountPaidMinor: number;
+    balanceDueMinor: number;
+    status: string;
+  }>;
   revenueByServiceType: Array<{ label: string; value: number; count: number }>;
   revenueByPaymentMethod: Array<{ label: string; value: number; count: number }>;
   revenueByCustomerType: Array<{ label: string; value: number; count: number }>;

@@ -7,6 +7,8 @@ interface AuthContextType {
   session: Session | null;
   supabaseUser: User | null;
   gfUser: GFUser | null;
+  /** Backwards-compatible alias used throughout the existing UI. */
+  user: GFUser | null;
   loading: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -111,9 +113,9 @@ function mapMemberRole(memberRole: string): GFUser['role'] {
   switch (memberRole) {
     case 'owner': return 'owner';
     case 'manager': return 'manager';
+    case 'accountant': return 'accountant';
     case 'service_advisor':
     case 'technician':
-    case 'accountant':
       return 'staff';
     default: return 'staff';
   }
@@ -195,7 +197,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [supabaseUser, refreshProfileAndSet]);
 
   return (
-    <AuthContext.Provider value={{ session, supabaseUser, gfUser, loading, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{ session, supabaseUser, gfUser, user: gfUser, loading, signOut, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );

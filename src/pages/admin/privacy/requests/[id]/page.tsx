@@ -110,7 +110,7 @@ function OverviewTab({ req, data, busy, act }: { req: PrivacyRequest; data: any;
 
       <div className="bg-background-50 border border-background-200/70 rounded-xl p-5 space-y-4">
         <h2 className="text-sm font-semibold text-foreground-900">Workflow</h2>
-        <Select label="Status" options={STATUS_OPTIONS} value={status} onChange={(e) => setStatus(e.target.value)} />
+        <Select label="Status" options={STATUS_OPTIONS} value={status} onChange={(e) => setStatus(e.target.value as typeof status)} />
         {['refused', 'cancelled'].includes(status) && (
           <Input label="Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} />
         )}

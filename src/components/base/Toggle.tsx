@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 
 interface ToggleProps {
-  label: string;
+  label?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -12,7 +12,7 @@ interface ToggleProps {
 
 const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(
   ({ label, checked, onChange, disabled, helpText, className = '', id }, ref) => {
-    const toggleId = id || label.toLowerCase().replace(/\s+/g, '-');
+    const toggleId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
 
     return (
       <div className={`flex flex-col gap-0.5 ${className}`}>
@@ -38,7 +38,7 @@ const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(
               }`}
             />
           </button>
-          <span className="text-sm text-foreground-800 select-none">{label}</span>
+          {label && <span className="text-sm text-foreground-800 select-none">{label}</span>}
         </label>
         {helpText && (
           <p className="text-xs text-foreground-500 ml-12">{helpText}</p>

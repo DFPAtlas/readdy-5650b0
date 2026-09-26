@@ -1,10 +1,13 @@
 import { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import Button from '@/components/base/Button';
 
 interface EmptyStateProps {
   icon?: string;
   title: string;
   description?: string;
+  message?: string;
+  action?: { label: string; to: string };
   primaryAction?: { label: string; onClick: () => void };
   secondaryAction?: { label: string; onClick: () => void };
   className?: string;
@@ -15,6 +18,8 @@ export default function EmptyState({
   icon = 'ri-inbox-line',
   title,
   description,
+  message,
+  action,
   primaryAction,
   secondaryAction,
   className = '',
@@ -26,10 +31,13 @@ export default function EmptyState({
         <i className={`${icon} text-3xl text-foreground-400`} aria-hidden="true"></i>
       </div>
       <h3 className="text-base font-semibold text-foreground-800 font-heading">{title}</h3>
-      {description && (
-        <p className="text-sm text-foreground-500 mt-1.5 max-w-sm">{description}</p>
+      {(description || message) && (
+        <p className="text-sm text-foreground-500 mt-1.5 max-w-sm">{description || message}</p>
       )}
       <div className="flex items-center gap-3 mt-5">
+        {action && (
+          <Link to={action.to}><Button variant="primary" size="sm">{action.label}</Button></Link>
+        )}
         {primaryAction && (
           <Button variant="primary" size="sm" onClick={primaryAction.onClick}>
             {primaryAction.label}

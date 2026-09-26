@@ -314,7 +314,7 @@ serve(async (req) => {
     }
     if (action === "decide_erasure_review") {
       requirePrivacy();
-      const reviewId = body.reviewId; const actionVal = body.action; const reason = body.reason;
+      const reviewId = body.reviewId; const actionVal = body.decision; const reason = body.reason;
       if (!reviewId || !ERASURE_ACTIONS.includes(actionVal)) throw new Error("reviewId and valid action required");
       const { data: u } = await supabase.from("gf_erasure_reviews").update({ action: actionVal, reason: reason ?? null, decided_by: user.id, decided_at: iso }).eq("id", reviewId).eq("garage_id", garageId).select().single();
       await audit("privacy_erasure_review_decided", { review_id: reviewId, action: actionVal }); return ok(u);

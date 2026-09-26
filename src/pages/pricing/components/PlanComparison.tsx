@@ -112,19 +112,19 @@ export default function PlanComparison() {
                 <div
                   key={col.key}
                   className={`px-4 py-4 text-center ${
-                    col.highlight ? 'bg-primary-50/50' : ''
+                    ('highlight' in col && col.highlight) ? 'bg-primary-50/50' : ''
                   }`}
                 >
                   <span
                     className={`text-sm font-bold ${
-                      col.highlight
+                      ('highlight' in col && col.highlight)
                         ? 'text-primary-700'
                         : 'text-foreground-900'
                     }`}
                   >
                     {col.label}
                   </span>
-                  {col.highlight && (
+                  {('highlight' in col && col.highlight) && (
                     <span className="block text-[10px] font-semibold text-primary-600 uppercase tracking-wider mt-0.5">
                       Most Popular
                     </span>
@@ -159,7 +159,7 @@ export default function PlanComparison() {
                       <div
                         key={col.key}
                         className={`px-4 py-3.5 flex items-center justify-center ${
-                          col.highlight ? 'bg-primary-50/20' : ''
+                          ('highlight' in col && col.highlight) ? 'bg-primary-50/20' : ''
                         }`}
                       >
                         {renderValue(row[col.key])}

@@ -1,6 +1,6 @@
 // Core domain types for GarageFlow.
 
-export type Role = 'owner' | 'manager' | 'staff' | 'customer';
+export type Role = 'owner' | 'manager' | 'staff' | 'accountant' | 'customer';
 export type GarageRole = 'owner' | 'manager' | 'service_advisor' | 'technician' | 'reception' | 'accountant' | 'read_only';
 export type MemberStatus = 'invited' | 'active' | 'suspended' | 'removed' | 'expired';
 export type InvitationStatus = 'pending' | 'sent' | 'accepted' | 'expired' | 'revoked' | 'superseded' | 'failed';
@@ -89,7 +89,7 @@ export interface Customer {
 }
 
 export interface JobStatus {
-  value: 'booked' | 'in_progress' | 'awaiting_parts' | 'ready' | 'invoiced';
+  value: 'booked' | 'in_progress' | 'awaiting_parts' | 'ready' | 'invoiced' | 'completed' | 'cancelled';
   label: string;
 }
 
@@ -99,6 +99,8 @@ export const JOB_STATUSES: JobStatus['value'][] = [
   'awaiting_parts',
   'ready',
   'invoiced',
+  'completed',
+  'cancelled',
 ];
 
 export interface Job {
@@ -1015,6 +1017,8 @@ export interface PurchaseOrder {
   updatedAt: string;
   // Joined
   supplierName?: string;
+  supplier?: { name?: string } | null;
+  rejectionReason?: string | null;
   lines?: PurchaseOrderLine[];
 }
 
@@ -1683,6 +1687,7 @@ export interface AIReceptionistSettings {
   voicemailEnabled: boolean;
   followUpChannel: string;
   callSummaryEnabled: boolean;
+  phone_number_configured?: boolean;
   createdAt: string;
   updatedAt: string;
 }

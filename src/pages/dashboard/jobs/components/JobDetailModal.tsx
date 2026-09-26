@@ -13,7 +13,9 @@ const STATUS_LABEL: Record<Job['status'], string> = {
   in_progress: 'Repairing',
   awaiting_parts: 'Waiting for parts',
   ready: 'Ready for collection',
-  invoiced: 'Completed',
+  invoiced: 'Invoiced',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
 };
 
 interface JobDetailModalProps {

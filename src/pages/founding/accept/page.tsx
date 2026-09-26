@@ -5,7 +5,7 @@ import Button from '@/components/base/Button';
 import Input from '@/components/base/Input';
 import { supabase } from '@/lib/supabase';
 
-const SUPABASE_FN = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/manage-founding-applications';
+const SUPABASE_FN = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/manage-founding-applications`;
 
 type Stage = 'validating' | 'invalid' | 'confirm_email' | 'activating' | 'activated' | 'error';
 

@@ -12,9 +12,19 @@ serve(async (req: Request) => {
     const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
     if (authErr || !user) throw new Error('Unauthorised');
 
-    // Verify platform admin
-    const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).maybeSingle();
-    if (!profile || profile.role !== 'owner') throw new Error('Forbidden — platform admin required');
+    // Verify platform administration from the dedicated internal authority table.
+    // Garage ownership must never grant platform-wide operations access.
+    const { data: internalRole, error: roleErr } = await supabase
+      .from('internal_user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (
+      roleErr ||
+      (internalRole?.role !== 'platform_admin' && internalRole?.role !== 'platform_owner')
+    ) {
+      throw new Error('Forbidden — platform admin required');
+    }
 
     const body = await req.json();
     const { action, ...params } = body;

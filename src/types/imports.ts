@@ -66,6 +66,7 @@ export interface ImportBatch {
   idempotency_key: string | null;
   created_at: string;
   updated_at: string;
+  last_activity_at?: string | null;
 }
 
 export interface ImportRow {

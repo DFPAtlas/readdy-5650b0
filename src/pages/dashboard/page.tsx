@@ -128,7 +128,7 @@ export default function DashboardOverview() {
         const token = (await supabase.auth.getSession()).data.session?.access_token;
         if (!token) return;
 
-        const res = await fetch('https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/manage-onboarding', {
+        const res = await fetch(`${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/manage-onboarding`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({ action: 'get_onboarding_state' }),

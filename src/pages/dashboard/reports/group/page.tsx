@@ -73,7 +73,8 @@ export default function GroupReportsPage() {
           .gt('on_hand_milli', 0);
 
         const stockValueMinor = (stock || []).reduce((s, sb) => {
-          const cost = sb.parts?.average_cost_minor || 0;
+          const partRow = Array.isArray(sb.parts) ? sb.parts[0] : sb.parts;
+          const cost = partRow?.average_cost_minor || 0;
           return s + ((sb.on_hand_milli * cost) / 1000);
         }, 0);
 

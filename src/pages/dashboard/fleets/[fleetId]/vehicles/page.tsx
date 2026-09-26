@@ -4,7 +4,8 @@ import { listFleetVehicles, addFleetVehicle, listVehicles } from '@/lib/dataClie
 import { PageLoading } from '@/components/feature/LoadingState';
 import ErrorState from '@/components/feature/ErrorState';
 import EmptyState from '@/components/feature/EmptyState';
-import type { FleetVehicle, Vehicle } from '@/types';
+import type { Vehicle } from '@/types';
+import type { FleetVehicle } from '@/types/fleet';
 import { FLEET_VEHICLE_STATUS_LABELS } from '@/types/fleet';
 
 export default function FleetVehiclesPage() {

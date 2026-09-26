@@ -107,10 +107,10 @@ function buildLaunchDashboard(): LaunchDashboardData {
   let recommendationReason: string;
 
   if (hasDecisionNoGo) {
-    recommendation = 'NO-GO';
+    recommendation = 'NO_GO';
     recommendationReason = 'Latest release decision is NO-GO. 10 blocking conditions prevent launch: critical webhook bug, 7 failed/untested launch gates, no restore drill, no production domain config, no external monitoring, no verified auth, no verified payments, no confirmed rollback.';
   } else if (blockingCount > 5) {
-    recommendation = 'NO-GO';
+    recommendation = 'NO_GO';
     recommendationReason = `${blockingCount} blocking conditions prevent launch.`;
   } else if (blockingCount > 0) {
     recommendation = 'HOLD';
@@ -137,7 +137,7 @@ function buildLaunchDashboard(): LaunchDashboardData {
 
   const unassignedOwners = owners.filter(o => !o.assigned).length;
 
-  if (unassignedOwners > 0 && recommendation !== 'NO-GO') {
+  if (unassignedOwners > 0 && recommendation !== 'NO_GO') {
     recommendation = 'HOLD';
     recommendationReason = `${unassignedOwners} launch ownership roles are unassigned. All roles must have named owners before proceeding.`;
   }
@@ -805,7 +805,7 @@ function ConfigStatus({ label, status, ok }: { label: string; status: string; ok
   );
 }
 
-function ControlRow({ label, value, ok, note }: { label: string; value: string; ok: boolean; note?: string }) {
+function ControlRow({ label, value, ok = true, note }: { label: string; value: string; ok?: boolean; note?: string }) {
   return (
     <div className="flex items-center justify-between py-2 border-b border-background-100 last:border-0">
       <div>

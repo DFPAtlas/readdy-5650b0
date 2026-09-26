@@ -57,19 +57,19 @@ export default function XeroMappingPage() {
       ];
 
       // Pre-fill from existing mappings
-      for (const m of existing) {
-        const entry = existing.find((e) => e.localKey === m.local_key);
+      for (const m of mappingData) {
+        const entry = existing.find((e) => e.localKey === m.localKey);
         if (entry) {
-          entry.externalId = m.external_id || '';
-          entry.externalCode = m.external_code || '';
-          entry.externalNameSnapshot = m.external_name_snapshot || '';
+          entry.externalId = m.externalId || '';
+          entry.externalCode = m.externalCode || '';
+          entry.externalNameSnapshot = m.externalNameSnapshot || '';
         }
       }
 
       setMappings(mappingData.length > 0 ? existing.map((e) => {
-        const found = mappingData.find((m: AccountingMapping) => m.local_key === e.localKey);
-        if (found && found.external_id) {
-          return { ...e, externalId: found.external_id, externalCode: found.external_code || '', externalNameSnapshot: found.external_name_snapshot || '' };
+        const found = mappingData.find((m: AccountingMapping) => m.localKey === e.localKey);
+        if (found && found.externalId) {
+          return { ...e, externalId: found.externalId, externalCode: found.externalCode || '', externalNameSnapshot: found.externalNameSnapshot || '' };
         }
         return e;
       }) : existing);
