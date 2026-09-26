@@ -3,7 +3,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY")!;
 const RESEND_DOMAIN = Deno.env.get("RESEND_FROM_DOMAIN")!;
-const PUBLIC_URL = Deno.env.get("GARAGEFLOW_PUBLIC_URL") || "https://garageflow.co.uk";
+const PUBLIC_URL = Deno.env.get("GARAGEFLOW_PUBLIC_URL") || "https://garageflow.uk";
 
 const LIMITS: Record<string, number> = { starter: 2, workshop: 8, workshop_founding: 8, pro: 999, network: 999 };
 const VALID_ROLES = ["manager", "service_advisor", "technician", "accountant"];
