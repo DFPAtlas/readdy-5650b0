@@ -15,6 +15,8 @@ const COLUMN_COLORS: Record<Job['status'], string> = {
   awaiting_parts: 'bg-secondary-50/70',
   ready: 'bg-accent-50/60',
   invoiced: 'bg-background-100/70',
+  completed: 'bg-primary-50/60',
+  cancelled: 'bg-accent-50/60',
 };
 
 const COLUMN_HEADER_DOT: Record<Job['status'], string> = {
@@ -23,6 +25,8 @@ const COLUMN_HEADER_DOT: Record<Job['status'], string> = {
   awaiting_parts: 'bg-secondary-400',
   ready: 'bg-accent-400',
   invoiced: 'bg-foreground-400',
+  completed: 'bg-primary-400',
+  cancelled: 'bg-accent-400',
 };
 
 interface KanbanBoardProps {
