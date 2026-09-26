@@ -330,7 +330,7 @@ export default function GarageSuccessWorkspace() {
                   )}
                   <div className="mt-4 space-y-2">
                     {['adoption', 'onboarding', 'support', 'feedback', 'billing'].map(comp => {
-                      const val = (latestHealth as Record<string, number | null>)[`${comp}_component`];
+                      const val = (latestHealth as unknown as Record<string, number | null>)[`${comp}_component`];
                       return val !== null && val !== undefined ? (
                         <div key={comp} className="flex items-center gap-2">
                           <span className="text-xs text-foreground-500 w-20 capitalize">{comp}</span>
