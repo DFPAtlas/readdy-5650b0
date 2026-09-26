@@ -1,14 +1,14 @@
-import { InputHTMLAttributes, forwardRef } from 'react';
+import { InputHTMLAttributes, ReactNode, forwardRef } from 'react';
 
 interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
-  label: string;
+  label: ReactNode;
   helpText?: string;
   error?: string;
 }
 
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ({ label, helpText, error, className = '', id, disabled, ...props }, ref) => {
-    const cbId = id || label.toLowerCase().replace(/\s+/g, '-');
+    const cbId = id;
 
     return (
       <div className={`flex flex-col gap-0.5 ${className}`}>
