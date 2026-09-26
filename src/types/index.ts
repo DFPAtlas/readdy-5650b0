@@ -89,14 +89,31 @@ export interface Customer {
 }
 
 export interface JobStatus {
-  value: 'booked' | 'in_progress' | 'awaiting_parts' | 'ready' | 'invoiced' | 'completed' | 'cancelled';
+  value:
+    | 'booked'
+    | 'draft'
+    | 'ready_to_start'
+    | 'in_progress'
+    | 'paused'
+    | 'awaiting_approval'
+    | 'awaiting_parts'
+    | 'quality_check'
+    | 'ready'
+    | 'invoiced'
+    | 'completed'
+    | 'cancelled';
   label: string;
 }
 
 export const JOB_STATUSES: JobStatus['value'][] = [
   'booked',
+  'draft',
+  'ready_to_start',
   'in_progress',
+  'paused',
+  'awaiting_approval',
   'awaiting_parts',
+  'quality_check',
   'ready',
   'invoiced',
   'completed',
