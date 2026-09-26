@@ -36,12 +36,14 @@ export default function ProtectedRoute({ children, allowedRoles, redirectTo }: P
 
     setPlatformAdminState('checking');
 
-    supabase
-      .from('internal_user_roles')
-      .select('role')
-      .eq('user_id', session.user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('internal_user_roles')
+          .select('role')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+
         if (cancelled) return;
         if (error) {
           setPlatformAdminState('denied');
@@ -52,10 +54,10 @@ export default function ProtectedRoute({ children, allowedRoles, redirectTo }: P
         setPlatformAdminState(
           role === 'platform_admin' || role === 'platform_owner' ? 'allowed' : 'denied',
         );
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setPlatformAdminState('denied');
-      });
+      }
+    })();
 
     return () => {
       cancelled = true;
