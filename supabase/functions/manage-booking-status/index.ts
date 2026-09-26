@@ -9,7 +9,6 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
   ready: ["completed"],
 };
 const BOOKING_ROLES = ["owner","manager","service_advisor"];
-const TECH_ONLY = ["arrived"];
 
 function error(code: string, msg: string, status = 400) {
   return new Response(JSON.stringify({ code, message: msg }), { status, headers: { "Content-Type": "application/json" } });

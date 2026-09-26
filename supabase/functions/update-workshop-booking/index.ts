@@ -1,6 +1,8 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const STATUSES = ["provisional","confirmed","arrived","in_progress","awaiting_parts","ready","completed","cancelled","no_show"];
+const SERVICE_TYPES = ["mot","interim_service","full_service","major_service","diagnostic","repair","tyres","air_con","electrical","inspection","recall_warranty","other"];
+const PRIORITIES = ["normal","urgent","vehicle_off_road"];
 const BOOKING_ROLES = ["owner","manager","service_advisor"];
 
 function error(code: string, msg: string, status = 400) {
@@ -22,6 +24,9 @@ Deno.serve(async (req: Request) => {
   let body: any;
   try { body = await req.json(); } catch { return error("BODY", "Invalid JSON"); }
   if (!body.bookingId) return error("VALIDATION", "bookingId is required");
+  if (body.serviceType !== undefined && !SERVICE_TYPES.includes(body.serviceType)) return error("VALIDATION", "Invalid serviceType");
+  if (body.priority !== undefined && !PRIORITIES.includes(body.priority)) return error("VALIDATION", "Invalid priority");
+  if (body.durationMinutes !== undefined && body.durationMinutes <= 0) return error("VALIDATION", "durationMinutes must be positive");
 
   // Get actor membership
   const { data: actor } = await adminClient.from("garage_members")
@@ -95,6 +100,15 @@ Deno.serve(async (req: Request) => {
     eventMeta.technician_changed = true;
   }
   if (body.additionalTechnicianMemberId !== undefined) {
+    if (body.additionalTechnicianMemberId) {
+      const { data: tech } = await adminClient.from("garage_members")
+        .select("id,role,status")
+        .eq("id", body.additionalTechnicianMemberId)
+        .eq("garage_id", actor.garage_id)
+        .eq("status", "active")
+        .maybeSingle();
+      if (!tech) return error("VALIDATION", "Additional technician not found or inactive");
+    }
     updates.additional_technician_member_id = body.additionalTechnicianMemberId;
   }
 
