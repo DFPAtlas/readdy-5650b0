@@ -3,7 +3,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY")!;
 const RESEND_DOMAIN = Deno.env.get("RESEND_FROM_DOMAIN")!;
-const PUBLIC_URL = Deno.env.get("GARAGEFLOW_PUBLIC_URL") || "https://garageflow.co.uk";
+const PUBLIC_URL = Deno.env.get("GARAGEFLOW_PUBLIC_URL") || "https://garageflow.uk";
 
 function label(r: string) { return { owner: "Owner", manager: "Manager", service_advisor: "Service Adviser", technician: "Technician", accountant: "Accountant" }[r] || r; }
 function summary(r: string) { return { manager: "Operational dashboard access.", service_advisor: "Customer-facing access to bookings and invoices.", technician: "Workshop access to view assigned jobs.", accountant: "Read-only access to invoices and financial exports." }[r] || ""; }
