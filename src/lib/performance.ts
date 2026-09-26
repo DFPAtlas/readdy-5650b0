@@ -168,7 +168,7 @@ function observeINP(): void {
       }
     });
 
-    observer.observe({ type: 'event', buffered: true } as PerformanceObserverInit);
+    observer.observe({ type: 'event', buffered: true } as any);
 
     const reportINP = () => {
       if (inpValue > 0) {
