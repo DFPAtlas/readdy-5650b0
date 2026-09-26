@@ -79,6 +79,9 @@ export default function FoundingApplicationsBoard() {
 
   useEffect(() => { fetchOnboardingStats(); }, [fetchOnboardingStats]);
 
+  const applications = data?.applications ?? [];
+  const summary = data?.summary;
+
   // Derive onboarding stats from application statuses
   const onboardingSummary = {
     notStarted: applications.filter(a => a.status === 'activated').length,
@@ -86,9 +89,6 @@ export default function FoundingApplicationsBoard() {
     completed: applications.filter(a => a.status === 'active').length,
     totalActive: applications.filter(a => ['activated', 'onboarding', 'active'].includes(a.status)).length,
   };
-
-  const applications = data?.applications ?? [];
-  const summary = data?.summary;
 
   const filtered = applications
     .filter((a) => {
