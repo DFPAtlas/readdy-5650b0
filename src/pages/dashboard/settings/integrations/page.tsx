@@ -73,7 +73,7 @@ function ProvidersTab({ providers, health }: { providers: ProviderCardStatus[]; 
         {INTEGRATION_PROVIDERS.map((p) => {
           const accountingProvider = providers.find((ap) => ap.provider === (p.key === 'xero' ? 'xero' : p.key));
           const cardStatus = (p.key === 'xero' || p.key === 'stripe') ? (accountingProvider?.status || 'not_connected') : 'not_connected';
-          const connected = cardStatus === 'connected' || cardStatus === 'active';
+          const connected = cardStatus === 'connected';
 
           return (
             <div key={p.key} className="rounded-lg border border-background-200 bg-background-50 p-5 flex flex-col">
