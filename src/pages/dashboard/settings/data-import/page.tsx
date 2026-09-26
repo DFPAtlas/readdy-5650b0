@@ -16,7 +16,7 @@ import {
   generateCsvFilename,
 } from '@/types/imports';
 
-const SUPABASE_FN = 'https://zjqftnkrmqhmbrtkvafy.supabase.co/functions/v1/manage-data-imports';
+const SUPABASE_FN = `${import.meta.env.VITE_PUBLIC_SUPABASE_URL}/functions/v1/manage-data-imports`;
 
 export default function DataImportCentre() {
   const { user } = useAuth();
