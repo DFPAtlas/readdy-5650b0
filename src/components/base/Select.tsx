@@ -1,11 +1,12 @@
-import { forwardRef, SelectHTMLAttributes } from 'react';
+import { forwardRef, SelectHTMLAttributes, ReactNode } from 'react';
 
 interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
   label?: string;
   helpText?: string;
   error?: string;
   required?: boolean;
-  options: { value: string; label: string; disabled?: boolean }[];
+  options?: { value: string; label: string; disabled?: boolean }[];
+  children?: ReactNode;
   placeholder?: string;
 }
 
@@ -16,7 +17,8 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       helpText,
       error,
       required,
-      options,
+      options = [],
+      children,
       placeholder,
       className = '',
       id,
@@ -57,11 +59,13 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
                 {placeholder}
               </option>
             )}
-            {options.map((opt) => (
-              <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-                {opt.label}
-              </option>
-            ))}
+            {options.length > 0
+              ? options.map((opt) => (
+                  <option key={opt.value} value={opt.value} disabled={opt.disabled}>
+                    {opt.label}
+                  </option>
+                ))
+              : children}
           </select>
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground-400 pointer-events-none">
             <i className="ri-arrow-down-s-line text-base" aria-hidden="true"></i>
