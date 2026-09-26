@@ -126,6 +126,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
           joinedAt: loc.joined_at,
           createdAt: loc.created_at,
           garageName: loc.garages?.name,
+          timezone: loc.timezone || 'Europe/London',
         }));
 
       const accessibleBranches = branches.filter((b) =>
