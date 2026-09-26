@@ -69,7 +69,7 @@ export default function XeroMappingPage() {
       setMappings(mappingData.length > 0 ? existing.map((e) => {
         const found = mappingData.find((m: AccountingMapping) => m.localKey === e.localKey);
         if (found && found.externalId) {
-          return { ...e, externalId: found.external_id, externalCode: found.externalCode || '', externalNameSnapshot: found.externalNameSnapshot || '' };
+          return { ...e, externalId: found.externalId, externalCode: found.externalCode || '', externalNameSnapshot: found.externalNameSnapshot || '' };
         }
         return e;
       }) : existing);
