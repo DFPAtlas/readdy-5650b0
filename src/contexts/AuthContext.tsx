@@ -115,7 +115,9 @@ function mapMemberRole(memberRole: string): GFUser['role'] {
     case 'manager': return 'manager';
     case 'service_advisor':
     case 'technician':
-    case 'accountant':
+    case 'accountant': return 'accountant';
+    case 'service_advisor':
+    case 'technician':
       return 'staff';
     default: return 'staff';
   }
