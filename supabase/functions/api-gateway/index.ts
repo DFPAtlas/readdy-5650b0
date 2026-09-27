@@ -48,7 +48,14 @@ Deno.serve(async (req: Request) => {
 
     const correlationId = req.headers.get("x-correlation-id") || crypto.randomUUID();
     const url = new URL(req.url);
-    const path = url.pathname.replace(/^\/api\/v1\//, "");
+    // Supabase invokes Edge Functions under /functions/v1/<function-name>/...
+    // so req.url does not necessarily begin with /api/v1/. Resolve the API
+    // path from the marker wherever it appears and fail closed otherwise.
+    const apiMarker = "/api/v1/";
+    const apiMarkerIndex = url.pathname.indexOf(apiMarker);
+    const path = apiMarkerIndex >= 0
+      ? url.pathname.slice(apiMarkerIndex + apiMarker.length)
+      : "";
 
     // ---- Extract API key ----
     const apiKeyHeader = req.headers.get("x-garageflow-api-key") || req.headers.get("apikey") || "";
