@@ -118,7 +118,7 @@ Deno.serve(async (req: Request) => {
       const status = url.searchParams.get("status") || "";
 
       let query = supabase.from("customers").select("*", { count: "exact" }).eq("garage_id", garageId);
-      if (search) query = query.or(`first_name.ilike.%${search}%,last_name.ilike.%${search}%,email.ilike.%${search}%`);
+      if (search) query = query.or(`first_name.ilike.%${search}%,last_name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
       if (status) query = query.eq("status", status);
       query = query.order("last_name", { ascending: true }).range(offset, offset + perPage - 1);
       const { data, error, count } = await query;
@@ -149,6 +149,44 @@ Deno.serve(async (req: Request) => {
     }
 
     // ---- BOOKINGS ----
+    if (path === "bookings/availability" && method === "GET") {
+      if (!scopes.includes("bookings:read")) {
+        return new Response(JSON.stringify({ error: "Insufficient scope: bookings:read required" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      const date = (url.searchParams.get("date") || "").trim();
+      const durationMinutes = Number(url.searchParams.get("duration_minutes") || "60");
+      const intervalMinutes = Number(url.searchParams.get("interval_minutes") || "30");
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return new Response(JSON.stringify({ error: "date must be YYYY-MM-DD" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+      if (!Number.isInteger(durationMinutes) || durationMinutes <= 0 || durationMinutes > 1440) {
+        return new Response(JSON.stringify({ error: "duration_minutes must be an integer between 1 and 1440" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+      if (!Number.isInteger(intervalMinutes) || intervalMinutes < 5 || intervalMinutes > 240) {
+        return new Response(JSON.stringify({ error: "interval_minutes must be an integer between 5 and 240" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      const { data, error } = await supabase.rpc("garageflow_booking_availability", {
+        p_garage_id: garageId,
+        p_date: date,
+        p_duration_minutes: durationMinutes,
+        p_interval_minutes: intervalMinutes,
+      });
+      if (error) {
+        return new Response(JSON.stringify({ error: "Availability unavailable", detail: error.message }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      return new Response(JSON.stringify({
+        data: data || [],
+        date,
+        duration_minutes: durationMinutes,
+        interval_minutes: intervalMinutes,
+        authoritative: true,
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+    }
+
     if (path === "bookings" && method === "GET") {
       if (!scopes.includes("bookings:read")) {
         return new Response(JSON.stringify({ error: "Insufficient scope: bookings:read required" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
@@ -162,9 +200,9 @@ Deno.serve(async (req: Request) => {
 
       let query = supabase.from("workshop_bookings").select("*", { count: "exact" }).eq("garage_id", garageId);
       if (status) query = query.eq("status", status);
-      if (dateFrom) query = query.gte("booking_date", dateFrom);
-      if (dateTo) query = query.lte("booking_date", dateTo);
-      query = query.order("booking_date", { ascending: true }).range(offset, offset + perPage - 1);
+      if (dateFrom) query = query.gte("starts_at", dateFrom);
+      if (dateTo) query = query.lte("starts_at", dateTo);
+      query = query.order("starts_at", { ascending: true }).range(offset, offset + perPage - 1);
       const { data, error, count } = await query;
       if (error) throw error;
       return new Response(JSON.stringify({ data, pagination: { page, per_page: perPage, total: count, total_pages: Math.ceil((count || 0) / perPage) } }), { headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
@@ -174,31 +212,86 @@ Deno.serve(async (req: Request) => {
       if (!scopes.includes("bookings:write")) {
         return new Response(JSON.stringify({ error: "Insufficient scope: bookings:write required" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
       }
-      const idempotencyKey = req.headers.get("x-idempotency-key") || "";
+
+      const idempotencyKey = (req.headers.get("x-idempotency-key") || "").trim();
       let payload: any;
-      try { payload = await req.json(); } catch { return new Response(JSON.stringify({ error: "Invalid JSON body" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } }); }
-
-      // Only allow create booking request — not full financial or stock operations
-      if (!payload.vehicle_id || !payload.booking_date) {
-        return new Response(JSON.stringify({ error: "vehicle_id and booking_date are required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      try {
+        payload = await req.json();
+      } catch {
+        return new Response(JSON.stringify({ error: "Invalid JSON body" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
       }
 
-      // Verify vehicle belongs to this garage
-      const { data: vehicle } = await supabase.from("vehicles").select("id").eq("id", payload.vehicle_id).eq("garage_id", garageId).single();
-      if (!vehicle) {
-        return new Response(JSON.stringify({ error: "Vehicle not found or not in your garage" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      const required = ["customer_id", "vehicle_id", "service_type", "starts_at", "ends_at", "duration_minutes", "title"];
+      const missing = required.filter((field) => payload[field] === undefined || payload[field] === null || payload[field] === "");
+      if (missing.length) {
+        return new Response(JSON.stringify({ error: `Missing required field(s): ${missing.join(", ")}` }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
       }
 
+      const startAt = new Date(payload.starts_at);
+      const endAt = new Date(payload.ends_at);
+      const durationMinutes = Number(payload.duration_minutes);
+      if (!Number.isFinite(startAt.getTime()) || !Number.isFinite(endAt.getTime()) || endAt <= startAt || !Number.isInteger(durationMinutes) || durationMinutes <= 0) {
+        return new Response(JSON.stringify({ error: "Invalid booking time or duration" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      const allowedServiceTypes = new Set([
+        "mot", "interim_service", "full_service", "major_service", "diagnostic", "repair",
+        "tyres", "air_con", "electrical", "inspection", "recall_warranty", "other",
+      ]);
+      if (!allowedServiceTypes.has(String(payload.service_type))) {
+        return new Response(JSON.stringify({ error: "Invalid service_type" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      const { data: customer } = await supabase.from("customers")
+        .select("id").eq("id", payload.customer_id).eq("garage_id", garageId).single();
+      if (!customer) {
+        return new Response(JSON.stringify({ error: "Customer not found or not in your garage" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      const { data: vehicle } = await supabase.from("vehicles")
+        .select("id,customer_id").eq("id", payload.vehicle_id).eq("garage_id", garageId).single();
+      if (!vehicle || vehicle.customer_id !== payload.customer_id) {
+        return new Response(JSON.stringify({ error: "Vehicle not found, not in your garage, or not linked to this customer" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      if (!apiKey.created_by) {
+        return new Response(JSON.stringify({ error: "API key has no creating user; cannot attribute booking audit actor" }), { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      if (idempotencyKey) {
+        const { data: existing } = await supabase.from("workshop_bookings")
+          .select("id,starts_at,ends_at,status,created_at")
+          .eq("garage_id", garageId)
+          .eq("idempotency_key", idempotencyKey)
+          .maybeSingle();
+        if (existing) {
+          return new Response(JSON.stringify({ data: existing, idempotent_replay: true }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+        }
+      }
+
+      const source = payload.source === "ai_receptionist" ? "ai_receptionist" : "online_booking";
       const { data: booking, error: insertError } = await supabase.from("workshop_bookings").insert({
         garage_id: garageId,
         branch_id: branchId || null,
+        customer_id: payload.customer_id,
         vehicle_id: payload.vehicle_id,
-        customer_id: payload.customer_id || null,
-        booking_date: payload.booking_date,
-        description: payload.description || "API booking",
-        status: "pending",
+        title: String(payload.title).slice(0, 200),
+        service_type: payload.service_type,
+        customer_description: payload.customer_description ? String(payload.customer_description).slice(0, 2000) : null,
+        status: "provisional",
+        priority: "normal",
+        starts_at: payload.starts_at,
+        ends_at: payload.ends_at,
+        duration_minutes: durationMinutes,
+        waiting_customer: Boolean(payload.waiting_customer),
+        courtesy_car_requested: Boolean(payload.courtesy_car_requested),
+        collection_required: Boolean(payload.collection_required),
+        diagnosis_authorised: Boolean(payload.diagnosis_authorised),
+        source,
+        created_by_user_id: apiKey.created_by,
         idempotency_key: idempotencyKey || null,
-      }).select("id, booking_date, status, created_at").single();
+      }).select("id,starts_at,ends_at,status,service_type,source,created_at").single();
+
       if (insertError) throw insertError;
 
       return new Response(JSON.stringify({ data: booking }), { status: 201, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
