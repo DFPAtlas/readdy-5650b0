@@ -1104,7 +1104,7 @@ function toCamelInvoice(row: Record<string, any>): Invoice {
 }
 
 export async function listInvoices(garageId: string, filters?: { status?: string; search?: string; dateFrom?: string; dateTo?: string }): Promise<Invoice[]> {
-  let q = supabase.from('invoices').select('*, jobs(job_number), quotes(quote_number)').eq('garage_id', garageId);
+  let q = supabase.from('invoices').select('*, jobs(job_number)').eq('garage_id', garageId);
   if (filters?.status) q = q.eq('status', filters.status);
   if (filters?.dateFrom) q = q.gte('issue_date', filters.dateFrom);
   if (filters?.dateTo) q = q.lte('issue_date', filters.dateTo);
@@ -1116,7 +1116,7 @@ export async function listInvoices(garageId: string, filters?: { status?: string
 }
 
 export async function getInvoice(garageId: string, invoiceId: string): Promise<Invoice | null> {
-  const { data, error } = await supabase.from('invoices').select('*, jobs(job_number), quotes(quote_number)').eq('garage_id', garageId).eq('id', invoiceId).maybeSingle();
+  const { data, error } = await supabase.from('invoices').select('*, jobs(job_number)').eq('garage_id', garageId).eq('id', invoiceId).maybeSingle();
   if (error) throw new Error('Failed to get invoice: ' + error.message);
   return data ? toCamelInvoice(data) : null;
 }
