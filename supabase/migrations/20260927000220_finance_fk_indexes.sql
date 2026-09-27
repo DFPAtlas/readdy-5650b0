@@ -1,0 +1,9 @@
+create index if not exists credit_note_lines_credit_note_idx on public.credit_note_line_items(credit_note_id);
+create index if not exists credit_note_lines_garage_idx on public.credit_note_line_items(garage_id);
+create index if not exists credit_note_lines_invoice_line_idx on public.credit_note_line_items(invoice_line_id);
+create index if not exists credit_notes_customer_idx on public.credit_notes(customer_id);
+create index if not exists credit_notes_vehicle_idx on public.credit_notes(vehicle_id);
+create index if not exists invoice_events_garage_idx on public.invoice_events(garage_id);
+create index if not exists invoice_line_items_garage_idx on public.invoice_line_items(garage_id);
+create index if not exists payment_allocations_garage_idx on public.payment_allocations(garage_id);
+create index if not exists payments_customer_idx on public.payments(customer_id);
