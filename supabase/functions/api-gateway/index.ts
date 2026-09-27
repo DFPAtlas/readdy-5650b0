@@ -149,6 +149,44 @@ Deno.serve(async (req: Request) => {
     }
 
     // ---- BOOKINGS ----
+    if (path === "bookings/availability" && method === "GET") {
+      if (!scopes.includes("bookings:read")) {
+        return new Response(JSON.stringify({ error: "Insufficient scope: bookings:read required" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      const date = (url.searchParams.get("date") || "").trim();
+      const durationMinutes = Number(url.searchParams.get("duration_minutes") || "60");
+      const intervalMinutes = Number(url.searchParams.get("interval_minutes") || "30");
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return new Response(JSON.stringify({ error: "date must be YYYY-MM-DD" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+      if (!Number.isInteger(durationMinutes) || durationMinutes <= 0 || durationMinutes > 1440) {
+        return new Response(JSON.stringify({ error: "duration_minutes must be an integer between 1 and 1440" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+      if (!Number.isInteger(intervalMinutes) || intervalMinutes < 5 || intervalMinutes > 240) {
+        return new Response(JSON.stringify({ error: "interval_minutes must be an integer between 5 and 240" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      const { data, error } = await supabase.rpc("garageflow_booking_availability", {
+        p_garage_id: garageId,
+        p_date: date,
+        p_duration_minutes: durationMinutes,
+        p_interval_minutes: intervalMinutes,
+      });
+      if (error) {
+        return new Response(JSON.stringify({ error: "Availability unavailable", detail: error.message }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+      }
+
+      return new Response(JSON.stringify({
+        data: data || [],
+        date,
+        duration_minutes: durationMinutes,
+        interval_minutes: intervalMinutes,
+        authoritative: true,
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
+    }
+
     if (path === "bookings" && method === "GET") {
       if (!scopes.includes("bookings:read")) {
         return new Response(JSON.stringify({ error: "Insufficient scope: bookings:read required" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
@@ -162,9 +200,9 @@ Deno.serve(async (req: Request) => {
 
       let query = supabase.from("workshop_bookings").select("*", { count: "exact" }).eq("garage_id", garageId);
       if (status) query = query.eq("status", status);
-      if (dateFrom) query = query.gte("booking_date", dateFrom);
-      if (dateTo) query = query.lte("booking_date", dateTo);
-      query = query.order("booking_date", { ascending: true }).range(offset, offset + perPage - 1);
+      if (dateFrom) query = query.gte("starts_at", dateFrom);
+      if (dateTo) query = query.lte("starts_at", dateTo);
+      query = query.order("starts_at", { ascending: true }).range(offset, offset + perPage - 1);
       const { data, error, count } = await query;
       if (error) throw error;
       return new Response(JSON.stringify({ data, pagination: { page, per_page: perPage, total: count, total_pages: Math.ceil((count || 0) / perPage) } }), { headers: { ...corsHeaders, "Content-Type": "application/json", "x-correlation-id": correlationId } });
