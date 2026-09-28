@@ -31,7 +31,7 @@ serve(async (req) => {
       .from("processed_webhook_events")
       .upsert(
         {
-          garage_id: garageId ?? "00000000-0000-0000-0000-000000000000",
+          garage_id: garageId ?? null,
           provider: "stripe",
           event_id: event.id,
           event_type: event.type,
