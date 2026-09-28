@@ -1245,7 +1245,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/garage-entitlements",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminGarageEntitlements />
         </DashboardLayout>
@@ -1325,7 +1325,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/garage-groups",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminGarageGroupsPage />
         </DashboardLayout>
@@ -1347,7 +1347,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/billing",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminBillingPage />
         </DashboardLayout>
@@ -1357,7 +1357,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/billing/garages/:garageId",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminGarageBillingPage />
         </DashboardLayout>
@@ -1367,7 +1367,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/billing/plans",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminBillingPlans />
         </DashboardLayout>
@@ -1377,7 +1377,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/billing/events",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminBillingEvents />
         </DashboardLayout>
@@ -1387,7 +1387,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/team-access",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminTeamAccessPage />
         </DashboardLayout>
@@ -1397,7 +1397,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/customer-payments",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminCustomerPayments />
         </DashboardLayout>
@@ -1407,7 +1407,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/reminder-operations",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminReminderOperations />
         </DashboardLayout>
@@ -1537,7 +1537,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/networks",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminNetworksPage />
         </DashboardLayout>
@@ -1547,7 +1547,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/networks/:organisationId",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminNetworkDetailPage />
         </DashboardLayout>
@@ -1821,7 +1821,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/integrations",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminIntegrationsPage />
         </DashboardLayout>
@@ -1831,7 +1831,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/integrations/health",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminIntegrationsHealthPage />
         </DashboardLayout>
@@ -1851,7 +1851,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/ai-operations",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminAIOperationsPage />
         </DashboardLayout>
@@ -1861,7 +1861,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/privacy",
     element: (
-      <ProtectedRoute allowedRoles={["owner", "manager"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <PrivacyDashboardPage />
         </DashboardLayout>
@@ -1871,7 +1871,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/privacy/data-map",
     element: (
-      <ProtectedRoute allowedRoles={["owner", "manager"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <PrivacyDataMapPage />
         </DashboardLayout>
@@ -1881,7 +1881,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/privacy/requests",
     element: (
-      <ProtectedRoute allowedRoles={["owner", "manager"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <PrivacyRequestsPage />
         </DashboardLayout>
@@ -1891,7 +1891,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/privacy/requests/:id",
     element: (
-      <ProtectedRoute allowedRoles={["owner", "manager"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <PrivacyRequestDetailPage />
         </DashboardLayout>
@@ -1901,7 +1901,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/privacy/retention",
     element: (
-      <ProtectedRoute allowedRoles={["owner", "manager"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <PrivacyRetentionPage />
         </DashboardLayout>
@@ -1911,7 +1911,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/privacy/consent",
     element: (
-      <ProtectedRoute allowedRoles={["owner", "manager"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <PrivacyConsentPage />
         </DashboardLayout>
@@ -1921,7 +1921,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/privacy/incidents",
     element: (
-      <ProtectedRoute allowedRoles={["owner", "manager"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <PrivacyIncidentsPage />
         </DashboardLayout>
@@ -1931,7 +1931,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/privacy/incidents/:id",
     element: (
-      <ProtectedRoute allowedRoles={["owner", "manager"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <PrivacyIncidentDetailPage />
         </DashboardLayout>
@@ -2131,7 +2131,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsDashboardPage />
         </DashboardLayout>
@@ -2141,7 +2141,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations/health",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsHealthPage />
         </DashboardLayout>
@@ -2151,7 +2151,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations/incidents",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsIncidentsPage />
         </DashboardLayout>
@@ -2161,7 +2161,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations/incidents/:id",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsIncidentDetailPage />
         </DashboardLayout>
@@ -2171,7 +2171,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations/backups",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsBackupsPage />
         </DashboardLayout>
@@ -2181,7 +2181,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations/jobs",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsJobsPage />
         </DashboardLayout>
@@ -2191,7 +2191,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations/maintenance",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsMaintenancePage />
         </DashboardLayout>
@@ -2201,7 +2201,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations/runbooks",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsRunbooksPage />
         </DashboardLayout>
@@ -2211,7 +2211,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations/providers",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsProvidersPage />
         </DashboardLayout>
@@ -2221,7 +2221,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/operations/monitoring",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <OperationsMonitoringPage />
         </DashboardLayout>
@@ -2235,7 +2235,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseDashboardPage />
         </DashboardLayout>
@@ -2245,7 +2245,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/test-cases",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseTestCasesPage />
         </DashboardLayout>
@@ -2255,7 +2255,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/test-runs",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseTestRunsPage />
         </DashboardLayout>
@@ -2265,7 +2265,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/test-runs/:id",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseTestRunDetailPage />
         </DashboardLayout>
@@ -2275,7 +2275,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/issues",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseIssuesPage />
         </DashboardLayout>
@@ -2285,7 +2285,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/issues/:id",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseIssueDetailPage />
         </DashboardLayout>
@@ -2295,7 +2295,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/security",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseSecurityPage />
         </DashboardLayout>
@@ -2305,7 +2305,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/integrations",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseIntegrationsPage />
         </DashboardLayout>
@@ -2315,7 +2315,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/checklist",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseChecklistPage />
         </DashboardLayout>
@@ -2325,7 +2325,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/decision",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <ReleaseDecisionPage />
         </DashboardLayout>
@@ -2335,7 +2335,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/recovery",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <RecoveryControlCentrePage />
         </DashboardLayout>
@@ -2345,7 +2345,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/release/launch",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <LaunchControlCentrePage />
         </DashboardLayout>
@@ -2355,7 +2355,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/founding",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <FoundingApplicationsBoard />
         </DashboardLayout>
@@ -2365,7 +2365,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/founding/:applicationId",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <FoundingApplicationDetail />
         </DashboardLayout>
@@ -2375,7 +2375,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/data-imports",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminDataImportsPage />
         </DashboardLayout>
@@ -2455,7 +2455,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/feedback",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminFeedbackPage />
         </DashboardLayout>
@@ -2465,7 +2465,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/feedback/:id",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminFeedbackDetailPage />
         </DashboardLayout>
@@ -2495,7 +2495,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/support",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminSupportQueue />
         </DashboardLayout>
@@ -2505,7 +2505,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/support/:ticketId",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminSupportTicketDetail />
         </DashboardLayout>
@@ -2515,7 +2515,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/founding/success",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminFoundingSuccess />
         </DashboardLayout>
@@ -2525,7 +2525,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/founding/success/garage/:garageId",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <GarageSuccessWorkspace />
         </DashboardLayout>
@@ -2535,7 +2535,7 @@ const routes: RouteObject[] = [
   {
     path: "/admin/founding/success/:garageId",
     element: (
-      <ProtectedRoute allowedRoles={["owner"]} redirectTo="/login">
+      <ProtectedRoute requirePlatformAdmin redirectTo="/login">
         <DashboardLayout>
           <AdminGarageSuccessDetail />
         </DashboardLayout>

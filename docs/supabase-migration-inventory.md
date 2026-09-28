@@ -289,8 +289,8 @@ Each function's client-library convention (service-role vs user-context) is note
 - **Garage `GarageRole`**: `owner` | `manager` | `service_advisor` | `technician` | `reception` | `accountant` | `read_only`
 - **Org roles**: `network_owner`, `network_admin`, `regional_manager`, `location_manager`, `network_accountant`, `location_staff`
 
-### 5.4 Platform-administrator check (MUST be fixed during migration — see 6.2)
-`/admin/*` routes are all gated in `router/config.tsx` by `allowedRoles={["owner"]}` (i.e. **garage owner**, not platform admin). A few functions/pages additionally check `internal_user_roles` (`manage-platform-billing`, `manage-support-tickets`, `manage-reminders`, admin feedback/support pages). Two functions (`manage-operations`, `manage-releases`) instead read `users.role` for the "owner" check. This is an inconsistent, role-confused access model that must be normalised to `internal_user_roles` before launch.
+### 5.4 Platform-administrator check — RESOLVED IN APPLICATION CODE
+`/admin/*` routes now use an explicit `requirePlatformAdmin` route guard. The guard reads `internal_user_roles` and accepts only `platform_admin` or `platform_owner`; ordinary garage ownership is not sufficient. `manage-operations` and `manage-releases` also use `internal_user_roles`. The same model must be preserved when completing the database migration.
 
 ---
 
@@ -303,7 +303,7 @@ Both carry `id`, `email`, `name`, `role`, `garage_id`. `AuthContext` falls back 
 
 ### 6.2 User-editable roles / platform-admin confusion
 - `auth.users.raw_user_meta_data->>'garage_id'` was historically **user-editable** and fed the `user_garage_id()` helper (see 6.6). Phase 7U already rewrote this to read `garage_members`, but the fix must be re-applied in the new project.
-- `/admin/*` gated by **garage owner**, not a platform-admin role — any garage owner can reach admin screens (frontend), while the backend is inconsistently protected by `internal_user_roles` (some functions) vs `users.role` (others). This is a security gap, not a cosmetic one.
+- **Resolved in code:** `/admin/*` now requires `internal_user_roles` (`platform_admin`/`platform_owner`) through an explicit route guard, and the platform operations/release functions use the same authority source. Migration/UAT must verify this remains true in the target environment.
 
 ### 6.3 Missing/inconsistent columns (invoice & payment)
 - **`invoices` vs `garageflow_invoices`**: `manage-invoices` + Stripe Connect webhooks + `manage-customer-payments` write `invoices`; `create-invoice-payment-link` + `stripe-webhook-handler` + `profitability` dashboard read/write `garageflow_invoices`. Two parallel ledgers.
@@ -435,7 +435,7 @@ The `.env` file already points at the target (`owlniwaytpeiiulwwusr`), so `dataC
 7. **Migrate storage buckets** (§4) with garage-scoped object paths + access policies (§6.5).
 8. **Deploy the 72 edge functions** (§3) with correct secret names + JWT verification (public webhook receivers `verify_jwt=false`).
 9. **Fix hardcoded project refs** (§8, 11 files + 1 doc).
-10. **Normalise platform-admin gating** to `internal_user_roles` (replace garage-owner `/admin/*` gating + `users.role` checks) (§6.2).
+10. **Verify platform-admin gating** remains normalised to `internal_user_roles` in the deployed target project; application code is already updated (§6.2).
 11. **Verify caller-supplied garage-ID trust** in `manage-portal`, `manage-accounting`, `manage-network`, `manage-branches`, `api-gateway` (§6.6).
 12. **Stripe/email/webhook config** (§7.2–7.4): reconnect Stripe Connect + platform billing webhooks, re-verify Resend domain, re-connect Xero OAuth.
 13. **Smoke-test** auth, team invite accept, invoice create→pay→webhook, customer portal, quote approval, reminder send.

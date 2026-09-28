@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import type { Role } from '@/types';
@@ -7,16 +7,21 @@ import { PageLoading } from '@/components/feature/LoadingState';
 
 interface ProtectedRouteProps {
   children: ReactNode;
-  allowedRoles: Role[];
+  allowedRoles?: Role[];
   redirectTo: string;
+  requirePlatformAdmin?: boolean;
 }
 
 type PlatformAdminState = 'not_required' | 'checking' | 'allowed' | 'denied';
 
-export default function ProtectedRoute({ children, allowedRoles, redirectTo }: ProtectedRouteProps) {
+export default function ProtectedRoute({
+  children,
+  allowedRoles,
+  redirectTo,
+  requirePlatformAdmin = false,
+}: ProtectedRouteProps) {
   const { session, gfUser, loading } = useAuth();
-  const location = useLocation();
-  const requiresPlatformAdmin = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
+  const requiresPlatformAdmin = requirePlatformAdmin;
   const [platformAdminState, setPlatformAdminState] = useState<PlatformAdminState>(
     requiresPlatformAdmin ? 'checking' : 'not_required',
   );
@@ -88,7 +93,7 @@ export default function ProtectedRoute({ children, allowedRoles, redirectTo }: P
   // Authenticated but no garage profile — they may need onboarding.
   // Platform admins are handled above and do not need a garage membership.
   if (!gfUser) {
-    if (allowedRoles.includes('customer')) {
+    if (allowedRoles?.includes('customer')) {
       return <Navigate to="/customer-login" replace />;
     }
   }
@@ -96,7 +101,7 @@ export default function ProtectedRoute({ children, allowedRoles, redirectTo }: P
   // Garage role checks apply to normal protected routes. For /admin/* the
   // platform-admin check above is authoritative, so a platform admin does not
   // also need to masquerade as a garage owner.
-  if (!requiresPlatformAdmin && gfUser && !allowedRoles.includes(gfUser.role)) {
+  if (!requiresPlatformAdmin && gfUser && (!allowedRoles || !allowedRoles.includes(gfUser.role))) {
     return <Navigate to={redirectTo} replace />;
   }
 
