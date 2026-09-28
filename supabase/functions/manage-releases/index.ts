@@ -82,7 +82,7 @@ serve(async (req: Request) => {
       .select("role")
       .eq("user_id", user.id)
       .maybeSingle();
-    const isOwner = internalRole?.role === "platform_admin" || internalRole?.role === "platform_owner";
+    const isPlatformAdmin = internalRole?.role === "platform_admin" || internalRole?.role === "platform_owner";
 
     const body = await req.json();
     const { action } = body;
@@ -115,13 +115,13 @@ serve(async (req: Request) => {
 
     // ---- Release Versions ----
     if (action === "get_release_dashboard") {
-      // Access control: only owners or assigned testers
+      // Access control: only platform admins or assigned testers
       const { data: versions } = await db.from("release_versions").select("*").order("created_at", { ascending: false }).limit(1);
       const currentVersion = versions?.[0] || null;
       const versionId = currentVersion?.id;
 
-      // Non-owners can only see if they have test results assigned
-      if (!isOwner && versionId) {
+      // Non-admin testers can only see if they have test results assigned
+      if (!isPlatformAdmin && versionId) {
         const { data: testerResults } = await db.from("release_test_results").select("id").eq("tester_user_id", user.id);
         if (!testerResults || testerResults.length === 0) {
           return new Response(JSON.stringify({ code: "OK", data: { currentVersion: null, decision: null, readinessScore: 0, testStats: { total: 0, passed: 0, failed: 0, blocked: 0, untested: 0, completionPercentage: 0 }, openIssuesBySeverity: { critical: 0, high: 0, medium: 0, low: 0 }, blockingGates: [], securityStatus: "not_started", integrationStatus: "not_started", coverageByModule: [], latestBackup: null, latestRestoreDrill: null, rollbackReady: false } }), { headers: corsHeaders });
@@ -178,14 +178,14 @@ serve(async (req: Request) => {
     }
 
     if (action === "list_release_versions") {
-      if (!isOwner) throw new Error("Only platform admins can list release versions");
+      if (!isPlatformAdmin) throw new Error("Only platform admins can list release versions");
       const { data, error } = await db.from("release_versions").select("*").order("created_at", { ascending: false });
       if (error) throw new Error(error.message);
       return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders });
     }
 
     if (action === "create_release_version") {
-      if (!isOwner) throw new Error("Only platform admins can create releases");
+      if (!isPlatformAdmin) throw new Error("Only platform admins can create releases");
       if (!body.versionName || !body.environment) throw new Error("Version name and environment are required");
 
       // Check uniqueness
@@ -243,7 +243,7 @@ serve(async (req: Request) => {
     }
 
     if (action === "update_release_version") {
-      if (!isOwner) throw new Error("Only platform admins");
+      if (!isPlatformAdmin) throw new Error("Only platform admins");
       const { data, error } = await db.from("release_versions").update({
         version_name: body.versionName, environment: body.environment,
         commit_reference: body.commitReference, release_notes: body.releaseNotes,
@@ -256,7 +256,7 @@ serve(async (req: Request) => {
 
     // ---- Seed Default Test Cases (idempotent) ----
     if (action === "seed_default_test_cases") {
-      if (!isOwner) throw new Error("Only platform admins can seed test cases");
+      if (!isPlatformAdmin) throw new Error("Only platform admins can seed test cases");
 
       let created = 0, updated = 0, skipped = 0;
 
@@ -302,7 +302,7 @@ serve(async (req: Request) => {
 
     // ---- Test Cases ----
     if (action === "list_test_cases") {
-      if (!isOwner) {
+      if (!isPlatformAdmin) {
         // Testers can only see test cases assigned to their test run
         const testerResultIds = await getTesterTestResultIds(db, user.id);
         if (testerResultIds.length === 0) return new Response(JSON.stringify({ code: "OK", data: [] }), { headers: corsHeaders });
@@ -318,13 +318,13 @@ serve(async (req: Request) => {
       return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders });
     }
 
-    if (action === "create_test_case") { if (!isOwner) throw new Error("Only platform admins"); const { data, error } = await db.from("release_test_cases").insert({ reference: body.reference, title: body.title, module: body.module, description: body.description, preconditions: body.preconditions, test_steps: body.testSteps, expected_result: body.expectedResult, priority: body.priority, test_type: body.testType, automated: body.automated || false, active: true, created_at: now, updated_at: now }).select().single(); if (error) throw new Error(error.message); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
-    if (action === "update_test_case") { if (!isOwner) throw new Error("Only platform admins"); const { data, error } = await db.from("release_test_cases").update({ title: body.title, description: body.description, preconditions: body.preconditions, test_steps: body.testSteps, expected_result: body.expectedResult, priority: body.priority, active: body.active, updated_at: now }).eq("id", body.testCaseId).select().single(); if (error) throw new Error(error.message); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
+    if (action === "create_test_case") { if (!isPlatformAdmin) throw new Error("Only platform admins"); const { data, error } = await db.from("release_test_cases").insert({ reference: body.reference, title: body.title, module: body.module, description: body.description, preconditions: body.preconditions, test_steps: body.testSteps, expected_result: body.expectedResult, priority: body.priority, test_type: body.testType, automated: body.automated || false, active: true, created_at: now, updated_at: now }).select().single(); if (error) throw new Error(error.message); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
+    if (action === "update_test_case") { if (!isPlatformAdmin) throw new Error("Only platform admins"); const { data, error } = await db.from("release_test_cases").update({ title: body.title, description: body.description, preconditions: body.preconditions, test_steps: body.testSteps, expected_result: body.expectedResult, priority: body.priority, active: body.active, updated_at: now }).eq("id", body.testCaseId).select().single(); if (error) throw new Error(error.message); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
 
     // ---- Test Runs ----
     if (action === "list_test_runs") {
       let query = db.from("release_test_runs").select("*, release:release_versions(version_name)").order("created_at", { ascending: false });
-      if (!isOwner) {
+      if (!isPlatformAdmin) {
         // Testers only see runs they have results in
         const { data: testerResults } = await db.from("release_test_results").select("test_run_id").eq("tester_user_id", user.id);
         const runIds = [...new Set((testerResults || []).map((r: any) => r.test_run_id))];
@@ -347,28 +347,28 @@ serve(async (req: Request) => {
       if (!run) throw new Error("Test run not found");
 
       // Access check: owner or tester assigned to this run
-      if (!isOwner) {
+      if (!isPlatformAdmin) {
         const hasAccess = await testerHasAccessToRun(run.id);
         if (!hasAccess) throw new Error("Access denied");
       }
 
       let resultsQuery = db.from("release_test_results").select("*, test_case:release_test_cases(*)").eq("test_run_id", body.testRunId);
-      if (!isOwner) resultsQuery = resultsQuery.eq("tester_user_id", user.id);
+      if (!isPlatformAdmin) resultsQuery = resultsQuery.eq("tester_user_id", user.id);
       const { data: results } = await resultsQuery.order("created_at");
 
       const enriched = (results || []).map((r: any) => ({ ...r, testCaseTitle: r.test_case?.title, testCaseReference: r.test_case?.reference, testCaseModule: r.test_case?.module, testCasePriority: r.test_case?.priority, testCaseType: r.test_case?.test_type, testCaseSteps: r.test_case?.test_steps, testCaseExpected: r.test_case?.expected_result, testCasePreconditions: r.test_case?.preconditions }));
       return new Response(JSON.stringify({ code: "OK", data: { run: { ...run, releaseVersionName: run.release?.version_name }, results: enriched } }), { headers: corsHeaders });
     }
 
-    if (action === "create_test_run") { if (!isOwner) throw new Error("Only platform admins"); const { data: run } = await db.from("release_test_runs").insert({ release_version_id: body.releaseVersionId, environment: body.environment || "uat", created_by: user.id, notes: body.notes }).select().single(); if (body.testCaseIds && body.testCaseIds.length > 0) { const results = body.testCaseIds.map((tcId: string) => ({ test_run_id: run.id, test_case_id: tcId, status: "not_started", created_at: now, updated_at: now })); await db.from("release_test_results").insert(results); } await auditEvent("create_test_run", { testRunId: run.id, releaseVersionId: body.releaseVersionId }); return new Response(JSON.stringify({ code: "OK", data: run }), { headers: corsHeaders }); }
-    if (action === "update_test_run_status") { if (!isOwner) throw new Error("Only platform admins"); const updates: any = { status: body.status, updated_at: now }; if (body.status === "in_progress") updates.started_at = now; if (body.status === "completed") updates.completed_at = now; await db.from("release_test_runs").update(updates).eq("id", body.testRunId); return new Response(JSON.stringify({ code: "OK", data: { updated: true } }), { headers: corsHeaders }); }
+    if (action === "create_test_run") { if (!isPlatformAdmin) throw new Error("Only platform admins"); const { data: run } = await db.from("release_test_runs").insert({ release_version_id: body.releaseVersionId, environment: body.environment || "uat", created_by: user.id, notes: body.notes }).select().single(); if (body.testCaseIds && body.testCaseIds.length > 0) { const results = body.testCaseIds.map((tcId: string) => ({ test_run_id: run.id, test_case_id: tcId, status: "not_started", created_at: now, updated_at: now })); await db.from("release_test_results").insert(results); } await auditEvent("create_test_run", { testRunId: run.id, releaseVersionId: body.releaseVersionId }); return new Response(JSON.stringify({ code: "OK", data: run }), { headers: corsHeaders }); }
+    if (action === "update_test_run_status") { if (!isPlatformAdmin) throw new Error("Only platform admins"); const updates: any = { status: body.status, updated_at: now }; if (body.status === "in_progress") updates.started_at = now; if (body.status === "completed") updates.completed_at = now; await db.from("release_test_runs").update(updates).eq("id", body.testRunId); return new Response(JSON.stringify({ code: "OK", data: { updated: true } }), { headers: corsHeaders }); }
 
     // ---- Test Results ----
     if (action === "update_test_result") {
       const { data: existing } = await db.from("release_test_results").select("tester_user_id,test_run_id").eq("id", body.resultId).single();
       if (!existing) throw new Error("Test result not found");
 
-      if (!isOwner && existing.tester_user_id !== user.id) throw new Error("Only assigned testers or admins can update results");
+      if (!isPlatformAdmin && existing.tester_user_id !== user.id) throw new Error("Only assigned testers or admins can update results");
 
       // Check test run is still open
       const { data: run } = await db.from("release_test_runs").select("status,release_version_id").eq("id", existing.test_run_id).single();
@@ -389,7 +389,7 @@ serve(async (req: Request) => {
     // ---- Issues ----
     if (action === "list_issues") {
       let q = db.from("release_issues").select("*, assigned:users!release_issues_assigned_to_fkey(name), reporter:users!release_issues_reported_by_fkey(name), test_case:release_test_cases(reference,title)").order("created_at", { ascending: false });
-      if (!isOwner) {
+      if (!isPlatformAdmin) {
         q = q.or(`assigned_to.eq.${user.id},reported_by.eq.${user.id}`);
       }
       if (body.releaseVersionId) q = q.eq("release_version_id", body.releaseVersionId);
@@ -402,14 +402,14 @@ serve(async (req: Request) => {
     if (action === "get_issue") {
       const { data: issue, error } = await db.from("release_issues").select("*, assigned:users!release_issues_assigned_to_fkey(name), reporter:users!release_issues_reported_by_fkey(name), test_case:release_test_cases(reference,title)").eq("id", body.issueId).single();
       if (error) throw new Error(error.message);
-      if (!isOwner && issue.assigned_to !== user.id && issue.reported_by !== user.id) throw new Error("Access denied");
+      if (!isPlatformAdmin && issue.assigned_to !== user.id && issue.reported_by !== user.id) throw new Error("Access denied");
       return new Response(JSON.stringify({ code: "OK", data: { ...issue, assignedToName: issue.assigned?.name, reportedByName: issue.reporter?.name, testCaseReference: issue.test_case?.reference, testCaseTitle: issue.test_case?.title } }), { headers: corsHeaders });
     }
 
-    if (action === "create_issue") { if (!isOwner) throw new Error("Only platform admins"); const ref = `ISS-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 99999)).padStart(5, "0")}`; const { data, error } = await db.from("release_issues").insert({ issue_reference: ref, release_version_id: body.releaseVersionId, test_result_id: body.testResultId, title: body.title, description: body.description, module: body.module, severity: body.severity, priority: body.priority, assigned_to: body.assignedTo, reported_by: user.id, reproduction_steps: body.reproductionSteps, expected_result: body.expectedResult, actual_result: body.actualResult }).select().single(); if (error) throw new Error(error.message); await auditEvent("create_issue", { issueId: data.id, issueReference: ref, severity: body.severity }); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
+    if (action === "create_issue") { if (!isPlatformAdmin) throw new Error("Only platform admins"); const ref = `ISS-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 99999)).padStart(5, "0")}`; const { data, error } = await db.from("release_issues").insert({ issue_reference: ref, release_version_id: body.releaseVersionId, test_result_id: body.testResultId, title: body.title, description: body.description, module: body.module, severity: body.severity, priority: body.priority, assigned_to: body.assignedTo, reported_by: user.id, reproduction_steps: body.reproductionSteps, expected_result: body.expectedResult, actual_result: body.actualResult }).select().single(); if (error) throw new Error(error.message); await auditEvent("create_issue", { issueId: data.id, issueReference: ref, severity: body.severity }); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
     if (action === "update_issue") {
       const { data: issue } = await db.from("release_issues").select("assigned_to,reported_by").eq("id", body.issueId).single();
-      if (!isOwner && issue?.assigned_to !== user.id && issue?.reported_by !== user.id) throw new Error("Access denied");
+      if (!isPlatformAdmin && issue?.assigned_to !== user.id && issue?.reported_by !== user.id) throw new Error("Access denied");
       const updates: any = { status: body.status, priority: body.priority !== undefined ? body.priority : undefined, assigned_to: body.assignedTo !== undefined ? body.assignedTo : undefined, resolution_notes: body.resolutionNotes, updated_at: now };
       if (body.status === "resolved") updates.fixed_at = now;
       if (body.status === "closed" || body.status === "ready_for_retest") updates.verified_at = now;
@@ -419,7 +419,7 @@ serve(async (req: Request) => {
       await auditEvent("update_issue", { issueId: body.issueId, status: body.status });
       return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders });
     }
-    if (action === "accept_issue_risk") { if (!isOwner) throw new Error("Only platform admins"); if (!body.reason) throw new Error("Reason required to accept risk"); const { data, error } = await db.from("release_issues").update({ status: "accepted_risk", resolution_notes: body.reason, updated_at: now }).eq("id", body.issueId).select().single(); if (error) throw new Error(error.message); await auditEvent("accept_issue_risk", { issueId: body.issueId }); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
+    if (action === "accept_issue_risk") { if (!isPlatformAdmin) throw new Error("Only platform admins"); if (!body.reason) throw new Error("Reason required to accept risk"); const { data, error } = await db.from("release_issues").update({ status: "accepted_risk", resolution_notes: body.reason, updated_at: now }).eq("id", body.issueId).select().single(); if (error) throw new Error(error.message); await auditEvent("accept_issue_risk", { issueId: body.issueId }); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
 
     // ---- Gates ----
     if (action === "list_gates") {
@@ -427,9 +427,9 @@ serve(async (req: Request) => {
       if (error) throw new Error(error.message);
       return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders });
     }
-    if (action === "update_gate") { if (!isOwner) throw new Error("Only platform admins"); const { data, error } = await db.from("release_gates").update({ status: body.status, evidence_summary: body.evidenceSummary, verified_by: user.id, verified_at: now, updated_at: now }).eq("id", body.gateId).select().single(); if (error) throw new Error(error.message); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
+    if (action === "update_gate") { if (!isPlatformAdmin) throw new Error("Only platform admins"); const { data, error } = await db.from("release_gates").update({ status: body.status, evidence_summary: body.evidenceSummary, verified_by: user.id, verified_at: now, updated_at: now }).eq("id", body.gateId).select().single(); if (error) throw new Error(error.message); return new Response(JSON.stringify({ code: "OK", data }), { headers: corsHeaders }); }
     if (action === "seed_release_gates") {
-      if (!isOwner) throw new Error("Only platform admins");
+      if (!isPlatformAdmin) throw new Error("Only platform admins");
       if (!body.releaseVersionId) throw new Error("Release version ID required");
       const gates = DEFAULT_GATES;
       const gateRows = gates.map(g => ({
@@ -459,7 +459,7 @@ serve(async (req: Request) => {
 
     // ---- Seed Gates (for backwards compatibility) ----
     if (action === "seed_gates") {
-      if (!isOwner) throw new Error("Only platform admins");
+      if (!isPlatformAdmin) throw new Error("Only platform admins");
       const gates = body.gates || [];
       const rows = gates.map((g: any) => ({ release_version_id: body.releaseVersionId, gate_key: g.gateKey, title: g.title, category: g.category, blocking: g.blocking, status: "not_started", created_at: now, updated_at: now }));
       const { error } = await db.from("release_gates").upsert(rows, { onConflict: "release_version_id,gate_key" });
@@ -469,7 +469,7 @@ serve(async (req: Request) => {
 
     // ---- Seed Test Cases (for backwards compatibility) ----
     if (action === "seed_test_cases") {
-      if (!isOwner) throw new Error("Only platform admins");
+      if (!isPlatformAdmin) throw new Error("Only platform admins");
       const cases = body.testCases || [];
       const rows = cases.map((tc: any) => ({ reference: tc.reference, title: tc.title, module: tc.module, description: tc.description, preconditions: tc.preconditions, test_steps: tc.testSteps, expected_result: tc.expectedResult, priority: tc.priority, test_type: tc.testType, automated: tc.automated || false, active: true, created_at: now, updated_at: now }));
       const { error } = await db.from("release_test_cases").upsert(rows, { onConflict: "reference" });
@@ -485,7 +485,7 @@ serve(async (req: Request) => {
       return new Response(JSON.stringify({ code: "OK", data: d ? { ...d, decidedByName: d.decider?.name } : null }), { headers: corsHeaders });
     }
     if (action === "make_decision") {
-      if (!isOwner) throw new Error("Only platform admins");
+      if (!isPlatformAdmin) throw new Error("Only platform admins");
       const { data, error } = await db.from("release_decisions").insert({ release_version_id: body.releaseVersionId, decision: body.decision, readiness_score: body.readinessScore, summary: body.summary, blocking_reasons: body.blockingReasons, accepted_risks: body.acceptedRisks, conditions: body.conditions, rollback_reference: body.rollbackReference, decided_by: user.id }).select().single();
       if (error) throw new Error(error.message);
       const newStatus = body.decision === "GO" ? "released" : body.decision === "CONDITIONAL_GO" ? "ready_for_decision" : "in_testing";
@@ -500,7 +500,7 @@ serve(async (req: Request) => {
       if (!result) throw new Error("Test result not found");
 
       // Access control: owner or assigned tester
-      if (!isOwner && result.tester_user_id !== user.id) throw new Error("Access denied");
+      if (!isPlatformAdmin && result.tester_user_id !== user.id) throw new Error("Access denied");
 
       let q = db.from("release_evidence_files").select("*, uploader:users!release_evidence_files_uploaded_by_fkey(name)").eq("test_result_id", body.testResultId).order("created_at", { ascending: false });
       if (body.issueId) q = q.eq("issue_id", body.issueId);
@@ -513,7 +513,7 @@ serve(async (req: Request) => {
       const { data: file } = await db.from("release_evidence_files").select("*, result:release_test_results(tester_user_id)").eq("id", body.fileId).single();
       if (!file) throw new Error("File not found");
 
-      if (!isOwner && file.result?.tester_user_id !== user.id) throw new Error("Access denied");
+      if (!isPlatformAdmin && file.result?.tester_user_id !== user.id) throw new Error("Access denied");
 
       // Generate short-lived signed URL (60 seconds)
       const { data: signedData, error: signedErr } = await db.storage
@@ -539,7 +539,7 @@ serve(async (req: Request) => {
       if (!result) throw new Error("Test result not found");
 
       // Access: owner or assigned tester
-      if (!isOwner && result.tester_user_id !== user.id) throw new Error("Only assigned testers or admins can upload evidence");
+      if (!isPlatformAdmin && result.tester_user_id !== user.id) throw new Error("Only assigned testers or admins can upload evidence");
 
       // Check test run is still open and release not finalised
       const { data: run } = await db.from("release_test_runs").select("status,release_version_id").eq("id", result.test_run_id).single();
@@ -594,7 +594,7 @@ serve(async (req: Request) => {
     if (action === "delete_evidence") {
       const { data: file } = await db.from("release_evidence_files").select("*").eq("id", body.fileId).single();
       if (!file) throw new Error("File not found");
-      if (!isOwner) throw new Error("Only platform admins can delete evidence");
+      if (!isPlatformAdmin) throw new Error("Only platform admins can delete evidence");
 
       // Remove from storage
       await db.storage.from(file.storage_bucket).remove([file.storage_path]);
