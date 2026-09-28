@@ -93,7 +93,7 @@ export default function ProtectedRoute({
   // Authenticated but no garage profile — they may need onboarding.
   // Platform admins are handled above and do not need a garage membership.
   if (!gfUser) {
-    if (allowedRoles.includes('customer')) {
+    if (allowedRoles?.includes('customer')) {
       return <Navigate to="/customer-login" replace />;
     }
   }
