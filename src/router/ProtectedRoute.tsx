@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import type { Role } from '@/types';
@@ -21,7 +21,6 @@ export default function ProtectedRoute({
   requirePlatformAdmin = false,
 }: ProtectedRouteProps) {
   const { session, gfUser, loading } = useAuth();
-  useLocation();
   const requiresPlatformAdmin = requirePlatformAdmin;
   const [platformAdminState, setPlatformAdminState] = useState<PlatformAdminState>(
     requiresPlatformAdmin ? 'checking' : 'not_required',
